@@ -1,0 +1,13 @@
+# Four hospitals: Kermany (Guangzhou children), RSNA (NIH adults), VinDr-PCXR (Vietnamese
+# children) and CheXpert (Stanford adults). Needs your own PhysioNet access for VinDr-PCXR and a
+# Stanford AIMI account for CheXpert (see docs/DATASETS.md). Same recipe as multi3_convnext_tiny;
+# each site gets its own validation threshold.
+name: multi4_convnext_tiny
+arch: convnext_tiny.fb_in22k_ft_in1k
+sources: [kermany, rsna, vindr_pcxr, chexpert]
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+weight_decay: 0.05
+patience: 3
+drop_path_rate: 0.1

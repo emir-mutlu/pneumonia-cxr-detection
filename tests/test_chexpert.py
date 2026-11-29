@@ -9,9 +9,9 @@ import pandas as pd
 import pytest
 from PIL import Image
 
-from pneumonia_cxr.data.chexpert import load_labels, prepare_chexpert, select_patients
+from pneumonia_cxr.data.chexpert import FINDINGS, finding_flags, load_labels, prepare_chexpert, select_patients
 from pneumonia_cxr.data.remote_zip import LinkExpired
-from pneumonia_cxr.evaluate import chexpert_subgroup_metrics
+from pneumonia_cxr.evaluate import chexpert_subgroup_metrics, hard_negative_metrics
 
 HEADER = ["Path", "Sex", "Age", "Frontal/Lateral", "AP/PA", "Enlarged Cardiomediastinum", "Cardiomegaly",
           "Lung Opacity", "Lung Lesion", "Edema", "Consolidation", "Pneumonia", "Atelectasis", "Pneumothorax",
@@ -24,6 +24,7 @@ def _row(patient: int, view: str, frontal: str, pneumonia, no_finding=None) -> d
         "Path": f"CheXpert-v1.0/train/patient{patient:05d}/study1/view1_{frontal.lower()}.jpg",
         "Sex": "Female" if patient % 2 else "Male", "Age": 30 + patient, "Frontal/Lateral": frontal,
         "AP/PA": view, "Pneumonia": pneumonia, "No Finding": no_finding,
+        "Edema": 1.0 if patient % 7 == 0 else None,
     })  # fmt: skip
     return row
 
@@ -142,6 +143,31 @@ def test_chexpert_subgroups():
     df["prob"] = np.clip(df["label"] * 0.5 + rng.random(n) * 0.6, 0, 1)
     sub = chexpert_subgroup_metrics(df, 0.5)
     assert {"sex=Female", "age=<40", "age=60+", "view=AP", "view=PA", "pneumonia_vs_no_finding_only"} <= set(sub)
+
+
+def test_finding_flags_follow_the_labels_file(tmp_path):
+    raw, _ = _layout(tmp_path)
+    meta = load_labels(raw / "train_cheXbert.csv")
+    flags = finding_flags(meta["image_id"], raw.parent)
+    assert list(flags.columns) == list(FINDINGS) and len(flags) == len(meta)
+    edema = meta["patient_id"].str[-5:].astype(int).mod(7).eq(0)
+    assert (flags["Edema"].astype(bool) == edema).all() and flags["Fracture"].sum() == 0
+    assert finding_flags(meta["image_id"], tmp_path / "nowhere") is None
+
+
+def test_hard_negatives_rank_look_alikes_first():
+    rng = np.random.default_rng(0)
+    n = 600
+    label = rng.integers(0, 2, n)
+    edema = ((label == 0) & (rng.random(n) < 0.4)).astype(int)
+    df = pd.DataFrame({"label": label})
+    df["chexpert_class"] = np.where(label == 1, "pneumonia", np.where(edema == 1, "other", "no_finding"))
+    df["prob"] = np.where(label == 1, 0.7, np.where(edema == 1, 0.65, 0.1)) + rng.normal(0, 0.1, n)  # edema looks alike
+    flags = pd.DataFrame({"Edema": edema, "Fracture": np.zeros(n, dtype=int)})
+    out = hard_negative_metrics(df, flags, threshold=0.5)
+    assert list(out) == ["Edema", "No Finding"]  # hardest first; no image has a fracture
+    assert out["Edema"]["auroc"] < 0.7 < out["No Finding"]["auroc"]
+    assert out["Edema"]["flagged"] > 0.5 > out["No Finding"]["flagged"]
 
 
 class DictSource:

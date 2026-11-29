@@ -211,6 +211,25 @@ def chexpert_table(runs: list[dict], src: str = "chexpert") -> str:
     return "\n".join(lines)
 
 
+def hard_negative_table(runs: list[dict], src: str = "chexpert") -> str:
+    """Pneumonia against each group of negatives (one column per run): which look-alikes the
+    models confuse with it. Rows ordered by the first run, hardest first."""
+    shown = [r for r in runs if "hard_negatives" in r["eval"].get(src, {})]
+    if not shown:
+        return ""
+    lines = [
+        "| Negatives with | n | " + " | ".join(f"{train_desc(r['config'])}: AUROC / flagged" for r in shown) + " |",
+        "|---|---:|" + "---|" * len(shown),
+    ]
+    for name, first in shown[0]["eval"][src]["hard_negatives"].items():
+        cells = []
+        for r in shown:
+            h = r["eval"][src]["hard_negatives"].get(name)
+            cells.append(f"{h['auroc']:.3f} / {h['flagged'] * 100:.0f} %" if h else "–")
+        lines.append(f"| {name} | {first['n']} | " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
 def recipe(cfg: dict) -> str:
     """'released' = mild augmentation, size-proportional sampling; 'generalisation' = strong + balanced."""
     strong = cfg.get("augment", "standard") == "strong" and cfg.get("balance_sources", False)
@@ -218,17 +237,22 @@ def recipe(cfg: dict) -> str:
 
 
 def loso_folds(runs: list[dict]) -> dict[str, dict[str, dict]]:
-    """Unseen-hospital folds of the ConvNeXt-T runs: for each test hospital, the runs trained on
-    every other training hospital, one per recipe. With three training hospitals that is "train on
-    two, test on the third"; a hospital no run trains on (CheXpert) gets the runs trained on all three."""
+    """Unseen-hospital folds of the ConvNeXt-T runs: for each test hospital, the pair of runs (one
+    per recipe) trained on the most hospitals without it. For Kermany, RSNA and VinDr-PCXR that is
+    "train on the other two"; CheXpert gets the three-hospital pair. Runs trained on every
+    hospital (the 4-hospital model) belong to no fold."""
     convnext = [r for r in runs if r["config"]["arch"].startswith("convnext")]
-    train_sites = {s for r in convnext for s in r["config"]["sources"]}
     folds: dict[str, dict[str, dict]] = {}
     for src in SOURCES:
+        by_sites: dict[frozenset, dict[str, dict]] = {}
         for r in convnext:
-            if set(r["config"]["sources"]) == train_sites - {src} and src in r["eval"]:
-                folds.setdefault(src, {})[recipe(r["config"])] = r
-    return {s: f for s, f in folds.items() if {"released", "generalisation"} <= set(f)}
+            if src not in r["config"]["sources"] and src in r["eval"]:
+                by_sites.setdefault(frozenset(r["config"]["sources"]), {})[recipe(r["config"])] = r
+        complete = [s for s, pair in by_sites.items() if {"released", "generalisation"} <= set(pair)]
+        if complete:
+            best = max(complete, key=lambda s: (len(s), tuple(sorted(SOURCES.index(x) for x in s))))
+            folds[src] = by_sites[best]
+    return folds
 
 
 def ensemble_auroc(a: dict, b: dict, src: str) -> float | None:
@@ -521,7 +545,8 @@ def build_report(runs_dir: Path = RUNS, out_dir: Path = REPORTS, featured: str |
     if chex is not None:
         sections += [
             "\n## Fourth hospital: CheXpert (adults, Stanford Hospital, USA)\n",
-            "No model was trained on CheXpert: † external, global threshold. § DenseNet-121's chest X-ray "
+            "† external: the model never saw CheXpert and uses its global threshold; a model trained on CheXpert's "
+            "training split uses its CheXpert validation threshold (‡). § DenseNet-121's chest X-ray "
             "pre-training (TorchXRayVision CheXpert weights) used these images and their labels, so for it this is "
             f"not an external test. Test set: one frontal image per patient ({chex['n']:,} patients, "
             f"{chex['prevalence'] * 100:.0f} % pneumonia after enrichment; about 2 % in the full dataset, which changes "
@@ -531,14 +556,24 @@ def build_report(runs_dir: Path = RUNS, out_dir: Path = REPORTS, featured: str |
             "patients.\n",
             chexpert_table(runs),
         ]
+        hard = hard_negative_table([feat] + [r for r in runs if "chexpert" in r["config"]["sources"]])
+        if hard:
+            sections += [
+                "\n### Which negatives look like pneumonia (CheXpert test)\n",
+                "Pneumonia images against each group of negatives, by the other findings the labeller found in "
+                "them (an image can carry several). AUROC 0.5 = the model cannot tell them apart; flagged = share "
+                "of that group above the model's threshold.\n",
+                hard,
+            ]
     loso = loso_table(runs)
     if loso:
         sections += [
             "\n## Leave one hospital out (ConvNeXt-T, tested on a hospital it never saw)\n",
-            "Each fold trains on every training hospital except the test one; no run trains on CheXpert, so its "
-            "fold uses the three-hospital runs. Released recipe: mild augmentation, sources sampled in proportion "
-            "to their size. Generalisation recipe: strong exposure / gamma / blur / noise / equalisation / "
-            "marker-erasing augmentation and hospital-balanced sampling. Ensemble: mean logit of the two.\n",
+            "Each fold uses the pair of runs (one per recipe) trained on the most hospitals that exclude the test "
+            "one: the other two for Kermany, RSNA and VinDr-PCXR, all three for CheXpert. Released recipe: mild "
+            "augmentation, sources sampled in proportion to their size. Generalisation recipe: strong exposure / "
+            "gamma / blur / noise / equalisation / marker-erasing augmentation and hospital-balanced sampling. "
+            "Ensemble: mean logit of the two.\n",
             loso,
         ]
     for src in ("rsna", "vindr_pcxr", "chexpert"):

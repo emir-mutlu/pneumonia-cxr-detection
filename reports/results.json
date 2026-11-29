@@ -355,6 +355,7 @@
         "threshold_kind": "global",
         "ece_uncalibrated": 0.4859292813287702,
         "in_distribution": false,
+        "seen_in_pretraining": false,
         "ci95": {
           "auroc": [
             0.5351319367755435,
@@ -445,6 +446,73 @@
             "sensitivity": 0.8717532467532467,
             "specificity": 0.37640449438202245,
             "n_positive": 616
+          }
+        },
+        "hard_negatives": {
+          "Edema": {
+            "n": 203,
+            "auroc": 0.37072564135372016,
+            "flagged": 0.9852216748768473
+          },
+          "Consolidation": {
+            "n": 35,
+            "auroc": 0.38638682745825603,
+            "flagged": 1.0
+          },
+          "Pleural Effusion": {
+            "n": 293,
+            "auroc": 0.42609757989450825,
+            "flagged": 0.962457337883959
+          },
+          "Cardiomegaly": {
+            "n": 127,
+            "auroc": 0.47801411187237963,
+            "flagged": 0.952755905511811
+          },
+          "Support Devices": {
+            "n": 392,
+            "auroc": 0.4781610290219984,
+            "flagged": 0.9362244897959183
+          },
+          "Lung Opacity": {
+            "n": 368,
+            "auroc": 0.4820766869000565,
+            "flagged": 0.9320652173913043
+          },
+          "Atelectasis": {
+            "n": 175,
+            "auroc": 0.5225649350649351,
+            "flagged": 0.9542857142857143
+          },
+          "Pneumothorax": {
+            "n": 57,
+            "auroc": 0.5400860104807473,
+            "flagged": 0.9649122807017544
+          },
+          "Fracture": {
+            "n": 46,
+            "auroc": 0.5859860248447205,
+            "flagged": 0.9130434782608696
+          },
+          "Enlarged Cardiomediastinum": {
+            "n": 35,
+            "auroc": 0.6183209647495361,
+            "flagged": 0.8285714285714285
+          },
+          "Pleural Other": {
+            "n": 21,
+            "auroc": 0.6928726035868892,
+            "flagged": 0.7142857142857143
+          },
+          "Lung Lesion": {
+            "n": 35,
+            "auroc": 0.7098794063079779,
+            "flagged": 0.6571428571428571
+          },
+          "No Finding": {
+            "n": 178,
+            "auroc": 0.7451982708302933,
+            "flagged": 0.6235955056179776
           }
         }
       }
@@ -822,6 +890,7 @@
         "threshold_kind": "global",
         "ece_uncalibrated": 0.4861337740546605,
         "in_distribution": false,
+        "seen_in_pretraining": false,
         "ci95": {
           "auroc": [
             0.5480585129806087,
@@ -912,6 +981,73 @@
             "sensitivity": 0.8961038961038961,
             "specificity": 0.38202247191011235,
             "n_positive": 616
+          }
+        },
+        "hard_negatives": {
+          "Consolidation": {
+            "n": 35,
+            "auroc": 0.3384508348794063,
+            "flagged": 0.9714285714285714
+          },
+          "Edema": {
+            "n": 203,
+            "auroc": 0.3476505022071525,
+            "flagged": 0.9950738916256158
+          },
+          "Pleural Effusion": {
+            "n": 293,
+            "auroc": 0.41413556579938826,
+            "flagged": 0.9556313993174061
+          },
+          "Cardiomegaly": {
+            "n": 127,
+            "auroc": 0.42852029859903873,
+            "flagged": 0.9763779527559056
+          },
+          "Lung Opacity": {
+            "n": 368,
+            "auroc": 0.46891763128176167,
+            "flagged": 0.9375
+          },
+          "Support Devices": {
+            "n": 392,
+            "auroc": 0.48002874039226073,
+            "flagged": 0.9413265306122449
+          },
+          "Atelectasis": {
+            "n": 175,
+            "auroc": 0.5101113172541744,
+            "flagged": 0.96
+          },
+          "Pneumothorax": {
+            "n": 57,
+            "auroc": 0.5223285486443382,
+            "flagged": 0.9649122807017544
+          },
+          "Enlarged Cardiomediastinum": {
+            "n": 35,
+            "auroc": 0.5716836734693878,
+            "flagged": 0.8571428571428572
+          },
+          "Pleural Other": {
+            "n": 21,
+            "auroc": 0.6059833024118739,
+            "flagged": 0.8571428571428572
+          },
+          "Fracture": {
+            "n": 46,
+            "auroc": 0.6148715415019763,
+            "flagged": 0.9565217391304348
+          },
+          "Lung Lesion": {
+            "n": 35,
+            "auroc": 0.7123376623376624,
+            "flagged": 0.7142857142857143
+          },
+          "No Finding": {
+            "n": 178,
+            "auroc": 0.7999507514956954,
+            "flagged": 0.6179775280898876
           }
         }
       }
@@ -1381,6 +1517,73 @@
             "specificity": 0.702247191011236,
             "n_positive": 616
           }
+        },
+        "hard_negatives": {
+          "Consolidation": {
+            "n": 35,
+            "auroc": 0.31836734693877555,
+            "flagged": 1.0
+          },
+          "Edema": {
+            "n": 203,
+            "auroc": 0.38869873968396135,
+            "flagged": 0.9458128078817734
+          },
+          "Pleural Effusion": {
+            "n": 293,
+            "auroc": 0.41382529586454503,
+            "flagged": 0.9351535836177475
+          },
+          "Cardiomegaly": {
+            "n": 127,
+            "auroc": 0.4917425094590449,
+            "flagged": 0.8425196850393701
+          },
+          "Lung Opacity": {
+            "n": 368,
+            "auroc": 0.4958820052230378,
+            "flagged": 0.8532608695652174
+          },
+          "Support Devices": {
+            "n": 392,
+            "auroc": 0.5305853266631329,
+            "flagged": 0.8061224489795918
+          },
+          "Atelectasis": {
+            "n": 175,
+            "auroc": 0.5512662337662337,
+            "flagged": 0.8171428571428572
+          },
+          "Pneumothorax": {
+            "n": 57,
+            "auroc": 0.569819434951014,
+            "flagged": 0.8771929824561404
+          },
+          "Enlarged Cardiomediastinum": {
+            "n": 35,
+            "auroc": 0.6813079777365492,
+            "flagged": 0.6571428571428571
+          },
+          "Fracture": {
+            "n": 46,
+            "auroc": 0.7071040372670807,
+            "flagged": 0.6521739130434783
+          },
+          "Pleural Other": {
+            "n": 21,
+            "auroc": 0.7168753865182436,
+            "flagged": 0.6190476190476191
+          },
+          "Lung Lesion": {
+            "n": 35,
+            "auroc": 0.7839053803339519,
+            "flagged": 0.4571428571428572
+          },
+          "No Finding": {
+            "n": 178,
+            "auroc": 0.8564725302787101,
+            "flagged": 0.297752808988764
+          }
         }
       }
     },
@@ -1757,6 +1960,7 @@
         "threshold_kind": "global",
         "ece_uncalibrated": 0.5053034423915577,
         "in_distribution": false,
+        "seen_in_pretraining": false,
         "ci95": {
           "auroc": [
             0.5832199140570993,
@@ -1847,6 +2051,73 @@
             "sensitivity": 0.8425324675324676,
             "specificity": 0.601123595505618,
             "n_positive": 616
+          }
+        },
+        "hard_negatives": {
+          "Consolidation": {
+            "n": 35,
+            "auroc": 0.3737244897959184,
+            "flagged": 0.9714285714285714
+          },
+          "Edema": {
+            "n": 203,
+            "auroc": 0.39272519352568613,
+            "flagged": 0.9852216748768473
+          },
+          "Pleural Effusion": {
+            "n": 293,
+            "auroc": 0.44007911883338513,
+            "flagged": 0.9249146757679181
+          },
+          "Cardiomegaly": {
+            "n": 127,
+            "auroc": 0.48126086511913285,
+            "flagged": 0.9291338582677166
+          },
+          "Lung Opacity": {
+            "n": 368,
+            "auroc": 0.5001345461603613,
+            "flagged": 0.8967391304347826
+          },
+          "Support Devices": {
+            "n": 392,
+            "auroc": 0.5257773157964485,
+            "flagged": 0.875
+          },
+          "Atelectasis": {
+            "n": 175,
+            "auroc": 0.5478107606679035,
+            "flagged": 0.8971428571428571
+          },
+          "Pneumothorax": {
+            "n": 57,
+            "auroc": 0.5879756208703577,
+            "flagged": 0.8245614035087719
+          },
+          "Enlarged Cardiomediastinum": {
+            "n": 35,
+            "auroc": 0.5919063079777366,
+            "flagged": 0.8571428571428572
+          },
+          "Fracture": {
+            "n": 46,
+            "auroc": 0.6431747600225861,
+            "flagged": 0.7391304347826086
+          },
+          "Pleural Other": {
+            "n": 21,
+            "auroc": 0.663613172541744,
+            "flagged": 0.7142857142857143
+          },
+          "Lung Lesion": {
+            "n": 35,
+            "auroc": 0.7675324675324676,
+            "flagged": 0.5428571428571429
+          },
+          "No Finding": {
+            "n": 178,
+            "auroc": 0.8262941412520064,
+            "flagged": 0.398876404494382
           }
         }
       }
@@ -2316,6 +2587,73 @@
             "specificity": 0.9887640449438202,
             "n_positive": 616
           }
+        },
+        "hard_negatives": {
+          "Consolidation": {
+            "n": 35,
+            "auroc": 0.4000463821892393,
+            "flagged": 0.5142857142857142
+          },
+          "Pleural Effusion": {
+            "n": 293,
+            "auroc": 0.4993212845175302,
+            "flagged": 0.38566552901023887
+          },
+          "Edema": {
+            "n": 203,
+            "auroc": 0.518125039984646,
+            "flagged": 0.3448275862068966
+          },
+          "Cardiomegaly": {
+            "n": 127,
+            "auroc": 0.5925963799979548,
+            "flagged": 0.25196850393700787
+          },
+          "Lung Opacity": {
+            "n": 368,
+            "auroc": 0.6016794007622812,
+            "flagged": 0.24456521739130432
+          },
+          "Pneumothorax": {
+            "n": 57,
+            "auroc": 0.6357370699475963,
+            "flagged": 0.26315789473684215
+          },
+          "Support Devices": {
+            "n": 392,
+            "auroc": 0.6455758845746091,
+            "flagged": 0.20663265306122447
+          },
+          "Atelectasis": {
+            "n": 175,
+            "auroc": 0.6773144712430427,
+            "flagged": 0.17714285714285716
+          },
+          "Enlarged Cardiomediastinum": {
+            "n": 35,
+            "auroc": 0.7428107606679035,
+            "flagged": 0.08571428571428574
+          },
+          "Pleural Other": {
+            "n": 21,
+            "auroc": 0.7499613481756339,
+            "flagged": 0.1428571428571429
+          },
+          "Fracture": {
+            "n": 46,
+            "auroc": 0.8043654714850368,
+            "flagged": 0.06521739130434778
+          },
+          "Lung Lesion": {
+            "n": 35,
+            "auroc": 0.809230055658627,
+            "flagged": 0.08571428571428574
+          },
+          "No Finding": {
+            "n": 178,
+            "auroc": 0.9186624471034582,
+            "flagged": 0.011235955056179803
+          }
         }
       }
     },
@@ -2692,6 +3030,7 @@
         "threshold_kind": "global",
         "ece_uncalibrated": 0.2428693342565389,
         "in_distribution": false,
+        "seen_in_pretraining": false,
         "ci95": {
           "auroc": [
             0.7311493991436714,
@@ -2782,6 +3121,73 @@
             "sensitivity": 0.5584415584415584,
             "specificity": 0.9887640449438202,
             "n_positive": 616
+          }
+        },
+        "hard_negatives": {
+          "Consolidation": {
+            "n": 35,
+            "auroc": 0.4701298701298702,
+            "flagged": 0.5714285714285714
+          },
+          "Edema": {
+            "n": 203,
+            "auroc": 0.5835199283475145,
+            "flagged": 0.4433497536945813
+          },
+          "Pleural Effusion": {
+            "n": 293,
+            "auroc": 0.5870307167235496,
+            "flagged": 0.4402730375426621
+          },
+          "Lung Opacity": {
+            "n": 368,
+            "auroc": 0.6427909726143421,
+            "flagged": 0.36141304347826086
+          },
+          "Cardiomegaly": {
+            "n": 127,
+            "auroc": 0.6505010737294201,
+            "flagged": 0.3779527559055118
+          },
+          "Support Devices": {
+            "n": 392,
+            "auroc": 0.7016134375828253,
+            "flagged": 0.2729591836734694
+          },
+          "Pneumothorax": {
+            "n": 57,
+            "auroc": 0.7056704260651628,
+            "flagged": 0.2807017543859649
+          },
+          "Pleural Other": {
+            "n": 21,
+            "auroc": 0.7158704390847248,
+            "flagged": 0.33333333333333337
+          },
+          "Atelectasis": {
+            "n": 175,
+            "auroc": 0.7310343228200371,
+            "flagged": 0.22857142857142854
+          },
+          "Enlarged Cardiomediastinum": {
+            "n": 35,
+            "auroc": 0.7634740259740259,
+            "flagged": 0.19999999999999996
+          },
+          "Fracture": {
+            "n": 46,
+            "auroc": 0.7847614342179561,
+            "flagged": 0.13043478260869568
+          },
+          "Lung Lesion": {
+            "n": 35,
+            "auroc": 0.8235853432282003,
+            "flagged": 0.17142857142857137
+          },
+          "No Finding": {
+            "n": 178,
+            "auroc": 0.9324930687290237,
+            "flagged": 0.011235955056179803
           }
         }
       }
@@ -3253,6 +3659,73 @@
             "specificity": 0.9831460674157303,
             "n_positive": 616
           }
+        },
+        "hard_negatives": {
+          "Consolidation": {
+            "n": 35,
+            "auroc": 0.3979591836734694,
+            "flagged": 0.4571428571428572
+          },
+          "Pleural Effusion": {
+            "n": 293,
+            "auroc": 0.4894646735517043,
+            "flagged": 0.3754266211604096
+          },
+          "Edema": {
+            "n": 203,
+            "auroc": 0.5002758940566823,
+            "flagged": 0.3349753694581281
+          },
+          "Cardiomegaly": {
+            "n": 127,
+            "auroc": 0.5784717251252685,
+            "flagged": 0.2362204724409449
+          },
+          "Lung Opacity": {
+            "n": 368,
+            "auroc": 0.5799314476284585,
+            "flagged": 0.23913043478260865
+          },
+          "Pneumothorax": {
+            "n": 57,
+            "auroc": 0.6020164046479837,
+            "flagged": 0.2807017543859649
+          },
+          "Support Devices": {
+            "n": 392,
+            "auroc": 0.6207096474953617,
+            "flagged": 0.2091836734693877
+          },
+          "Atelectasis": {
+            "n": 175,
+            "auroc": 0.6515120593692022,
+            "flagged": 0.14857142857142858
+          },
+          "Pleural Other": {
+            "n": 21,
+            "auroc": 0.7516620284477428,
+            "flagged": 0.09523809523809523
+          },
+          "Enlarged Cardiomediastinum": {
+            "n": 35,
+            "auroc": 0.7581400742115028,
+            "flagged": 0.08571428571428574
+          },
+          "Fracture": {
+            "n": 46,
+            "auroc": 0.782714568040655,
+            "flagged": 0.06521739130434778
+          },
+          "Lung Lesion": {
+            "n": 35,
+            "auroc": 0.8015538033395175,
+            "flagged": 0.08571428571428574
+          },
+          "No Finding": {
+            "n": 178,
+            "auroc": 0.9010697869546184,
+            "flagged": 0.016853932584269704
+          }
         }
       }
     },
@@ -3631,6 +4104,7 @@
         "threshold_kind": "global",
         "ece_uncalibrated": 0.10417908185238059,
         "in_distribution": false,
+        "seen_in_pretraining": false,
         "ci95": {
           "auroc": [
             0.7384968389612994,
@@ -3721,6 +4195,73 @@
             "sensitivity": 0.4042207792207792,
             "specificity": 1.0,
             "n_positive": 616
+          }
+        },
+        "hard_negatives": {
+          "Consolidation": {
+            "n": 35,
+            "auroc": 0.5085807050092764,
+            "flagged": 0.2571428571428571
+          },
+          "Edema": {
+            "n": 203,
+            "auroc": 0.6000175932441942,
+            "flagged": 0.2216748768472906
+          },
+          "Pleural Effusion": {
+            "n": 293,
+            "auroc": 0.6054474535703205,
+            "flagged": 0.21843003412969286
+          },
+          "Lung Opacity": {
+            "n": 368,
+            "auroc": 0.6566624611801244,
+            "flagged": 0.18206521739130432
+          },
+          "Cardiomegaly": {
+            "n": 127,
+            "auroc": 0.6682495653952347,
+            "flagged": 0.16535433070866146
+          },
+          "Support Devices": {
+            "n": 392,
+            "auroc": 0.7078191260270341,
+            "flagged": 0.13520408163265307
+          },
+          "Pneumothorax": {
+            "n": 57,
+            "auroc": 0.724182615629984,
+            "flagged": 0.14035087719298245
+          },
+          "Atelectasis": {
+            "n": 175,
+            "auroc": 0.7383441558441558,
+            "flagged": 0.0971428571428572
+          },
+          "Pleural Other": {
+            "n": 21,
+            "auroc": 0.7436224489795917,
+            "flagged": 0.09523809523809523
+          },
+          "Enlarged Cardiomediastinum": {
+            "n": 35,
+            "auroc": 0.7568877551020409,
+            "flagged": 0.08571428571428574
+          },
+          "Fracture": {
+            "n": 46,
+            "auroc": 0.7991777244494637,
+            "flagged": 0.04347826086956519
+          },
+          "Lung Lesion": {
+            "n": 35,
+            "auroc": 0.850904452690167,
+            "flagged": 0.02857142857142858
+          },
+          "No Finding": {
+            "n": 178,
+            "auroc": 0.9346408507223114,
+            "flagged": 0.0
           }
         }
       }
@@ -4120,6 +4661,7 @@
         "threshold_kind": "global",
         "ece_uncalibrated": 0.17565927376571303,
         "in_distribution": false,
+        "seen_in_pretraining": false,
         "ci95": {
           "auroc": [
             0.7279385566278052,
@@ -4210,6 +4752,73 @@
             "sensitivity": 0.4448051948051948,
             "specificity": 0.9943820224719101,
             "n_positive": 616
+          }
+        },
+        "hard_negatives": {
+          "Consolidation": {
+            "n": 35,
+            "auroc": 0.5037569573283859,
+            "flagged": 0.3142857142857143
+          },
+          "Edema": {
+            "n": 203,
+            "auroc": 0.568889546414177,
+            "flagged": 0.3004926108374384
+          },
+          "Pleural Effusion": {
+            "n": 293,
+            "auroc": 0.5913772660786313,
+            "flagged": 0.2696245733788396
+          },
+          "Cardiomegaly": {
+            "n": 127,
+            "auroc": 0.6385813989160445,
+            "flagged": 0.26771653543307083
+          },
+          "Lung Opacity": {
+            "n": 368,
+            "auroc": 0.6464391586674195,
+            "flagged": 0.2092391304347826
+          },
+          "Support Devices": {
+            "n": 392,
+            "auroc": 0.6910635601643256,
+            "flagged": 0.17602040816326525
+          },
+          "Atelectasis": {
+            "n": 175,
+            "auroc": 0.7192857142857142,
+            "flagged": 0.1428571428571429
+          },
+          "Pneumothorax": {
+            "n": 57,
+            "auroc": 0.7310748462064252,
+            "flagged": 0.10526315789473684
+          },
+          "Enlarged Cardiomediastinum": {
+            "n": 35,
+            "auroc": 0.7429499072356216,
+            "flagged": 0.17142857142857137
+          },
+          "Pleural Other": {
+            "n": 21,
+            "auroc": 0.7494975262832406,
+            "flagged": 0.09523809523809523
+          },
+          "Fracture": {
+            "n": 46,
+            "auroc": 0.7890492659514398,
+            "flagged": 0.06521739130434778
+          },
+          "Lung Lesion": {
+            "n": 35,
+            "auroc": 0.8644944341372913,
+            "flagged": 0.02857142857142858
+          },
+          "No Finding": {
+            "n": 178,
+            "auroc": 0.9329764336786809,
+            "flagged": 0.005617977528089901
           }
         }
       }
@@ -4609,6 +5218,7 @@
         "threshold_kind": "global",
         "ece_uncalibrated": 0.43490367072573854,
         "in_distribution": false,
+        "seen_in_pretraining": false,
         "ci95": {
           "auroc": [
             0.5951671167161591,
@@ -4699,6 +5309,73 @@
             "sensitivity": 0.8701298701298701,
             "specificity": 0.5280898876404494,
             "n_positive": 616
+          }
+        },
+        "hard_negatives": {
+          "Consolidation": {
+            "n": 35,
+            "auroc": 0.3732142857142857,
+            "flagged": 0.9714285714285714
+          },
+          "Edema": {
+            "n": 203,
+            "auroc": 0.38252910882221225,
+            "flagged": 0.9852216748768473
+          },
+          "Pleural Effusion": {
+            "n": 293,
+            "auroc": 0.45382518505385405,
+            "flagged": 0.9112627986348123
+          },
+          "Cardiomegaly": {
+            "n": 127,
+            "auroc": 0.4986578382247674,
+            "flagged": 0.8582677165354331
+          },
+          "Lung Opacity": {
+            "n": 368,
+            "auroc": 0.5096807065217391,
+            "flagged": 0.8885869565217391
+          },
+          "Support Devices": {
+            "n": 392,
+            "auroc": 0.5226195997879671,
+            "flagged": 0.8826530612244898
+          },
+          "Atelectasis": {
+            "n": 175,
+            "auroc": 0.5719016697588126,
+            "flagged": 0.8685714285714285
+          },
+          "Pneumothorax": {
+            "n": 57,
+            "auroc": 0.578705285942128,
+            "flagged": 0.8421052631578947
+          },
+          "Enlarged Cardiomediastinum": {
+            "n": 35,
+            "auroc": 0.6163497217068646,
+            "flagged": 0.8
+          },
+          "Fracture": {
+            "n": 46,
+            "auroc": 0.6293937041219649,
+            "flagged": 0.8260869565217391
+          },
+          "Pleural Other": {
+            "n": 21,
+            "auroc": 0.6670531849103278,
+            "flagged": 0.7619047619047619
+          },
+          "Lung Lesion": {
+            "n": 35,
+            "auroc": 0.7733998144712431,
+            "flagged": 0.5714285714285714
+          },
+          "No Finding": {
+            "n": 178,
+            "auroc": 0.8381685028454691,
+            "flagged": 0.4719101123595506
           }
         }
       }
@@ -5098,6 +5775,7 @@
         "threshold_kind": "global",
         "ece_uncalibrated": 0.43271226000239715,
         "in_distribution": false,
+        "seen_in_pretraining": false,
         "ci95": {
           "auroc": [
             0.5942705557397725,
@@ -5188,6 +5866,73 @@
             "sensitivity": 0.8051948051948052,
             "specificity": 0.6910112359550562,
             "n_positive": 616
+          }
+        },
+        "hard_negatives": {
+          "Consolidation": {
+            "n": 35,
+            "auroc": 0.35739795918367345,
+            "flagged": 0.9142857142857143
+          },
+          "Edema": {
+            "n": 203,
+            "auroc": 0.3877990851513019,
+            "flagged": 0.9408866995073891
+          },
+          "Pleural Effusion": {
+            "n": 293,
+            "auroc": 0.44900214972740565,
+            "flagged": 0.8976109215017065
+          },
+          "Cardiomegaly": {
+            "n": 127,
+            "auroc": 0.5034065344104715,
+            "flagged": 0.8346456692913385
+          },
+          "Lung Opacity": {
+            "n": 368,
+            "auroc": 0.5063016127893845,
+            "flagged": 0.8559782608695652
+          },
+          "Support Devices": {
+            "n": 392,
+            "auroc": 0.5109412271402067,
+            "flagged": 0.8316326530612245
+          },
+          "Atelectasis": {
+            "n": 175,
+            "auroc": 0.5622495361781076,
+            "flagged": 0.8342857142857143
+          },
+          "Pneumothorax": {
+            "n": 57,
+            "auroc": 0.5814821143768513,
+            "flagged": 0.7894736842105263
+          },
+          "Enlarged Cardiomediastinum": {
+            "n": 35,
+            "auroc": 0.598678107606679,
+            "flagged": 0.7714285714285715
+          },
+          "Fracture": {
+            "n": 46,
+            "auroc": 0.6661843591191418,
+            "flagged": 0.7391304347826086
+          },
+          "Pleural Other": {
+            "n": 21,
+            "auroc": 0.681508967223253,
+            "flagged": 0.5714285714285714
+          },
+          "Lung Lesion": {
+            "n": 35,
+            "auroc": 0.7611781076066791,
+            "flagged": 0.4285714285714286
+          },
+          "No Finding": {
+            "n": 178,
+            "auroc": 0.8424002261783161,
+            "flagged": 0.3089887640449438
           }
         }
       }
@@ -5587,6 +6332,7 @@
         "threshold_kind": "global",
         "ece_uncalibrated": 0.23044206917324841,
         "in_distribution": false,
+        "seen_in_pretraining": false,
         "ci95": {
           "auroc": [
             0.7443520492680422,
@@ -5677,6 +6423,73 @@
             "sensitivity": 0.6103896103896104,
             "specificity": 0.9943820224719101,
             "n_positive": 616
+          }
+        },
+        "hard_negatives": {
+          "Consolidation": {
+            "n": 35,
+            "auroc": 0.487847866419295,
+            "flagged": 0.6571428571428571
+          },
+          "Pleural Effusion": {
+            "n": 293,
+            "auroc": 0.6073118434466558,
+            "flagged": 0.4368600682593856
+          },
+          "Edema": {
+            "n": 203,
+            "auroc": 0.608962158531124,
+            "flagged": 0.41871921182266014
+          },
+          "Lung Opacity": {
+            "n": 368,
+            "auroc": 0.6636434217955957,
+            "flagged": 0.3125
+          },
+          "Cardiomegaly": {
+            "n": 127,
+            "auroc": 0.6817478781061459,
+            "flagged": 0.35433070866141736
+          },
+          "Support Devices": {
+            "n": 392,
+            "auroc": 0.7114903591306653,
+            "flagged": 0.2627551020408163
+          },
+          "Pneumothorax": {
+            "n": 57,
+            "auroc": 0.7129329004329005,
+            "flagged": 0.24561403508771928
+          },
+          "Pleural Other": {
+            "n": 21,
+            "auroc": 0.7209338280766853,
+            "flagged": 0.19047619047619047
+          },
+          "Atelectasis": {
+            "n": 175,
+            "auroc": 0.7334925788497217,
+            "flagged": 0.24
+          },
+          "Enlarged Cardiomediastinum": {
+            "n": 35,
+            "auroc": 0.7387523191094619,
+            "flagged": 0.19999999999999996
+          },
+          "Fracture": {
+            "n": 46,
+            "auroc": 0.7970073404856013,
+            "flagged": 0.13043478260869568
+          },
+          "Lung Lesion": {
+            "n": 35,
+            "auroc": 0.8335575139146567,
+            "flagged": 0.11428571428571432
+          },
+          "No Finding": {
+            "n": 178,
+            "auroc": 0.9373221581788997,
+            "flagged": 0.005617977528089901
           }
         }
       }
@@ -6076,6 +6889,7 @@
         "threshold_kind": "global",
         "ece_uncalibrated": 0.23239282524474855,
         "in_distribution": false,
+        "seen_in_pretraining": false,
         "ci95": {
           "auroc": [
             0.7341456723436021,
@@ -6166,6 +6980,73 @@
             "sensitivity": 0.650974025974026,
             "specificity": 0.9775280898876404,
             "n_positive": 616
+          }
+        },
+        "hard_negatives": {
+          "Consolidation": {
+            "n": 35,
+            "auroc": 0.48886827458256027,
+            "flagged": 0.7142857142857143
+          },
+          "Edema": {
+            "n": 203,
+            "auroc": 0.5659226856886956,
+            "flagged": 0.5467980295566502
+          },
+          "Pleural Effusion": {
+            "n": 293,
+            "auroc": 0.5745201897079031,
+            "flagged": 0.5324232081911262
+          },
+          "Lung Opacity": {
+            "n": 368,
+            "auroc": 0.6472265845567476,
+            "flagged": 0.4130434782608695
+          },
+          "Cardiomegaly": {
+            "n": 127,
+            "auroc": 0.649267563145516,
+            "flagged": 0.44881889763779526
+          },
+          "Support Devices": {
+            "n": 392,
+            "auroc": 0.6883034057778956,
+            "flagged": 0.3443877551020408
+          },
+          "Pneumothorax": {
+            "n": 57,
+            "auroc": 0.7143996354522671,
+            "flagged": 0.3157894736842105
+          },
+          "Atelectasis": {
+            "n": 175,
+            "auroc": 0.7269712430426717,
+            "flagged": 0.29714285714285715
+          },
+          "Enlarged Cardiomediastinum": {
+            "n": 35,
+            "auroc": 0.755078849721707,
+            "flagged": 0.2857142857142857
+          },
+          "Pleural Other": {
+            "n": 21,
+            "auroc": 0.7760513296227581,
+            "flagged": 0.2857142857142857
+          },
+          "Fracture": {
+            "n": 46,
+            "auroc": 0.8035184923771881,
+            "flagged": 0.15217391304347827
+          },
+          "Lung Lesion": {
+            "n": 35,
+            "auroc": 0.8353896103896103,
+            "flagged": 0.17142857142857137
+          },
+          "No Finding": {
+            "n": 178,
+            "auroc": 0.9418548445936086,
+            "flagged": 0.022471910112359605
           }
         }
       }
@@ -6569,6 +7450,7 @@
         "threshold_kind": "global",
         "ece_uncalibrated": 0.23358761706317765,
         "in_distribution": false,
+        "seen_in_pretraining": false,
         "ci95": {
           "auroc": [
             0.730746945160051,
@@ -6659,6 +7541,73 @@
             "sensitivity": 0.5357142857142857,
             "specificity": 0.9943820224719101,
             "n_positive": 616
+          }
+        },
+        "hard_negatives": {
+          "Consolidation": {
+            "n": 35,
+            "auroc": 0.47887291280148425,
+            "flagged": 0.5142857142857142
+          },
+          "Edema": {
+            "n": 203,
+            "auroc": 0.576222730471499,
+            "flagged": 0.38916256157635465
+          },
+          "Pleural Effusion": {
+            "n": 293,
+            "auroc": 0.5932444262222419,
+            "flagged": 0.3686006825938567
+          },
+          "Cardiomegaly": {
+            "n": 127,
+            "auroc": 0.6471456692913387,
+            "flagged": 0.3464566929133859
+          },
+          "Lung Opacity": {
+            "n": 368,
+            "auroc": 0.6510534302653869,
+            "flagged": 0.2880434782608695
+          },
+          "Support Devices": {
+            "n": 392,
+            "auroc": 0.6978179664723033,
+            "flagged": 0.2321428571428571
+          },
+          "Atelectasis": {
+            "n": 175,
+            "auroc": 0.7203246753246754,
+            "flagged": 0.1885714285714286
+          },
+          "Pleural Other": {
+            "n": 21,
+            "auroc": 0.730712739641311,
+            "flagged": 0.23809523809523814
+          },
+          "Pneumothorax": {
+            "n": 57,
+            "auroc": 0.7366712235133288,
+            "flagged": 0.1578947368421053
+          },
+          "Enlarged Cardiomediastinum": {
+            "n": 35,
+            "auroc": 0.7557977736549166,
+            "flagged": 0.17142857142857137
+          },
+          "Fracture": {
+            "n": 46,
+            "auroc": 0.7823440146809713,
+            "flagged": 0.15217391304347827
+          },
+          "Lung Lesion": {
+            "n": 35,
+            "auroc": 0.8293367346938776,
+            "flagged": 0.08571428571428574
+          },
+          "No Finding": {
+            "n": 178,
+            "auroc": 0.9327347512038523,
+            "flagged": 0.005617977528089901
           }
         }
       }
@@ -7066,6 +8015,7 @@
         "threshold_kind": "global",
         "ece_uncalibrated": 0.1693136927010001,
         "in_distribution": false,
+        "seen_in_pretraining": false,
         "ci95": {
           "auroc": [
             0.7289584645047699,
@@ -7157,6 +8107,73 @@
             "specificity": 0.9831460674157303,
             "n_positive": 616
           }
+        },
+        "hard_negatives": {
+          "Consolidation": {
+            "n": 35,
+            "auroc": 0.47720315398886826,
+            "flagged": 0.5428571428571429
+          },
+          "Edema": {
+            "n": 203,
+            "auroc": 0.5657907363572388,
+            "flagged": 0.41871921182266014
+          },
+          "Pleural Effusion": {
+            "n": 293,
+            "auroc": 0.5848893001196755,
+            "flagged": 0.40614334470989766
+          },
+          "Lung Opacity": {
+            "n": 368,
+            "auroc": 0.645296619141728,
+            "flagged": 0.3152173913043478
+          },
+          "Cardiomegaly": {
+            "n": 127,
+            "auroc": 0.654086563043256,
+            "flagged": 0.36220472440944884
+          },
+          "Support Devices": {
+            "n": 392,
+            "auroc": 0.6919187317784257,
+            "flagged": 0.25
+          },
+          "Pneumothorax": {
+            "n": 57,
+            "auroc": 0.7037764866712235,
+            "flagged": 0.26315789473684215
+          },
+          "Atelectasis": {
+            "n": 175,
+            "auroc": 0.7127643784786643,
+            "flagged": 0.2114285714285714
+          },
+          "Pleural Other": {
+            "n": 21,
+            "auroc": 0.7403370439084724,
+            "flagged": 0.19047619047619047
+          },
+          "Enlarged Cardiomediastinum": {
+            "n": 35,
+            "auroc": 0.7684137291280149,
+            "flagged": 0.1428571428571429
+          },
+          "Fracture": {
+            "n": 46,
+            "auroc": 0.8069064088085828,
+            "flagged": 0.08695652173913049
+          },
+          "Lung Lesion": {
+            "n": 35,
+            "auroc": 0.8660946196660482,
+            "flagged": 0.05714285714285716
+          },
+          "No Finding": {
+            "n": 178,
+            "auroc": 0.9313667371953889,
+            "flagged": 0.016853932584269704
+          }
         }
       }
     },
@@ -7174,6 +8191,582 @@
         "random_point_hit_rate": 0.14273214823904246,
         "energy_in_box": 0.5206575501610093,
         "uniform_map_energy_in_box": 0.14273214823904246
+      }
+    }
+  },
+  {
+    "name": "multi4_convnext_tiny",
+    "config": {
+      "name": "multi4_convnext_tiny",
+      "arch": "convnext_tiny.fb_in22k_ft_in1k",
+      "pretrained": true,
+      "sources": [
+        "kermany",
+        "rsna",
+        "vindr_pcxr",
+        "chexpert"
+      ],
+      "img_size": 224,
+      "epochs": 10,
+      "batch_size": 32,
+      "lr": 0.0001,
+      "weight_decay": 0.05,
+      "warmup_epochs": 1.0,
+      "patience": 3,
+      "drop_path_rate": 0.1,
+      "num_workers": 4,
+      "seed": 42,
+      "amp": true,
+      "augment": "standard",
+      "balance_sources": false,
+      "max_train_samples": null,
+      "notes": ""
+    },
+    "label": "ConvNeXt-T (ImageNet-22k) \u00b7 trained on Kermany+RSNA+VinDr-PCXR+CheXpert",
+    "summary": {
+      "config": {
+        "name": "multi4_convnext_tiny",
+        "arch": "convnext_tiny.fb_in22k_ft_in1k",
+        "pretrained": true,
+        "sources": [
+          "kermany",
+          "rsna",
+          "vindr_pcxr",
+          "chexpert"
+        ],
+        "img_size": 224,
+        "epochs": 10,
+        "batch_size": 32,
+        "lr": 0.0001,
+        "weight_decay": 0.05,
+        "warmup_epochs": 1.0,
+        "patience": 3,
+        "drop_path_rate": 0.1,
+        "num_workers": 4,
+        "seed": 42,
+        "amp": true,
+        "augment": "standard",
+        "balance_sources": false,
+        "max_train_samples": null,
+        "notes": ""
+      },
+      "temperature": 1.4742854163977637,
+      "threshold": 0.2998802065849304,
+      "site_thresholds": {
+        "kermany": 0.5884822010993958,
+        "rsna": 0.2932475209236145,
+        "vindr_pcxr": 0.1378200203180313,
+        "chexpert": 0.4761717915534973
+      },
+      "best_epoch": 7,
+      "val_metrics": {
+        "n": 5822,
+        "prevalence": 0.30195809000343526,
+        "auroc": 0.918935541013858,
+        "auprc": 0.8609209318510286,
+        "accuracy": 0.827722432153899,
+        "sensitivity": 0.8418657565415245,
+        "specificity": 0.8216043307086615,
+        "ppv": 0.671201814058957,
+        "npv": 0.9231407243572021,
+        "f1": 0.7469089073933889,
+        "balanced_accuracy": 0.831735043625093,
+        "brier": 0.10169063289831153,
+        "ece": 0.030776736449449612,
+        "threshold": 0.2998802065849304,
+        "tp": 1480,
+        "fp": 725,
+        "tn": 3339,
+        "fn": 278
+      },
+      "n_params": 27820897,
+      "train_seconds": 1475.8587067127228
+    },
+    "eval": {
+      "kermany": {
+        "n": 624,
+        "prevalence": 0.625,
+        "auroc": 0.9916447512601358,
+        "auprc": 0.9947498553690102,
+        "accuracy": 0.9583333333333334,
+        "sensitivity": 0.9743589743589743,
+        "specificity": 0.9316239316239316,
+        "ppv": 0.9595959595959596,
+        "npv": 0.956140350877193,
+        "f1": 0.9669211195928753,
+        "balanced_accuracy": 0.9529914529914529,
+        "brier": 0.03398972991100965,
+        "ece": 0.027011244075719063,
+        "threshold": 0.5884822010993958,
+        "tp": 380,
+        "fp": 16,
+        "tn": 218,
+        "fn": 10,
+        "threshold_kind": "site",
+        "at_global_threshold": {
+          "threshold": 0.2998802065849304,
+          "sensitivity": 0.9846153846153847,
+          "specificity": 0.8888888888888888
+        },
+        "ece_uncalibrated": 0.02949651407088354,
+        "in_distribution": true,
+        "seen_in_pretraining": false,
+        "ci95": {
+          "auroc": [
+            0.9855014558982994,
+            0.9960648514411801
+          ],
+          "auprc": [
+            0.9899332686524887,
+            0.9976734297083354
+          ],
+          "sensitivity": [
+            0.9577456029710602,
+            0.9892197741052008
+          ],
+          "specificity": [
+            0.8976684555754323,
+            0.9607237758989129
+          ],
+          "accuracy": [
+            0.9409888357256778,
+            0.9729342195436588
+          ],
+          "f1": [
+            0.951897299817119,
+            0.9788236759211778
+          ]
+        }
+      },
+      "rsna": {
+        "n": 6133,
+        "prevalence": 0.2524050220120659,
+        "auroc": 0.8830632412737861,
+        "auprc": 0.7336439462782192,
+        "accuracy": 0.7868905918799934,
+        "sensitivity": 0.8249354005167958,
+        "specificity": 0.7740458015267175,
+        "ppv": 0.5520968439256377,
+        "npv": 0.9290575916230367,
+        "f1": 0.6614866614866615,
+        "balanced_accuracy": 0.7994906010217566,
+        "brier": 0.11832073096768932,
+        "ece": 0.035448728165257175,
+        "threshold": 0.2932475209236145,
+        "tp": 1277,
+        "fp": 1036,
+        "tn": 3549,
+        "fn": 271,
+        "threshold_kind": "site",
+        "at_global_threshold": {
+          "threshold": 0.2998802065849304,
+          "sensitivity": 0.8197674418604651,
+          "specificity": 0.7779716466739367
+        },
+        "ece_uncalibrated": 0.07444533249104393,
+        "in_distribution": true,
+        "seen_in_pretraining": false,
+        "ci95": {
+          "auroc": [
+            0.869868119062558,
+            0.8956395405462924
+          ],
+          "auprc": [
+            0.6864195615417894,
+            0.7747003588169118
+          ],
+          "sensitivity": [
+            0.7923225179333789,
+            0.8536148326741977
+          ],
+          "specificity": [
+            0.7544174519999433,
+            0.7945415019509822
+          ],
+          "accuracy": [
+            0.7731901160314566,
+            0.8016493080443036
+          ],
+          "f1": [
+            0.626593129670263,
+            0.6911463397176798
+          ]
+        },
+        "subgroups": {
+          "sex=F": {
+            "n": 2643,
+            "prevalence": 0.2255013242527431,
+            "auroc": 0.8877781530017738,
+            "sensitivity": 0.8104026845637584,
+            "specificity": 0.7967757694186615
+          },
+          "sex=M": {
+            "n": 3490,
+            "prevalence": 0.27277936962750715,
+            "auroc": 0.8787137195303653,
+            "sensitivity": 0.8340336134453782,
+            "specificity": 0.7557131599684791
+          },
+          "age=40-59": {
+            "n": 2837,
+            "prevalence": 0.2562566090941135,
+            "auroc": 0.8884019896086623,
+            "sensitivity": 0.8363136176066025,
+            "specificity": 0.7682464454976303
+          },
+          "age=60+": {
+            "n": 1561,
+            "prevalence": 0.20499679692504805,
+            "auroc": 0.8453968573730861,
+            "sensitivity": 0.753125,
+            "specificity": 0.8001611603545528
+          },
+          "age=<40": {
+            "n": 1734,
+            "prevalence": 0.2889273356401384,
+            "auroc": 0.8975455415203657,
+            "sensitivity": 0.8542914171656687,
+            "specificity": 0.7575020275750203
+          },
+          "view=AP": {
+            "n": 2910,
+            "prevalence": 0.4213058419243986,
+            "auroc": 0.8367581556381334,
+            "sensitivity": 0.8907014681892332,
+            "specificity": 0.5647268408551069
+          },
+          "view=PA": {
+            "n": 3223,
+            "prevalence": 0.099906919019547,
+            "auroc": 0.8511388234085056,
+            "sensitivity": 0.5745341614906833,
+            "specificity": 0.8955532574974147
+          },
+          "lung_opacity_vs_normal_only": {
+            "n": 3440,
+            "prevalence": 0.45,
+            "auroc": 0.9793351647901405,
+            "sensitivity": 0.8249354005167958,
+            "specificity": 0.9841437632135307
+          }
+        }
+      },
+      "vindr_pcxr": {
+        "n": 1397,
+        "prevalence": 0.12168933428775948,
+        "auroc": 0.8165084615753393,
+        "auprc": 0.4348869263608499,
+        "accuracy": 0.7451682176091625,
+        "sensitivity": 0.7235294117647059,
+        "specificity": 0.7481662591687042,
+        "ppv": 0.2847222222222222,
+        "npv": 0.9512953367875647,
+        "f1": 0.40863787375415284,
+        "balanced_accuracy": 0.7358478354667051,
+        "brier": 0.08950451391274032,
+        "ece": 0.03561011487824752,
+        "threshold": 0.1378200203180313,
+        "tp": 123,
+        "fp": 309,
+        "tn": 918,
+        "fn": 47,
+        "threshold_kind": "site",
+        "at_global_threshold": {
+          "threshold": 0.2998802065849304,
+          "sensitivity": 0.4647058823529412,
+          "specificity": 0.9185004074979625
+        },
+        "ece_uncalibrated": 0.04926149140579763,
+        "in_distribution": true,
+        "seen_in_pretraining": false,
+        "ci95": {
+          "auroc": [
+            0.783803823692448,
+            0.8482355996158137
+          ],
+          "auprc": [
+            0.35891810109885336,
+            0.5202044742377882
+          ],
+          "sensitivity": [
+            0.6577153851765393,
+            0.7865928628548581
+          ],
+          "specificity": [
+            0.7245517500897879,
+            0.7724658388293487
+          ],
+          "accuracy": [
+            0.7229778095919828,
+            0.7673765211166785
+          ],
+          "f1": [
+            0.35713408931494034,
+            0.45679169016732474
+          ]
+        },
+        "subgroups": {
+          "sex=F": {
+            "n": 585,
+            "prevalence": 0.12136752136752137,
+            "auroc": 0.8458239710637365,
+            "sensitivity": 0.7605633802816901,
+            "specificity": 0.7529182879377432,
+            "n_positive": 71
+          },
+          "sex=M": {
+            "n": 796,
+            "prevalence": 0.11809045226130653,
+            "auroc": 0.7878856761835485,
+            "sensitivity": 0.6808510638297872,
+            "specificity": 0.7450142450142451,
+            "n_positive": 94
+          },
+          "age=1-4y": {
+            "n": 672,
+            "prevalence": 0.10416666666666667,
+            "auroc": 0.8216184148077836,
+            "sensitivity": 0.6714285714285714,
+            "specificity": 0.7956810631229236,
+            "n_positive": 70
+          },
+          "age=<1y": {
+            "n": 508,
+            "prevalence": 0.14763779527559054,
+            "auroc": 0.7423248652809854,
+            "sensitivity": 0.7333333333333333,
+            "specificity": 0.6143187066974596,
+            "n_positive": 75
+          },
+          "system=MONOCHROME1": {
+            "n": 1337,
+            "prevalence": 0.10845175766641735,
+            "auroc": 0.8001735709326545,
+            "sensitivity": 0.6758620689655173,
+            "specificity": 0.7592281879194631,
+            "n_positive": 145
+          },
+          "system=MONOCHROME2": {
+            "n": 60,
+            "prevalence": 0.4166666666666667,
+            "auroc": 0.7497142857142858,
+            "sensitivity": 1.0,
+            "specificity": 0.37142857142857144,
+            "n_positive": 25
+          },
+          "pneumonia_vs_no_finding_only": {
+            "n": 1077,
+            "prevalence": 0.15784586815227483,
+            "auroc": 0.850012971009793,
+            "sensitivity": 0.7235294117647059,
+            "specificity": 0.8059536934950385,
+            "n_positive": 170
+          }
+        }
+      },
+      "chexpert": {
+        "n": 1615,
+        "prevalence": 0.3814241486068111,
+        "auroc": 0.8418353418353417,
+        "auprc": 0.7783454115634739,
+        "accuracy": 0.7832817337461301,
+        "sensitivity": 0.7077922077922078,
+        "specificity": 0.8298298298298298,
+        "ppv": 0.7194719471947195,
+        "npv": 0.821605550049554,
+        "f1": 0.7135842880523731,
+        "balanced_accuracy": 0.7688110188110188,
+        "brier": 0.15362258956211539,
+        "ece": 0.034330224528931794,
+        "threshold": 0.4761717915534973,
+        "tp": 436,
+        "fp": 170,
+        "tn": 829,
+        "fn": 180,
+        "threshold_kind": "site",
+        "at_global_threshold": {
+          "threshold": 0.2998802065849304,
+          "sensitivity": 0.8246753246753247,
+          "specificity": 0.6816816816816816
+        },
+        "ece_uncalibrated": 0.073015537409504,
+        "in_distribution": true,
+        "seen_in_pretraining": false,
+        "ci95": {
+          "auroc": [
+            0.820901669518599,
+            0.8610474123545446
+          ],
+          "auprc": [
+            0.7436625350286225,
+            0.8103311888263864
+          ],
+          "sensitivity": [
+            0.6704175562700965,
+            0.744040978422513
+          ],
+          "specificity": [
+            0.8068739113228497,
+            0.8513187631808119
+          ],
+          "accuracy": [
+            0.7628328173374612,
+            0.8024767801857585
+          ],
+          "f1": [
+            0.6838218001231038,
+            0.7425145492478313
+          ]
+        },
+        "subgroups": {
+          "sex=Female": {
+            "n": 681,
+            "prevalence": 0.38472834067547723,
+            "auroc": 0.8363378819071215,
+            "sensitivity": 0.7022900763358778,
+            "specificity": 0.8424821002386634,
+            "n_positive": 262
+          },
+          "sex=Male": {
+            "n": 934,
+            "prevalence": 0.37901498929336186,
+            "auroc": 0.8460281511786479,
+            "sensitivity": 0.711864406779661,
+            "specificity": 0.8206896551724138,
+            "n_positive": 354
+          },
+          "age=40-59": {
+            "n": 473,
+            "prevalence": 0.35306553911205074,
+            "auroc": 0.8449277914758719,
+            "sensitivity": 0.6646706586826348,
+            "specificity": 0.8725490196078431,
+            "n_positive": 167
+          },
+          "age=60+": {
+            "n": 886,
+            "prevalence": 0.40857787810383744,
+            "auroc": 0.8315839694656488,
+            "sensitivity": 0.7154696132596685,
+            "specificity": 0.8015267175572519,
+            "n_positive": 362
+          },
+          "age=<40": {
+            "n": 256,
+            "prevalence": 0.33984375,
+            "auroc": 0.8627831054886758,
+            "sensitivity": 0.7586206896551724,
+            "specificity": 0.8402366863905325,
+            "n_positive": 87
+          },
+          "view=AP": {
+            "n": 1200,
+            "prevalence": 0.36833333333333335,
+            "auroc": 0.8372339091918481,
+            "sensitivity": 0.6855203619909502,
+            "specificity": 0.8337730870712401,
+            "n_positive": 442
+          },
+          "view=PA": {
+            "n": 415,
+            "prevalence": 0.41927710843373495,
+            "auroc": 0.8528163304239995,
+            "sensitivity": 0.764367816091954,
+            "specificity": 0.8174273858921162,
+            "n_positive": 174
+          },
+          "pneumonia_vs_no_finding_only": {
+            "n": 794,
+            "prevalence": 0.7758186397984886,
+            "auroc": 0.9332454764336787,
+            "sensitivity": 0.7077922077922078,
+            "specificity": 0.9719101123595506,
+            "n_positive": 616
+          }
+        },
+        "hard_negatives": {
+          "Consolidation": {
+            "n": 35,
+            "auroc": 0.6850185528756958,
+            "flagged": 0.4285714285714286
+          },
+          "Pleural Other": {
+            "n": 21,
+            "auroc": 0.6898191094619666,
+            "flagged": 0.5238095238095238
+          },
+          "Pleural Effusion": {
+            "n": 293,
+            "auroc": 0.7612528256726209,
+            "flagged": 0.2935153583617748
+          },
+          "Lung Opacity": {
+            "n": 368,
+            "auroc": 0.7806654961885942,
+            "flagged": 0.27717391304347827
+          },
+          "Edema": {
+            "n": 203,
+            "auroc": 0.7918279380717804,
+            "flagged": 0.2561576354679803
+          },
+          "Pneumothorax": {
+            "n": 57,
+            "auroc": 0.8055935292777398,
+            "flagged": 0.22807017543859653
+          },
+          "Lung Lesion": {
+            "n": 35,
+            "auroc": 0.8118970315398886,
+            "flagged": 0.22857142857142854
+          },
+          "Cardiomegaly": {
+            "n": 127,
+            "auroc": 0.8192491563554555,
+            "flagged": 0.21259842519685035
+          },
+          "Support Devices": {
+            "n": 392,
+            "auroc": 0.8463941989133317,
+            "flagged": 0.16836734693877553
+          },
+          "Fracture": {
+            "n": 46,
+            "auroc": 0.8468379446640316,
+            "flagged": 0.21739130434782605
+          },
+          "Atelectasis": {
+            "n": 175,
+            "auroc": 0.856461038961039,
+            "flagged": 0.11428571428571432
+          },
+          "Enlarged Cardiomediastinum": {
+            "n": 35,
+            "auroc": 0.8645408163265306,
+            "flagged": 0.1428571428571429
+          },
+          "No Finding": {
+            "n": 178,
+            "auroc": 0.9332454764336787,
+            "flagged": 0.028089887640449396
+          }
+        }
+      }
+    },
+    "localisation": {
+      "all_positives": {
+        "n": 1548,
+        "pointing_game_hit_rate": 0.7196382428940569,
+        "random_point_hit_rate": 0.12397432098444996,
+        "energy_in_box": 0.44712592747368674,
+        "uniform_map_energy_in_box": 0.12397432098444996
+      },
+      "detected_positives": {
+        "n": 1271,
+        "pointing_game_hit_rate": 0.8111723052714398,
+        "random_point_hit_rate": 0.1376951243346473,
+        "energy_in_box": 0.5100987422690627,
+        "uniform_map_energy_in_box": 0.1376951243346473
       }
     }
   }

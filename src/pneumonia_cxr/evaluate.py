@@ -16,10 +16,11 @@ from pathlib import Path
 import pandas as pd
 import torch
 
+from .data.chexpert import finding_flags
 from .data.dataset import make_dataset
 from .metrics import binary_metrics, bootstrap_ci, sigmoid
 from .models import PRETRAINING_SOURCES
-from .paths import DATA_PROCESSED, SOURCES, meta_path
+from .paths import DATA_PROCESSED, DATA_RAW, SOURCES, meta_path
 from .train import _loader, get_device, load_checkpoint, predict_logits
 
 
@@ -105,12 +106,31 @@ def chexpert_subgroup_metrics(df: pd.DataFrame, threshold: float) -> dict[str, d
     return out
 
 
+def hard_negative_metrics(
+    df: pd.DataFrame, findings: pd.DataFrame, threshold: float, min_n: int = 20
+) -> dict[str, dict]:
+    """Pneumonia against the negatives that carry each other finding (CheXpert): AUROC and the
+    share of those negatives flagged at the threshold. Shows which look-alikes cause the errors."""
+    y, p = df["label"].to_numpy(), df["prob"].to_numpy()
+    groups = {f: (y == 0) & (findings[f].to_numpy() == 1) for f in findings.columns}
+    groups["No Finding"] = (y == 0) & (df["chexpert_class"].to_numpy() == "no_finding")
+    out: dict[str, dict] = {}
+    for name, neg in groups.items():
+        if neg.sum() < min_n or (y == 1).sum() < min_n:
+            continue
+        keep = (y == 1) | neg
+        m = binary_metrics(y[keep], p[keep], threshold)
+        out[name] = {"n": int(neg.sum()), "auroc": m["auroc"], "flagged": 1.0 - m["specificity"]}
+    return dict(sorted(out.items(), key=lambda kv: kv[1]["auroc"]))
+
+
 def evaluate_run(
     run_dir: Path,
     sources: tuple[str, ...] = SOURCES,
     split: str = "test",
     processed_dir: Path = DATA_PROCESSED,
     n_boot: int = 1000,
+    raw_dir: Path = DATA_RAW,
 ) -> dict[str, dict]:
     run_dir = Path(run_dir)
     device = get_device()
@@ -153,6 +173,9 @@ def evaluate_run(
             metrics["subgroups"] = vindr_subgroup_metrics(preds, thr)
         elif source == "chexpert":
             metrics["subgroups"] = chexpert_subgroup_metrics(preds, thr)
+            flags = finding_flags(preds["image_id"], raw_dir)
+            if flags is not None:
+                metrics["hard_negatives"] = hard_negative_metrics(preds, flags, thr)
         results[source] = metrics
         (run_dir / f"eval_{source}_{split}.json").write_text(json.dumps(metrics, indent=2))
         tag = (

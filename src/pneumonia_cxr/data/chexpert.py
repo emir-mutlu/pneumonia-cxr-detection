@@ -49,6 +49,9 @@ SOURCE = "chexpert"
 RAW_NAME = "chexpert"
 LABELS_CSV = "train_cheXbert.csv"
 URL_FILE = "zip_url.txt"
+# The labeller's other observations ("Pneumonia" and "No Finding" are the label itself).
+FINDINGS = ("Enlarged Cardiomediastinum", "Cardiomegaly", "Lung Opacity", "Lung Lesion", "Edema", "Consolidation",
+            "Atelectasis", "Pneumothorax", "Pleural Effusion", "Pleural Other", "Fracture", "Support Devices")  # fmt: skip
 
 
 class CorruptImage(Exception):
@@ -71,6 +74,16 @@ def load_labels(csv: Path) -> pd.DataFrame:
             "age": df["Age"].fillna(-1).astype(int).to_numpy(),
         }
     )
+
+
+def finding_flags(image_ids, raw_dir: Path = DATA_RAW) -> pd.DataFrame | None:
+    """1 where the report labeller marked each other finding positive, aligned with ``image_ids``
+    (None when the labels file is not there)."""
+    csv = raw_dir / RAW_NAME / LABELS_CSV
+    if not csv.exists():
+        return None
+    labels = pd.read_csv(csv, usecols=["Path", *FINDINGS]).drop_duplicates("Path").set_index("Path")
+    return (labels.reindex(list(image_ids)) == 1).astype(int).reset_index(drop=True)
 
 
 def select_patients(

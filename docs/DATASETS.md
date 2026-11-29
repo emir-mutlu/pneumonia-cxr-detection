@@ -106,11 +106,16 @@ from this dataset appear in this repository.
 | License | Stanford University Dataset Research Use Agreement: personal, non-commercial research use; never redistributed |
 | Source | Labels: [CheXpert on Stanford AIMI](https://aimi.stanford.edu/datasets/chexpert-chest-x-rays). Images: [CheXpert Plus on Stanford Redivis](https://stanford.redivis.com/datasets/5yyj-1a9f6ap0x) |
 
-No model is trained, selected, calibrated or thresholded on it, so it is an external test for
-every model, with one exception: the DenseNet-121's chest X-ray pre-training (TorchXRayVision
-CheXpert weights) used CheXpert's training images, which this selection is drawn from, with
-their labels. Its CheXpert results are therefore marked § and not counted as external.
-Enrichment changes PPV and NPV, but not AUROC, sensitivity or specificity.
+For the released model and every other run it is an external test: none of them was trained,
+selected, calibrated or thresholded on it. Two exceptions. The 4-hospital experiment
+(`configs/physionet/multi4_convnext_tiny.yaml`, not released) trains on its training split and
+takes early stopping and its own CheXpert threshold from its validation split. And the
+DenseNet-121's chest X-ray pre-training (TorchXRayVision CheXpert weights) used CheXpert's
+training images, which this selection is drawn from, with their labels; its CheXpert results
+are therefore marked § and not counted as external. Enrichment changes PPV and NPV, but not
+AUROC, sensitivity or specificity. Evaluation also reads the labeller's other findings
+(edema, effusion, consolidation, …) from `train_cheXbert.csv` to show which of them the models
+confuse with pneumonia.
 
 | split (patient-level, seed 42) | images (= patients) | pneumonia | no finding | other findings only |
 |---|---:|---:|---:|---:|

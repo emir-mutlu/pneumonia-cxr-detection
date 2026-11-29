@@ -4,7 +4,14 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
 
-from pneumonia_cxr.report import _test_mark, chexpert_table, ensemble_auroc, loso_folds, loso_table
+from pneumonia_cxr.report import (
+    _test_mark,
+    chexpert_table,
+    ensemble_auroc,
+    hard_negative_table,
+    loso_folds,
+    loso_table,
+)
 
 CONVNEXT = "convnext_tiny.fb_in22k_ft_in1k"
 SITES = ("kermany", "rsna", "vindr_pcxr", "chexpert")
@@ -27,6 +34,7 @@ def _all_runs(tmp_path) -> list[dict]:
     runs = [_run(tmp_path, c, strong) for c in combos for strong in (False, True)]
     runs.append(_run(tmp_path, ["kermany"], False))  # single-site: in no fold
     runs.append(_run(tmp_path, ["kermany", "rsna"], False, arch="xrv_densenet121"))  # not ConvNeXt: ignored
+    runs.append(_run(tmp_path, list(SITES), False))  # trained on every hospital: in no fold
     return runs
 
 
@@ -60,6 +68,18 @@ def test_ensemble_auroc_averages_logits_of_the_same_images(tmp_path):
     expected = roc_auc_score(y, (logits[a["name"]] + logits[b["name"]]) / 2)
     assert np.isclose(ensemble_auroc(a, b, "vindr_pcxr"), expected)
     assert ensemble_auroc(a, b, "chexpert") is None  # no predictions saved
+
+
+def test_hard_negative_table_has_a_column_per_run(tmp_path):
+    a, b = _run(tmp_path, ["kermany", "rsna"], False), _run(tmp_path, list(SITES), False)
+    a["eval"]["chexpert"]["hard_negatives"] = {
+        "Edema": {"n": 30, "auroc": 0.6, "flagged": 0.22},
+        "No Finding": {"n": 40, "auroc": 0.93, "flagged": 0.0},
+    }
+    b["eval"]["chexpert"]["hard_negatives"] = {"No Finding": {"n": 40, "auroc": 0.95, "flagged": 0.01}}
+    lines = hard_negative_table([a, b]).splitlines()
+    assert len(lines) == 2 + 2 and "| Edema | 30 | 0.600 / 22 % | – |" in lines
+    assert hard_negative_table([_run(tmp_path, ["rsna"], False)]) == ""
 
 
 def test_marks_separate_external_from_pretraining_overlap(tmp_path):

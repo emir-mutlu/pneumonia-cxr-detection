@@ -33,11 +33,16 @@ in the full dataset), which changes PPV and NPV but not the other columns. CIs a
 patient-clustered bootstrap intervals (1,000 resamples; image-level for VinDr-PCXR, which has no
 patient ids).
 
-A variant trained on all three training hospitals with a threshold per site reaches 0.990 /
-0.886 / 0.833 (VinDr-PCXR sensitivity 0.735, specificity 0.759), and 0.756 on CheXpert, which it
-did not see either. It is not released, because its weights are derived from PhysioNet
-restricted data; see the README. Subgroup results (sex, age, view, X-ray system) and the
-comparison with eight other models are in the [README](README.md) and
+Two variants add each external hospital's own training data and use a threshold per site. They
+are not released, because their weights derive from restricted data (PhysioNet, Stanford); see
+the README.
+
+* 3 sites (+ VinDr-PCXR): 0.990 / 0.886 / 0.833 (VinDr-PCXR sensitivity 0.735, specificity
+  0.759), and 0.756 on CheXpert, which it did not see either.
+* 4 sites (+ VinDr-PCXR and CheXpert): 0.992 / 0.883 / 0.817 / 0.842 (CheXpert sensitivity 0.708,
+  specificity 0.830). It gains on Stanford by telling pneumonia apart from edema, effusion and
+  consolidation. Subgroup results (sex, age, view, X-ray system) and the
+comparison with nine other models are in the [README](README.md) and
 [reports/results.md](reports/results.md).
 
 Grad-CAM localisation on the 1,548 RSNA test pneumonia images: the heatmap peak falls inside a
