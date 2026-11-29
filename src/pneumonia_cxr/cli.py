@@ -52,9 +52,10 @@ def physionet_import(
 
 @app.command()
 def prepare(
-    source: str = typer.Argument("all", help="kermany | rsna | vindr_pcxr | all (= kermany + rsna)"),
+    source: str = typer.Argument("all", help="kermany | rsna | vindr_pcxr | chexpert | all (= kermany + rsna)"),
     size: int = typer.Option(256, help="Side of the cached square images."),
     seed: int = 42,
+    chexpert_other_patients: int = typer.Option(5000, help="CheXpert: random patients added to all positives."),
 ) -> None:
     """Decode, resize and cache images; build patient-level splits."""
     for s in _sources(source):
@@ -66,10 +67,14 @@ def prepare(
             from .data.rsna import prepare_rsna
 
             prepare_rsna(size=size, seed=seed)
-        else:
+        elif s == "vindr_pcxr":
             from .data.vindr_pcxr import prepare_vindr_pcxr
 
             prepare_vindr_pcxr(size=size, seed=seed)
+        else:
+            from .data.chexpert import prepare_chexpert
+
+            prepare_chexpert(size=size, seed=seed, n_other_patients=chexpert_other_patients)
         typer.echo((Path("data/processed") / f"{s}_summary.json").read_text())
 
 

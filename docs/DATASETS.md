@@ -1,9 +1,10 @@
 # Datasets
 
-Two public chest X-ray datasets from different hospitals, countries and age groups are used
-for training. A third, access-controlled dataset from a third country (VinDr-PCXR, see
-[below](#third-hospital-vindr-pcxr-external-test-only)) is used only as an external test set.
-None is redistributed in this repository; `pneumo download` fetches the public ones and
+Two public chest X-ray datasets from different hospitals, countries and age groups train the
+released model. Two access-controlled datasets test it on hospitals it never saw: children in
+Vietnam (VinDr-PCXR, see [below](#third-hospital-vindr-pcxr-external-test-only)) and adults at
+Stanford (CheXpert, see [below](#fourth-hospital-chexpert-external-test-only)). None is
+redistributed in this repository; `pneumo download` fetches the public ones and
 `pneumo prepare` builds the cached arrays and splits.
 
 | | Kermany (Guangzhou) | RSNA Pneumonia Challenge 2018 |
@@ -73,10 +74,11 @@ threshold, so the official train + validation images are pooled and re-split *by
 | License | PhysioNet Restricted Health Data License 1.5.0: sign the data use agreement; research use only; never redistributed |
 | Source | [physionet.org/content/vindr-pcxr](https://physionet.org/content/vindr-pcxr/1.0.0/) |
 
-Used **only as an external test set**: no model was trained, selected, calibrated or
-thresholded on it. The official test split is kept; 15 % of the official training split is held
-out as validation for possible future training. Without patient ids, every image is treated as
-its own patient (image-level CIs).
+For the released model it is **only an external test set**: that model was not trained, selected,
+calibrated or thresholded on it. The official test split is kept; 15 % of the official training
+split is held out as validation for the experiments that do train on it (the three-hospital model
+and the leave-one-hospital-out runs, none of them released). Without patient ids, every image is
+treated as its own patient (image-level CIs).
 
 | split | images | pneumonia | no finding | other diagnoses only |
 |---|---:|---:|---:|---:|
@@ -89,6 +91,39 @@ section (PhysioNet's server delivers ≈0.6 MB/s, so ≈11 h), then run
 `pneumo physionet-import <zip> --project vindr-pcxr`, which extracts the archive safely and checks
 all 9,130 files against `SHA256SUMS.txt`, and `pneumo prepare vindr_pcxr`. Only aggregate metrics
 from this dataset appear in this repository.
+
+## Fourth hospital: CheXpert (external test only)
+
+| | CheXpert, images from CheXpert Plus |
+|---|---|
+| Population | Adults at Stanford Hospital, USA, inpatient and outpatient studies 2002–2017; the training set has 223,414 images of 64,540 patients |
+| Images used | 8,075 frontal PNG images, **one per patient**: all 3,081 patients with a pneumonia-positive frontal image (one positive image each) plus 5,000 random other patients (one random frontal image each). 5 selected images are absent from CheXpert Plus and 1 is corrupt at the source, which leaves 3,079 + 4,996 |
+| Labels | Automatic, from the radiology reports (CheXbert labeller, `train_cheXbert.csv`): 14 observations, each positive, negative, uncertain or not mentioned |
+| Positive class here | Pneumonia = 1: 38 % of the selection (enriched; 2.1 % of all frontal images with a definite label). Images with uncertain pneumonia (−1) are excluded |
+| Negatives | No Finding (786 images), or other observations only (4,210), such as consolidation, edema, effusion or atelectasis: hard negatives |
+| Extra metadata | sex (4,608 male, 3,467 female), age (median 62), view (6,093 AP, mostly bedside; 1,982 PA) |
+| Download | Only the selected files: 27.2 GB of PNG (≈3.4 MB each, 8-bit, ≈2,800 × 2,300) instead of the 471 GB archive, cached at 256 px (0.5 GB) |
+| License | Stanford University Dataset Research Use Agreement: personal, non-commercial research use; never redistributed |
+| Source | Labels: [CheXpert on Stanford AIMI](https://aimi.stanford.edu/datasets/chexpert-chest-x-rays). Images: [CheXpert Plus on Stanford Redivis](https://stanford.redivis.com/datasets/5yyj-1a9f6ap0x) |
+
+No model is trained, selected, calibrated or thresholded on it, so it is an external test for
+every model, with one exception: the DenseNet-121's chest X-ray pre-training (TorchXRayVision
+CheXpert weights) used CheXpert's training images, which this selection is drawn from, with
+their labels. Its CheXpert results are therefore marked § and not counted as external.
+Enrichment changes PPV and NPV, but not AUROC, sensitivity or specificity.
+
+| split (patient-level, seed 42) | images (= patients) | pneumonia | no finding | other findings only |
+|---|---:|---:|---:|---:|
+| train | 5,652 | 2,155 | 528 | 2,969 |
+| val | 808 | 308 | 80 | 420 |
+| test | 1,615 | 616 | 178 | 821 |
+
+How to get it: register on Stanford AIMI and accept the research use agreement, download
+`train_cheXbert.csv` (23 MB) from the CheXpert page into `data/raw/chexpert/`, request access to
+CheXpert Plus on Redivis, `pip install redivis` (it asks you to sign in once in the browser),
+then `pneumo prepare chexpert`. It downloads only the selected images (≈75 min at 6 MB/s),
+checks each file's MD5, saves progress every 500 images and resumes where it stopped. Only
+aggregate metrics from this dataset appear in this repository.
 
 ## Preprocessing
 
@@ -120,5 +155,11 @@ the API use exactly the same input.
   doi:10.13026/k8qc-na36 — and the standard PhysioNet citation: Pollard T. et al. (2026).
   *PhysioNet as a global platform for biomedical research.* Nature Health.
   doi:10.1038/s44360-026-00096-z.
+* Irvin J., Rajpurkar P., Ko M. et al. (2019). *CheXpert: A Large Chest Radiograph Dataset with
+  Uncertainty Labels and Expert Comparison.* AAAI 33(01), 590–597. arXiv:1901.07031 — with
+  Chambon P., Delbrouck J.-B., Sounack T. et al. (2024). *CheXpert Plus: Augmenting a Large Chest
+  X-ray Dataset with Text Radiology Reports, Patient Demographics and Additional Image Formats.*
+  arXiv:2405.19538 — and, for the labels, Smit A. et al. (2020). *CheXbert: Combining Automatic
+  Labelers and Expert Annotations for Accurate Radiology Report Labeling Using BERT.* EMNLP.
 * Chest X-ray pre-trained weights: Cohen J. P. et al. (2022). *TorchXRayVision: A library of
   chest X-ray datasets and models.* MIDL. CheXpert weights: Irvin J. et al. (2019). AAAI.

@@ -12,8 +12,9 @@ RUNS = ROOT / "runs"
 REPORTS = ROOT / "reports"
 MODELS = ROOT / "models"
 
-SOURCES = ("kermany", "rsna", "vindr_pcxr")
-PUBLIC_SOURCES = ("kermany", "rsna")  # downloadable without an account; vindr_pcxr needs PhysioNet access
+SOURCES = ("kermany", "rsna", "vindr_pcxr", "chexpert")
+# Downloadable without an account; vindr_pcxr needs PhysioNet access, chexpert a Stanford AIMI account.
+PUBLIC_SOURCES = ("kermany", "rsna")
 
 
 def images_path(source: str, processed_dir: Path = DATA_PROCESSED) -> Path:

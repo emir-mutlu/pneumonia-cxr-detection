@@ -21,15 +21,22 @@
   children (0.59–0.66) than models trained on US adults (0.71–0.73). Even inside that hospital,
   X-rays from its minority imaging systems drop the released model to chance (AUROC 0.48 vs
   0.75 on the main system). A new site needs its own data, operating point and per-device check.
+* **A fourth hospital, US adults**: on 1,615 Stanford patients (CheXpert, never used for training
+  or tuning) the released model reaches AUROC **0.763**, and **0.935** against X-rays with no
+  finding: most errors are other lung findings (edema, effusion, consolidation) that the reports
+  did not call pneumonia. Adult training data is what transfers: every ConvNeXt trained with
+  adults scores 0.75–0.77 there, every one without them 0.61–0.62, and adding Vietnamese
+  children does not help.
 * **Local data and a per-site threshold close most of that gap**: adding VinDr-PCXR's training
   split raises the Vietnam AUROC to **0.833** and sensitivity from 7 % to **74 %**, keeps 0.990 /
   0.886 on the other two hospitals and cuts calibration error to about a third. The cost: Grad-CAM
   localisation drops from 77 % to 69 %.
-* **Training tricks did not replace data** (negative result, leave-one-hospital-out over three
+* **Training tricks did not replace data** (negative result, leave-one-hospital-out over four
   hospitals): hospital-balanced sampling plus strong exposure / noise / marker augmentation moved
-  unseen-hospital AUROC by −0.023 to +0.027 (mean +0.003); a two-model ensemble by +0.010. What
+  unseen-hospital AUROC by −0.023 to +0.027 (mean +0.002); a two-model ensemble by +0.008. What
   works without retraining is **local recalibration**: `pneumo calibrate` takes a new hospital's
-  labelled X-rays, sets its own operating point, and lifts Vietnam sensitivity from 0.07 to ≈0.89.
+  labelled X-rays and sets its own operating point. Simulated at both unseen hospitals, it lifts
+  sensitivity from 0.07 to ≈0.89 in Vietnam and from 0.40 to ≈0.91 at Stanford.
 * **Explainability measured, not just shown**: Grad-CAM peaks land inside radiologist boxes in
   **77 %** of cases (random point: 12 %). The 2020-style CNN reaches 90 % accuracy but scores
   **8 %**, worse than random. It was right for the wrong reasons.
@@ -97,11 +104,11 @@ and fixes each of those weaknesses:
 
 | Common shortcut | What this project does instead |
 |---|---|
-| One dataset, one hospital | **Two independent training sources**: 5,856 pediatric X-rays (Guangzhou, China) and 29,684 adult X-rays (NIH, USA), plus a **third hospital used only for testing**: 1,397 pediatric X-rays (Vietnam) |
+| One dataset, one hospital | **Two independent training sources**: 5,856 pediatric X-rays (Guangzhou, China) and 29,684 adult X-rays (NIH, USA), plus **two hospitals used only for testing**: 1,397 pediatric X-rays (Vietnam) and 1,615 adult X-rays (Stanford, USA) |
 | Split by image | **Patient-level splits.** Found that RSNA's 29,684 images belong to only **12,233 patients** (75 % of images come from patients with several scans), by joining RSNA's NIH mapping file |
 | 16-image validation set, threshold tuned on test | Patient-level 85/15 re-split for validation; **threshold and calibration chosen on validation only** |
 | Accuracy only | AUROC, AUPRC, sensitivity, specificity, PPV/NPV, F1 with **patient-clustered bootstrap 95 % CIs** |
-| In-distribution test only | **External validation** on the other hospital and age group and on a third, unseen hospital; **subgroup analysis** by sex, age and view |
+| In-distribution test only | **External validation** on the other hospital and age group and on two unseen hospitals (Vietnamese children, Stanford adults); **subgroup analysis** by sex, age, view and X-ray system |
 | Over-confident probabilities | **Temperature scaling**, ECE and reliability diagrams |
 | Hand-picked heatmaps | **Grad-CAM scored against radiologist boxes** (pointing game, energy-in-box vs. random baselines) |
 | Notebook | Installable package, CLI, YAML configs, tests, CI, **ONNX export, FastAPI + Docker (torch-free), clinical web viewer** |
@@ -118,30 +125,35 @@ calibration or threshold choice. Full tables: [reports/results.md](reports/resul
 | Kermany (pediatric) | 624 (427) | **0.990** (0.982–0.995) | 0.995 | 0.838 | 93.6 % | 0.068 |
 | RSNA (adult) | 6,133 (2,446) | **0.890** (0.877–0.903) | 0.691 | 0.878 | 83.1 % | 0.068 |
 | VinDr-PCXR (pediatric, Vietnam) † | 1,397 (n/a) | 0.746 (0.702–0.789) | 0.071 | 0.993 | 88.0 % | 0.083 |
+| CheXpert (adult, Stanford) † | 1,615 (1,615) | 0.763 (0.738–0.784) | 0.404 | 0.893 | 70.7 % | 0.095 |
 
 One decision threshold (0.576, chosen on validation data) is used for all populations. RSNA is
 harder by construction: 59 % of its negatives are *abnormal X-rays without pneumonia*. Against
-strictly normal adult X-rays the AUROC is 0.984. † VinDr-PCXR is a third hospital that no model
-saw in training; its 88 % accuracy only reflects that 88 % of its children have no pneumonia.
+strictly normal adult X-rays the AUROC is 0.984. † VinDr-PCXR and CheXpert are hospitals the
+model never saw in training. VinDr-PCXR's 88 % accuracy only reflects that 88 % of its children
+have no pneumonia. The CheXpert test set is enriched to 38 % pneumonia (2 % in the full
+dataset), which changes accuracy, PPV and NPV but not AUROC, sensitivity or specificity.
 
 ### 1. Domain shift: trained on one hospital, tested on another
 
 ![AUROC on each test set per model](reports/figures/domain_shift.png)
 
-| Model | Pre-training | Train data | Params | Kermany test AUROC | RSNA test AUROC | VinDr-PCXR test AUROC | Grad-CAM pointing game |
-|---|---|---|---:|---|---|---|---:|
-| Simple CNN (2020 baseline) | none | Kermany | 1.2 M | 0.976 (0.963–0.986) | 0.767 (0.748–0.784) † | 0.634 (0.592–0.673) † | 0.08 |
-| ResNet-50 | ImageNet-1k | Kermany | 23.5 M | 0.991 (0.984–0.996) | 0.820 (0.803–0.835) † | 0.603 (0.554–0.647) † | 0.44 |
-| DenseNet-121 | chest X-rays (CheXpert) | Kermany | 6.9 M | 0.985 (0.975–0.992) | 0.805 (0.790–0.819) † | 0.593 (0.543–0.640) † | 0.48 |
-| ConvNeXt-Tiny | ImageNet-22k | Kermany | 27.8 M | **0.992** (0.985–0.997) | 0.842 (0.826–0.858) † | 0.662 (0.615–0.705) † | 0.58 |
-| DenseNet-121 | chest X-rays (CheXpert) | RSNA | 6.9 M | 0.916 (0.890–0.938) † | 0.868 (0.853–0.883) | 0.708 (0.670–0.743) † | 0.38 |
-| ConvNeXt-Tiny | ImageNet-22k | RSNA | 27.8 M | 0.884 (0.851–0.911) † | **0.890** (0.877–0.903) | 0.726 (0.687–0.767) † | 0.67 |
-| DenseNet-121 | chest X-rays (CheXpert) | Kermany + RSNA | 6.9 M | 0.979 (0.966–0.989) | 0.868 (0.853–0.883) | 0.658 (0.614–0.699) † | 0.40 |
-| **ConvNeXt-Tiny** | ImageNet-22k | **Kermany + RSNA** | 27.8 M | 0.990 (0.982–0.995) | **0.890** (0.877–0.903) | **0.746** (0.702–0.789) † | **0.76** |
-| ConvNeXt-Tiny | ImageNet-22k | Kermany + RSNA + VinDr-PCXR | 27.8 M | 0.990 (0.982–0.995) | 0.886 (0.873–0.899) | **0.833** (0.802–0.863) | 0.69 |
+| Model | Pre-training | Train data | Params | Kermany test AUROC | RSNA test AUROC | VinDr-PCXR test AUROC | CheXpert test AUROC | Grad-CAM pointing game |
+|---|---|---|---:|---|---|---|---|---:|
+| Simple CNN (2020 baseline) | none | Kermany | 1.2 M | 0.976 (0.963–0.986) | 0.767 (0.748–0.784) † | 0.634 (0.592–0.673) † | 0.565 (0.535–0.592) † | 0.08 |
+| ResNet-50 | ImageNet-1k | Kermany | 23.5 M | 0.991 (0.984–0.996) | 0.820 (0.803–0.835) † | 0.603 (0.554–0.647) † | 0.575 (0.548–0.603) † | 0.44 |
+| DenseNet-121 | chest X-rays (CheXpert) | Kermany | 6.9 M | 0.985 (0.975–0.992) | 0.805 (0.790–0.819) † | 0.593 (0.543–0.640) † | 0.624 (0.597–0.651) § | 0.48 |
+| ConvNeXt-Tiny | ImageNet-22k | Kermany | 27.8 M | **0.992** (0.985–0.997) | 0.842 (0.826–0.858) † | 0.662 (0.615–0.705) † | 0.613 (0.583–0.640) † | 0.58 |
+| DenseNet-121 | chest X-rays (CheXpert) | RSNA | 6.9 M | 0.916 (0.890–0.938) † | 0.868 (0.853–0.883) | 0.708 (0.670–0.743) † | 0.714 (0.689–0.738) § | 0.38 |
+| ConvNeXt-Tiny | ImageNet-22k | RSNA | 27.8 M | 0.884 (0.851–0.911) † | **0.890** (0.877–0.903) | 0.726 (0.687–0.767) † | 0.754 (0.731–0.778) † | 0.67 |
+| DenseNet-121 | chest X-rays (CheXpert) | Kermany + RSNA | 6.9 M | 0.979 (0.966–0.989) | 0.868 (0.853–0.883) | 0.658 (0.614–0.699) † | 0.696 (0.670–0.721) § | 0.40 |
+| **ConvNeXt-Tiny** | ImageNet-22k | **Kermany + RSNA** | 27.8 M | 0.990 (0.982–0.995) | **0.890** (0.877–0.903) | **0.746** (0.702–0.789) † | **0.763** (0.738–0.784) † | **0.76** |
+| ConvNeXt-Tiny | ImageNet-22k | Kermany + RSNA + VinDr-PCXR | 27.8 M | 0.990 (0.982–0.995) | 0.886 (0.873–0.899) | **0.833** (0.802–0.863) | 0.756 (0.731–0.779) † | 0.69 |
 
 † external: that hospital and age group were never seen in training. VinDr-PCXR (Vietnam,
-children under 10) is external for every model. Pointing game: share of RSNA test pneumonia
+children under 10) is external for every model except the last; CheXpert (Stanford, adults,
+median age 62) is external for every model. § not external: DenseNet-121's chest X-ray
+pre-training used CheXpert's images and labels. Pointing game: share of RSNA test pneumonia
 images whose Grad-CAM peak falls inside a radiologist box; a random point scores 0.12.
 
 * **Every single-hospital model looks excellent at home and degrades abroad.** Kermany-only models
@@ -169,6 +181,22 @@ images whose Grad-CAM peak falls inside a radiologist box; a random point scores
     specificity of 0.50.
   * **The youngest children are hardest**: AUROC 0.681 under one year vs 0.774 at 1–4 years
     (Kermany covers ages 1–5). Full table: [reports/results.md](reports/results.md).
+* **A fourth hospital: US adults at Stanford** (CheXpert; 1,615 patients, one X-ray each, median
+  age 62; labels extracted from radiology reports):
+  * **Adult training data is what transfers.** Every ConvNeXt trained with RSNA's adults scores
+    0.754–0.768; those trained without them (Kermany, Kermany + VinDr-PCXR) score 0.61–0.62.
+    Adding Vietnamese children to the training set does not help US adults (0.756 vs 0.763).
+  * **The hard part is telling pneumonia from look-alikes.** Against X-rays with no finding the
+    released model reaches 0.935. Its other negatives, such as edema, effusion, consolidation and
+    atelectasis, pull it down to 0.763: the same pattern as RSNA (0.984 vs 0.890).
+  * **The threshold is too strict here**: sensitivity 0.404 at specificity 0.893. Vietnam got
+    the same failure in a more extreme form; models trained on children alone fail the other way
+    and flag most adults.
+  * **Pre-training on the test hospital is no free pass**: the DenseNets were pre-trained on
+    CheXpert itself (§), yet after fine-tuning elsewhere they score 0.62–0.71, below the
+    ConvNeXts.
+  * Subgroups for the released model: PA 0.823, AP (mostly bedside) 0.781; 60 and over 0.745,
+    younger adults 0.762–0.791; women 0.783, men 0.750.
 * **What a hospital would do next, simulated: train on its own data and set its own threshold.**
   The same recipe on all three sources (VinDr-PCXR's official training split added, 15 % of it
   held out for validation), with a Youden threshold per site:
@@ -178,9 +206,13 @@ images whose Grad-CAM peak falls inside a radiologist box; a random point scores
   | Kermany | 0.990 | 0.990 | 0.995 / 0.838 → 0.992 / 0.885 |
   | RSNA | 0.890 | 0.886 | 0.691 / 0.878 → 0.845 / 0.755 |
   | VinDr-PCXR | 0.746 † | **0.833** | 0.071 / 0.993 → **0.735 / 0.759** |
+  | CheXpert (unseen by both) | 0.763 † | 0.756 † | 0.404 / 0.893 → 0.536 / 0.823 |
 
   * Infants under one year improve most (0.681 → 0.796), and calibration error falls from
     0.068–0.083 to 0.021–0.030.
+  * The gain stays at home: on Stanford adults, which neither model saw, the 3-site model is no
+    better (0.756) and its probabilities are worse calibrated (ECE 0.190 vs 0.095). More data
+    helps the population it comes from.
   * Grad-CAM localisation on RSNA drops from 0.765 to 0.690 (random: 0.124); the model spends
     capacity on a third label definition.
   * The VinDr-PCXR result is now in-distribution, not external. The dataset has no patient ids,
@@ -213,8 +245,8 @@ why it collapses on another hospital.
 * **Calibration fails completely across hospitals**: a probability from a Kermany-only model means
   much less on an adult X-ray (ECE 0.40–0.53).
 * **The same holds for the decision threshold.** One global threshold gives sensitivity 0.995 in
-  Guangzhou children, 0.691 in US adults and 0.071 in Vietnamese children, so any new site needs
-  its own validation and operating point.
+  Guangzhou children, 0.691 in NIH adults, 0.404 in Stanford adults and 0.071 in Vietnamese
+  children, so any new site needs its own validation and operating point.
 
 ### 4. Subgroups (RSNA test set, released model)
 
@@ -235,31 +267,35 @@ why it collapses on another hospital.
 
 ### 5. Can training tricks make it work everywhere? Mostly not
 
-Each hospital in turn was left out entirely, ConvNeXt-T was trained on the other two, and the
-left-out hospital served as the test set. Two recipes were compared: the released one, and a
-"generalisation" recipe with hospital-balanced sampling and strong augmentation aimed at what
-differs between hospitals (exposure, contrast and gamma curves, histogram equalisation, blur,
-detector noise, erased corner markers).
+Each hospital in turn was left out entirely: ConvNeXt-T was trained on every other training
+hospital and tested on the one left out. No model trains on CheXpert, so its fold uses the
+three-hospital models. Two recipes were compared: the released one, and a "generalisation"
+recipe with hospital-balanced sampling and strong augmentation aimed at what differs between
+hospitals (exposure, contrast and gamma curves, histogram equalisation, blur, detector noise,
+erased corner markers).
 
-| Unseen hospital | Released recipe | Generalisation recipe | Two-model ensemble |
-|---|---|---|---|
-| Kermany (Guangzhou children) | **0.930** (0.907–0.949) | 0.907 (0.878–0.932) | 0.924 |
-| RSNA (US adults) | 0.821 (0.806–0.837) | **0.849** (0.834–0.864) | 0.840 |
-| VinDr-PCXR (Vietnamese children) | 0.746 (0.702–0.789) | 0.750 (0.706–0.791) | **0.762** |
-| **Mean** | 0.832 | 0.835 | **0.842** |
+| Unseen hospital | Trained on | Released recipe | Generalisation recipe | Two-model ensemble |
+|---|---|---|---|---|
+| Kermany (Guangzhou children) | RSNA + VinDr-PCXR | **0.930** (0.907–0.949) | 0.907 (0.878–0.932) | 0.924 |
+| RSNA (US adults) | Kermany + VinDr-PCXR | 0.821 (0.806–0.837) | **0.849** (0.834–0.864) | 0.840 |
+| VinDr-PCXR (Vietnamese children) | Kermany + RSNA | 0.746 (0.702–0.789) | 0.750 (0.706–0.791) | **0.762** |
+| CheXpert (Stanford adults) | Kermany + RSNA + VinDr-PCXR | 0.756 (0.731–0.779) | 0.754 (0.729–0.775) | **0.760** |
+| **Mean** | | 0.813 | 0.815 | **0.821** |
 
-* **No recipe wins everywhere.** The augmentation helps on adults (+0.027), does nothing for
-  Vietnam (+0.004) and hurts on Guangzhou (−0.023). This matches what large benchmarks found for
-  domain generalisation (Gulrajani & Lopez-Paz, ICLR 2021): plain training is hard to beat.
-* **Averaging the two models** (mean logit) gives the best mean, +0.010 over the released recipe,
+* **No recipe wins everywhere.** The augmentation helps on NIH adults (+0.027), does nothing for
+  Vietnam (+0.004) or Stanford (−0.002) and hurts on Guangzhou (−0.023). This matches what large
+  benchmarks found for domain generalisation (Gulrajani & Lopez-Paz, ICLR 2021): plain training
+  is hard to beat.
+* **Averaging the two models** (mean logit) gives the best mean, +0.008 over the released recipe,
   at twice the compute. Not worth doubling the in-browser download (57 → 114 MB), so the released
   model is unchanged.
 * **Seen hospitals do not suffer**: the generalisation recipe on Kermany + RSNA reaches 0.993 /
   0.889 (vs 0.990 / 0.890) with better calibration (ECE 0.019 / 0.011), but its Grad-CAM pointing
   game drops to 0.72.
-* **Conclusion**: generalisation has to come from more hospitals in training (the 3-site model:
-  +0.087 on Vietnam) and, at each new site, from local validation and recalibration
-  (`pneumo calibrate`, see [Quickstart](#quickstart)).
+* **Conclusion**: generalisation has to come from training data that resembles the target
+  population (the 3-site model: +0.087 on Vietnamese children, −0.007 on Stanford adults) and, at
+  each new site, from local validation and recalibration (`pneumo calibrate`, see
+  [Quickstart](#quickstart)).
 
 ### 6. The X-ray machine matters, even inside one hospital
 
@@ -300,17 +336,19 @@ VinDr-PCXR removes manufacturer tags, but the DICOM headers still separate its X
 
 ## Data
 
-| | Kermany et al. (Guangzhou) | RSNA Pneumonia Challenge 2018 (NIH) | VinDr-PCXR (Vietnam), test only |
-|---|---|---|---|
-| Population | children aged 1–5 | adults (median age 49) | children under 10 (median 1 year) |
-| Images / patients | 5,856 / 3,288 | 29,684 / 12,233 | 9,125 / no patient ids (test: 1,397) |
-| Positive class | pneumonia (73 %) | lung opacity (24 %) | pneumonia incl. broncho-pneumonia (12 %) |
-| Extra | bacterial / viral subtype | radiologist boxes, sex, age, PA/AP view | sex, age, 11 other diagnoses |
-| License | CC BY 4.0 | RSNA terms of use (attribution) | PhysioNet Restricted Health Data License 1.5.0 (sign the DUA; never redistributed) |
+| | Kermany et al. (Guangzhou) | RSNA Pneumonia Challenge 2018 (NIH) | VinDr-PCXR (Vietnam), test only | CheXpert (Stanford), test only |
+|---|---|---|---|---|
+| Population | children aged 1–5 | adults (median age 49) | children under 10 (median 1 year) | adults (median age 62) |
+| Images / patients | 5,856 / 3,288 | 29,684 / 12,233 | 9,125 / no patient ids (test: 1,397) | 8,075 / 8,075, one image each (test: 1,615) |
+| Positive class | pneumonia (73 %) | lung opacity (24 %) | pneumonia incl. broncho-pneumonia (12 %) | pneumonia from the report (38 %, enriched) |
+| Extra | bacterial / viral subtype | radiologist boxes, sex, age, PA/AP view | sex, age, 11 other diagnoses, X-ray system | sex, age, AP/PA view, 12 other findings |
+| License | CC BY 4.0 | RSNA terms of use (attribution) | PhysioNet Restricted Health Data License 1.5.0 (sign the DUA; never redistributed) | Stanford research use agreement (never redistributed) |
 
 Patient-level, label-stratified splits: Kermany official test set kept, train/val re-split 85/15;
-RSNA 70/10/20; VinDr-PCXR official test set. Details, split tables, data-quality findings and
-required citations: [docs/DATASETS.md](docs/DATASETS.md).
+RSNA 70/10/20; VinDr-PCXR official test set; CheXpert 70/10/20 of a selection of 8,075
+patients (all 3,079 available pneumonia patients plus 4,996 random others; only those 27 GB are
+downloaded, not the 471 GB archive). Details, split tables, data-quality findings and required
+citations: [docs/DATASETS.md](docs/DATASETS.md).
 
 ## Method
 
@@ -371,10 +409,17 @@ pneumo predict new_study.dcm --site-profile site_profiles/my-hospital.json
 `calibrate` reports the local AUROC with a 95 % CI, the sensitivity / specificity of the released
 threshold at that site, and those of a locally fitted operating point (Platt recalibration +
 threshold for the target sensitivity), estimated on held-out halves so the numbers are not
-optimistic. It warns when fewer than 30 cases of either class are available. Simulated on
-VinDr-PCXR, a hospital the model never saw: sensitivity goes from 0.07 to ≈0.89, and 500 local
-images pin it to 0.89–0.92; specificity is then ≈0.30, which only better models (or local
-training data) can raise.
+optimistic. It warns when fewer than 30 cases of either class are available. Simulated at the
+two hospitals the model never saw, with local samples drawn from their own training and
+validation splits and results measured on their test splits:
+
+| Unseen hospital | Sensitivity, released threshold | After recalibration on 500 local X-rays (median, 10–90 % of samples) |
+|---|---|---|
+| VinDr-PCXR (children, Vietnam) | 0.07 | sensitivity 0.89 (0.86–0.95), specificity 0.30 (0.20–0.42) |
+| CheXpert (adults, Stanford) | 0.40 | sensitivity 0.91 (0.87–0.92), specificity 0.38 (0.34–0.45) |
+
+The target sensitivity is met at both hospitals from a few hundred local images; the
+specificity that comes with it is what only better models (or local training data) can raise.
 
 ![Recalibration at a new hospital vs. local sample size](reports/figures/site_calibration.png)
 
@@ -411,10 +456,22 @@ pneumo prepare vindr_pcxr
 pneumo evaluate runs/* --source vindr_pcxr
 pneumo train configs/physionet/multi3_convnext_tiny.yaml   # optional: the 3-site model (≈20 min)
 for c in configs/physionet/loso_*.yaml; do pneumo train "$c"; done   # leave-one-hospital-out
-python scripts/site_calibration_experiment.py                  # recalibration vs. sample size
 ```
 
-Without it, every command simply skips this test set.
+**Fourth-hospital test (optional, needs a free Stanford AIMI account)**: accept the research use
+agreement on the [CheXpert page](https://aimi.stanford.edu/datasets/chexpert-chest-x-rays),
+download `train_cheXbert.csv` from it into `data/raw/chexpert/`, and request access to
+[CheXpert Plus on Redivis](https://stanford.redivis.com/datasets/5yyj-1a9f6ap0x). Then:
+
+```bash
+pip install -e ".[chexpert]"               # Redivis client; it asks you to sign in once in the browser
+pneumo prepare chexpert                    # one image per patient: 27 GB instead of 471 GB, resumable
+pneumo evaluate runs/* --source chexpert
+```
+
+Without them, every command simply skips these test sets.
+`python scripts/site_calibration_experiment.py` reruns the recalibration simulation for the
+prepared hospitals; its docstring lists the predictions it needs first.
 
 ## Project structure
 
@@ -430,7 +487,7 @@ Without it, every command simply skips this test set.
 ├── models/                  released model: model.onnx, model.pt, model_meta.json
 ├── reports/                 generated results.md, results.json and figures
 ├── src/pneumonia_cxr/
-│   ├── data/                download, PhysioNet import, Kermany / RSNA / VinDr-PCXR preparation, splits
+│   ├── data/                download, PhysioNet import, Kermany / RSNA / VinDr-PCXR / CheXpert preparation, splits
 │   ├── models.py            model zoo with built-in input normalisation
 │   ├── train.py             training loop, calibration, threshold selection
 │   ├── evaluate.py          test metrics, bootstrap CIs, subgroups
@@ -443,7 +500,7 @@ Without it, every command simply skips this test set.
 │   ├── report.py            tables and figures
 │   └── cli.py               `pneumo` command line
 ├── scripts/                 reproduce.sh, deploy_space.py, site_calibration_experiment.py
-├── tests/                   pytest suite (splits, metrics, models, Grad-CAM, ONNX, API, web demo)
+├── tests/                   pytest suite (data import, splits, metrics, models, Grad-CAM, ONNX, API, web demo, report)
 ├── Dockerfile
 └── pyproject.toml
 ```
@@ -451,11 +508,15 @@ Without it, every command simply skips this test set.
 ## Limitations
 
 * Two training sources are a narrow view of real-world variation (scanners, protocols,
-  populations). The third-hospital test shows the cost: AUROC 0.746 and a threshold that does
-  not transfer. Local training data and a per-site threshold recover much of it (0.833), which is
-  the argument for validating and tuning at every new site.
+  populations). The two unseen hospitals show the cost: AUROC 0.746 on Vietnamese children and
+  0.763 on Stanford adults, with thresholds that do not transfer (sensitivity 0.07 and 0.40).
+  Local training data and a per-site threshold recover much of it in Vietnam (0.833), and local
+  recalibration restores the target sensitivity at both, which is the argument for validating
+  and tuning at every new site.
 * VinDr-PCXR has no patient identifiers, so its CIs are image-level, and each image was read by
   one radiologist.
+* CheXpert labels were extracted from radiology reports by an automatic labeller (CheXbert), not
+  read from the images, and its test set (one image per patient) is enriched to 38 % pneumonia.
 * Kermany labels are image-level diagnoses from two physicians; RSNA labels mark *lung opacity
   suggestive of pneumonia*, not confirmed pneumonia. The two label definitions differ.
 * AP views and portable markers correlate with disease in RSNA; the model may partly use such
@@ -467,8 +528,10 @@ Without it, every command simply skips this test set.
 
 Kermany et al., Cell 2018 and Mendeley Data V2 (CC BY 4.0); NIH Clinical Center ChestX-ray14
 (Wang et al., CVPR 2017); RSNA-STR Pneumonia Detection Challenge annotations (Shih et al.,
-Radiology: AI 2019); VinDr-PCXR (Pham, Tran & Nguyen, PhysioNet 2022) and PhysioNet;
-TorchXRayVision (Cohen et al., MIDL 2022). Full references in [docs/DATASETS.md](docs/DATASETS.md).
+Radiology: AI 2019); VinDr-PCXR (Pham, Tran & Nguyen, PhysioNet 2022) and PhysioNet; CheXpert
+(Irvin et al., AAAI 2019), CheXpert Plus (Chambon et al., 2024) and the CheXbert labeller (Smit
+et al., EMNLP 2020), via Stanford AIMI; TorchXRayVision (Cohen et al., MIDL 2022). Full
+references in [docs/DATASETS.md](docs/DATASETS.md).
 
 ## License
 

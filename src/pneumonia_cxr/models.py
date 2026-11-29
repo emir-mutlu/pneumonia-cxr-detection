@@ -21,6 +21,11 @@ from torch import nn
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
 
+# Our data sources that a backbone's pre-trained weights were trained on (images and labels):
+# testing such a model there is not an external test. TorchXRayVision's "chex" weights were
+# trained on the CheXpert training set, which our CheXpert split is drawn from.
+PRETRAINING_SOURCES = {"xrv_densenet121": ("chexpert",)}
+
 
 class SimpleCNN(nn.Module):
     """Four conv blocks + global pooling, roughly the Keras CNN of the original project."""

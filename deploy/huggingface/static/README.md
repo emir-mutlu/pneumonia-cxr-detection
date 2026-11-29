@@ -35,6 +35,11 @@ Upload a PNG or JPEG image, or pick one of the sample studies, to get:
 |---|---|---:|---:|
 | Kermany, pediatric (Guangzhou) | 0.990 (0.982–0.995) | 0.995 | 0.838 |
 | RSNA, adult (NIH) | 0.890 (0.877–0.903) | 0.691 | 0.878 |
+| VinDr-PCXR, pediatric (Vietnam), never seen in training | 0.746 (0.702–0.789) | 0.071 | 0.993 |
+| CheXpert, adult (Stanford), never seen in training | 0.763 (0.738–0.784) | 0.404 | 0.893 |
+
+At hospitals it never saw, the AUROC drops and the threshold misses most pneumonia cases: any
+new site needs its own validation and threshold (`pneumo calibrate` in the repository).
 
 Model: [emir-mutlu/pneumonia-cxr-convnext](https://huggingface.co/emir-mutlu/pneumonia-cxr-convnext),
 ConvNeXt-Tiny fine-tuned on 24,928 chest X-rays with patient-level splits. The first visit

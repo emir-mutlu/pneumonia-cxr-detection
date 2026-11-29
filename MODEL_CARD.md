@@ -24,16 +24,20 @@ Also published on Hugging Face as [emir-mutlu/pneumonia-cxr-convnext](https://hu
 | Kermany, pediatric | 624 (427) | 0.990 (0.982–0.995) | 0.995 | 0.838 | 0.911 | 0.990 | 0.068 |
 | RSNA, adult | 6,133 (2,446) | 0.890 (0.877–0.903) | 0.691 | 0.878 | 0.656 | 0.894 | 0.068 |
 | VinDr-PCXR, pediatric, Vietnam (external) | 1,397 (n/a) | 0.746 (0.702–0.789) | 0.071 | 0.993 | 0.571 | 0.885 | 0.083 |
+| CheXpert, adult, Stanford (external) | 1,615 (1,615) | 0.763 (0.738–0.784) | 0.404 | 0.893 | 0.699 | 0.708 | 0.095 |
 
-The third row is a hospital the model never saw: at the stored threshold it finds only 7 % of
-pneumonia cases there, and reaching 80 % sensitivity would need a threshold of 0.012
-(specificity 0.50). CIs are patient-clustered bootstrap intervals (1,000 resamples; image-level
-for VinDr-PCXR, which has no patient ids).
+The last two rows are hospitals the model never saw. In Vietnam it finds only 7 % of pneumonia
+cases at the stored threshold, and reaching 80 % sensitivity would need a threshold of 0.012
+(specificity 0.50). At Stanford it finds 40 %; that test set is enriched to 38 % pneumonia (2 %
+in the full dataset), which changes PPV and NPV but not the other columns. CIs are
+patient-clustered bootstrap intervals (1,000 resamples; image-level for VinDr-PCXR, which has no
+patient ids).
 
-A variant trained on all three hospitals with a threshold per site reaches 0.990 / 0.886 / 0.833
-(VinDr-PCXR sensitivity 0.735, specificity 0.759). It is not released, because its weights are
-derived from PhysioNet restricted data; see the README. Subgroup results (sex, age, view)
-and the comparison with seven other models are in the [README](README.md) and
+A variant trained on all three training hospitals with a threshold per site reaches 0.990 /
+0.886 / 0.833 (VinDr-PCXR sensitivity 0.735, specificity 0.759), and 0.756 on CheXpert, which it
+did not see either. It is not released, because its weights are derived from PhysioNet
+restricted data; see the README. Subgroup results (sex, age, view, X-ray system) and the
+comparison with eight other models are in the [README](README.md) and
 [reports/results.md](reports/results.md).
 
 Grad-CAM localisation on the 1,548 RSNA test pneumonia images: the heatmap peak falls inside a
@@ -66,12 +70,17 @@ Challenge 2018 (NIH Clinical Center, USA; adults). Patient-level splits; see
   can be much lower. The Kermany-only models lose about 0.15–0.21 AUROC on RSNA, and adult-only
   models score 0.07–0.11 lower on children than models trained on children. On a third hospital
   (VinDr-PCXR, Vietnamese children, median age 1 year) this model reaches AUROC 0.746, and only
-  0.681 for infants under one year.
+  0.681 for infants under one year. On a fourth (CheXpert, Stanford adults, median age 62) it
+  reaches 0.763, and 0.935 against X-rays with no finding: other lung findings such as edema or
+  effusion are the hard negatives.
 * **Threshold transfer**: a threshold tuned on one hospital can give very different sensitivity
   / specificity on another (see the external results in `reports/results.md`). Any new site
   needs local validation and its own operating point: `pneumo calibrate` measures the model on a
   site's own labelled X-rays and writes a site profile (Platt recalibration + local threshold)
-  that `pneumo predict --site-profile` applies. It does not replace a clinical study.
+  that `pneumo predict --site-profile` applies. Simulated at both unseen hospitals, 500 local
+  X-rays bring sensitivity back to about 90 %, at a specificity of about 0.30 (Vietnam) and 0.38
+  (Stanford).
+  It does not replace a clinical study.
 * **Label definitions differ** between sources (clinical pneumonia vs. radiographic lung
   opacity) and contain reader noise.
 * **Shortcut risk**: AP / portable acquisitions are more common in sick patients; subgroup

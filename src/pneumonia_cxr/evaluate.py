@@ -3,8 +3,9 @@
 For each source we report threshold-free metrics (AUROC, AUPRC), metrics at the operating
 point chosen on the *training sources'* validation data (so external results show the
 real cost of a threshold that was not tuned for the new hospital), patient-clustered
-bootstrap 95 % CIs, and calibration before / after temperature scaling. On RSNA we add
-subgroup results (sex, age, view position) and Lung Opacity vs strictly Normal.
+bootstrap 95 % CIs, and calibration before / after temperature scaling. On RSNA, VinDr-PCXR
+and CheXpert we add subgroup results (sex, age, view position or X-ray system) and the
+positives against strictly normal images only.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ import torch
 
 from .data.dataset import make_dataset
 from .metrics import binary_metrics, bootstrap_ci, sigmoid
+from .models import PRETRAINING_SOURCES
 from .paths import DATA_PROCESSED, SOURCES, meta_path
 from .train import _loader, get_device, load_checkpoint, predict_logits
 
@@ -84,6 +86,25 @@ def vindr_subgroup_metrics(df: pd.DataFrame, threshold: float) -> dict[str, dict
     return out
 
 
+def chexpert_subgroup_metrics(df: pd.DataFrame, threshold: float) -> dict[str, dict]:
+    """CheXpert: sex, adult age band, AP/PA view and pneumonia vs 'No Finding' only (>= 10 per class)."""
+    keys = ("n", "prevalence", "auroc", "sensitivity", "specificity")
+
+    def summary(g: pd.DataFrame) -> dict:
+        m = binary_metrics(g["label"].to_numpy(), g["prob"].to_numpy(), threshold)
+        return {**{k: m[k] for k in keys}, "n_positive": int(g["label"].sum())}
+
+    out: dict[str, dict] = {}
+    for name, key in {"sex": df["sex"], "age": df["age"].map(_age_group), "view": df["view"]}.items():
+        for value, g in df.groupby(key):
+            n_pos = int(g["label"].sum())
+            if value in ("unknown", "Unknown") or min(n_pos, len(g) - n_pos) < 10:
+                continue
+            out[f"{name}={value}"] = summary(g)
+    out["pneumonia_vs_no_finding_only"] = summary(df[df["chexpert_class"].isin(["pneumonia", "no_finding"])])
+    return out
+
+
 def evaluate_run(
     run_dir: Path,
     sources: tuple[str, ...] = SOURCES,
@@ -121,14 +142,24 @@ def evaluate_run(
             metrics["at_global_threshold"] = {k: g[k] for k in ("threshold", "sensitivity", "specificity")}
         metrics["ece_uncalibrated"] = binary_metrics(y, p_raw, 0.5)["ece"]
         metrics["in_distribution"] = source in cfg["sources"]
+        # e.g. CXR-pretrained DenseNet on CheXpert: never fine-tuned there, but not an external test either
+        metrics["seen_in_pretraining"] = bool(cfg.get("pretrained", True)) and source in PRETRAINING_SOURCES.get(
+            cfg["arch"], ()
+        )
         metrics["ci95"] = bootstrap_ci(y, p_cal, thr, n_boot=n_boot, groups=preds["patient_id"].to_numpy())
         if source == "rsna":
             metrics["subgroups"] = subgroup_metrics(preds, thr)
         elif source == "vindr_pcxr":
             metrics["subgroups"] = vindr_subgroup_metrics(preds, thr)
+        elif source == "chexpert":
+            metrics["subgroups"] = chexpert_subgroup_metrics(preds, thr)
         results[source] = metrics
         (run_dir / f"eval_{source}_{split}.json").write_text(json.dumps(metrics, indent=2))
-        tag = "in-distribution" if metrics["in_distribution"] else "EXTERNAL"
+        tag = (
+            "in-distribution"
+            if metrics["in_distribution"]
+            else ("seen in pre-training" if metrics["seen_in_pretraining"] else "EXTERNAL")
+        )
         lo, hi = metrics["ci95"]["auroc"]
         print(
             f"[{run_dir.name}] {source:8s} ({tag}): AUROC {metrics['auroc']:.4f} [{lo:.4f}-{hi:.4f}] "

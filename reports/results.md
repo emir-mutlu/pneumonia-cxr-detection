@@ -97,16 +97,39 @@ Positive = Pneumonia, Broncho-pneumonia or Pleuro-pneumonia; negative = everythi
 | ConvNeXt-T (ImageNet-22k) | kermany + rsna + vindr_pcxr | 0.833 (0.802–0.863) | 0.735 / 0.759 ‡ | 0.869 | 0.796 / 0.823 | 0.820 / 0.763 | 0.96 / 0.23 |
 | ConvNeXt-T (ImageNet-22k) | kermany + rsna + vindr_pcxr (strong aug, balanced) | 0.826 (0.795–0.856) | 0.800 / 0.695 ‡ | 0.862 | 0.769 / 0.819 | 0.810 / 0.799 | 1.00 / 0.17 |
 
-## Leave one hospital out (ConvNeXt-T, trained on two hospitals, tested on the third)
+## Fourth hospital: CheXpert (adults, Stanford Hospital, USA)
 
-Released recipe: mild augmentation, sources sampled in proportion to their size. Generalisation recipe: strong exposure / gamma / blur / noise / equalisation / marker-erasing augmentation and hospital-balanced sampling.
+No model was trained on CheXpert: † external, global threshold. § DenseNet-121's chest X-ray pre-training (TorchXRayVision CheXpert weights) used these images and their labels, so for it this is not an external test. Test set: one frontal image per patient (1,615 patients, 38 % pneumonia after enrichment; about 2 % in the full dataset, which changes PPV / NPV but not AUROC, sensitivity or specificity). Labels come from the radiology reports (CheXbert labeller); the negatives include consolidation, edema and effusion, which can look like pneumonia, hence the 'no finding only' column. AP views are mostly bedside images of sicker patients.
 
-| Unseen hospital | Released recipe AUROC (95% CI) | Generalisation recipe AUROC (95% CI) | Δ AUROC |
-|---|---|---|---:|
-| Kermany (pediatric) | 0.930 (0.907–0.949) | 0.907 (0.878–0.932) | -0.023 |
-| RSNA (adult) | 0.821 (0.806–0.837) | 0.849 (0.834–0.864) | +0.027 |
-| VinDr-PCXR (pediatric, Vietnam) | 0.746 (0.702–0.789) | 0.750 (0.706–0.791) | +0.004 |
-| **Mean** | 0.832 | 0.835 | +0.003 |
+| Model | Train data | AUROC (95% CI) | Sens / Spec | Pneumonia vs no finding only | AUROC AP / PA | AUROC age <40 / 40–59 / 60+ |
+|---|---|---|---|---|---|---|
+| Simple CNN (scratch) | kermany | 0.565 (0.535–0.592) † | 0.872 / 0.163 | 0.745 | 0.621 / 0.569 | 0.532 / 0.592 / 0.544 |
+| ResNet-50 (ImageNet) | kermany | 0.575 (0.548–0.603) † | 0.896 / 0.153 | 0.800 | 0.624 / 0.608 | 0.510 / 0.595 / 0.569 |
+| DenseNet-121 (CXR-pretrained) | kermany | 0.624 (0.597–0.651) § | 0.838 / 0.321 | 0.856 | 0.669 / 0.665 | 0.605 / 0.660 / 0.606 |
+| ConvNeXt-T (ImageNet-22k) | kermany | 0.613 (0.583–0.640) † | 0.843 / 0.254 | 0.826 | 0.674 / 0.648 | 0.541 / 0.645 / 0.605 |
+| DenseNet-121 (CXR-pretrained) | rsna | 0.714 (0.689–0.738) § | 0.381 / 0.840 | 0.919 | 0.727 / 0.782 | 0.706 / 0.750 / 0.691 |
+| ConvNeXt-T (ImageNet-22k) | rsna | 0.754 (0.731–0.778) † | 0.558 / 0.784 | 0.932 | 0.756 / 0.830 | 0.765 / 0.776 / 0.735 |
+| DenseNet-121 (CXR-pretrained) | kermany + rsna | 0.696 (0.670–0.721) § | 0.380 / 0.844 | 0.901 | 0.733 / 0.735 | 0.662 / 0.723 / 0.684 |
+| ConvNeXt-T (ImageNet-22k) | kermany + rsna | 0.763 (0.738–0.784) † | 0.404 / 0.893 | 0.935 | 0.781 / 0.823 | 0.762 / 0.791 / 0.745 |
+| ConvNeXt-T (ImageNet-22k) | kermany + rsna (strong aug, balanced) | 0.754 (0.728–0.776) † | 0.445 / 0.870 | 0.933 | 0.773 / 0.824 | 0.746 / 0.784 / 0.737 |
+| ConvNeXt-T (ImageNet-22k) | kermany + vindr_pcxr | 0.623 (0.595–0.650) † | 0.870 / 0.246 | 0.838 | 0.671 / 0.704 | 0.592 / 0.636 / 0.620 |
+| ConvNeXt-T (ImageNet-22k) | kermany + vindr_pcxr (strong aug, balanced) | 0.623 (0.594–0.650) † | 0.805 / 0.319 | 0.842 | 0.670 / 0.718 | 0.602 / 0.643 / 0.613 |
+| ConvNeXt-T (ImageNet-22k) | rsna + vindr_pcxr | 0.768 (0.744–0.789) † | 0.610 / 0.796 | 0.937 | 0.782 / 0.822 | 0.778 / 0.778 / 0.755 |
+| ConvNeXt-T (ImageNet-22k) | rsna + vindr_pcxr (strong aug, balanced) | 0.758 (0.734–0.780) † | 0.651 / 0.734 | 0.942 | 0.768 / 0.827 | 0.765 / 0.775 / 0.742 |
+| ConvNeXt-T (ImageNet-22k) | kermany + rsna + vindr_pcxr | 0.756 (0.731–0.779) † | 0.536 / 0.823 | 0.933 | 0.770 / 0.823 | 0.762 / 0.782 / 0.734 |
+| ConvNeXt-T (ImageNet-22k) | kermany + rsna + vindr_pcxr (strong aug, balanced) | 0.754 (0.729–0.775) † | 0.534 / 0.804 | 0.931 | 0.777 / 0.832 | 0.755 / 0.782 / 0.733 |
+
+## Leave one hospital out (ConvNeXt-T, tested on a hospital it never saw)
+
+Each fold trains on every training hospital except the test one; no run trains on CheXpert, so its fold uses the three-hospital runs. Released recipe: mild augmentation, sources sampled in proportion to their size. Generalisation recipe: strong exposure / gamma / blur / noise / equalisation / marker-erasing augmentation and hospital-balanced sampling. Ensemble: mean logit of the two.
+
+| Unseen hospital | Trained on | Released recipe AUROC (95% CI) | Generalisation recipe AUROC (95% CI) | Δ AUROC | Two-model ensemble |
+|---|---|---|---|---:|---:|
+| Kermany (pediatric) | RSNA + VinDr-PCXR | 0.930 (0.907–0.949) | 0.907 (0.878–0.932) | -0.023 | 0.924 |
+| RSNA (adult) | Kermany + VinDr-PCXR | 0.821 (0.806–0.837) | 0.849 (0.834–0.864) | +0.027 | 0.840 |
+| VinDr-PCXR (pediatric, Vietnam) | Kermany + RSNA | 0.746 (0.702–0.789) | 0.750 (0.706–0.791) | +0.004 | 0.762 |
+| CheXpert (adult, Stanford) | Kermany + RSNA + VinDr-PCXR | 0.756 (0.731–0.779) | 0.754 (0.729–0.775) | -0.002 | 0.760 |
+| **Mean** | | 0.813 | 0.815 | +0.002 | 0.821 |
 
 ## Subgroups – ConvNeXt-T (ImageNet-22k) · trained on Kermany+RSNA
 
@@ -132,3 +155,16 @@ Released recipe: mild augmentation, sources sampled in proportion to their size.
 | system=MONOCHROME1 | 1337 | 0.11 | 0.748 | 0.055 | 0.992 |
 | system=MONOCHROME2 | 60 | 0.42 | 0.484 | 0.160 | 1.000 |
 | pneumonia_vs_no_finding_only | 1077 | 0.16 | 0.772 | 0.071 | 0.994 |
+
+## Subgroups – ConvNeXt-T (ImageNet-22k) · trained on Kermany+RSNA
+
+| Subgroup (CheXpert test) | n | Prevalence | AUROC | Sensitivity | Specificity |
+|---|---:|---:|---:|---:|---:|
+| sex=Female | 681 | 0.38 | 0.783 | 0.382 | 0.905 |
+| sex=Male | 934 | 0.38 | 0.750 | 0.421 | 0.884 |
+| age=40-59 | 473 | 0.35 | 0.791 | 0.395 | 0.918 |
+| age=60+ | 886 | 0.41 | 0.745 | 0.403 | 0.882 |
+| age=<40 | 256 | 0.34 | 0.762 | 0.425 | 0.882 |
+| view=AP | 1200 | 0.37 | 0.781 | 0.480 | 0.869 |
+| view=PA | 415 | 0.42 | 0.823 | 0.213 | 0.967 |
+| pneumonia_vs_no_finding_only | 794 | 0.78 | 0.935 | 0.404 | 1.000 |

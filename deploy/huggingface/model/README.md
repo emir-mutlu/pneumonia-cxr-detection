@@ -70,14 +70,20 @@ combined, with patient-level splits:
 |---|---:|---|---:|---:|---:|
 | Kermany, pediatric | 624 (427) | 0.990 (0.982–0.995) | 0.995 | 0.838 | 0.068 |
 | RSNA, adult | 6,133 (2,446) | 0.890 (0.877–0.903) | 0.691 | 0.878 | 0.068 |
+| VinDr-PCXR, pediatric, Vietnam (never seen in training) | 1,397 (n/a) | 0.746 (0.702–0.789) | 0.071 | 0.993 | 0.083 |
+| CheXpert, adult, Stanford (never seen in training) | 1,615 (1,615) | 0.763 (0.738–0.784) | 0.404 | 0.893 | 0.095 |
 
-CIs come from a patient-clustered bootstrap. Grad-CAM peaks fall inside radiologist boxes for
-76.5 % of RSNA test pneumonia images (random point: 12.4 %).
+CIs come from a patient-clustered bootstrap (image-level for VinDr-PCXR, which has no patient
+ids). The CheXpert test set is enriched to 38 % pneumonia. Grad-CAM peaks fall inside
+radiologist boxes for 76.5 % of RSNA test pneumonia images (random point: 12.4 %).
 
 ## Limitations
 
-* Two hospitals only. Performance elsewhere is unknown; models trained on one hospital lost
-  0.15–0.21 AUROC on the other.
+* Two training hospitals only. On two hospitals it never saw, AUROC drops to 0.746
+  (Vietnamese children) and 0.763 (Stanford adults), and the stored threshold finds only 7 % and
+  40 % of pneumonia cases. Validate and recalibrate on local data before any use
+  (`pneumo calibrate` in the GitHub repository); in simulations, 500 local X-rays bring
+  sensitivity back to about 90 %.
 * One global threshold: sensitivity is much lower in adults (0.69) than in children (0.995).
   Lower still in patients aged 60+ and on PA views.
 * AP (bedside) views carry more disease; part of the adult AUROC comes from view-related cues.
@@ -89,3 +95,5 @@ Full model card: [MODEL_CARD.md](https://github.com/emir-mutlu/pneumonia-cxr-det
 
 Kermany et al., Cell 2018 (doi:10.17632/rscbjbr9sj.2); Wang et al., ChestX-ray8, CVPR 2017;
 Shih et al., Radiology: AI 2019 (doi:10.1148/ryai.2019180041); Liu et al., ConvNeXt, CVPR 2022.
+External test sets: Pham, Tran & Nguyen, VinDr-PCXR, PhysioNet 2022 (doi:10.13026/k8qc-na36);
+Irvin et al., CheXpert, AAAI 2019, with CheXpert Plus (Chambon et al., 2024).
