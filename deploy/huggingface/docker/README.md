@@ -34,7 +34,9 @@ Upload a PNG, JPEG or DICOM image, or pick one of the sample studies, to get:
 | CheXpert, adult (Stanford), never seen in training | 0.763 (0.738–0.784) | 0.404 | 0.893 |
 
 At hospitals it never saw, the AUROC drops and the threshold misses most pneumonia cases: any
-new site needs its own validation and threshold (`pneumo calibrate` in the repository).
+new site needs its own validation and threshold (`pneumo calibrate` in the repository). A research
+variant trained with these two hospitals' own data reaches 0.817 (Vietnam) and 0.842 (Stanford);
+it is not deployed here because it was trained on restricted data.
 
 Model: ConvNeXt-Tiny (ImageNet-22k pre-training) fine-tuned on 24,928 chest X-rays with
 patient-level splits. Runs on the free CPU hardware; the first analysis after the Space wakes

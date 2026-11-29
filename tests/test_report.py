@@ -11,6 +11,7 @@ from pneumonia_cxr.report import (
     hard_negative_table,
     loso_folds,
     loso_table,
+    wrap_label,
 )
 
 CONVNEXT = "convnext_tiny.fb_in22k_ft_in1k"
@@ -90,3 +91,9 @@ def test_marks_separate_external_from_pretraining_overlap(tmp_path):
     run["eval"]["chexpert"].update(seen_in_pretraining=True, subgroups={"view=AP": {"auroc": 0.61}})
     row = chexpert_table([run]).splitlines()[-1]
     assert "§" in row and "0.610 / –" in row
+
+
+def test_long_axis_labels_wrap_at_the_last_separator():
+    short = "ConvNeXt-T (ImageNet-22k) · trained on Kermany+RSNA+VinDr-PCXR+CheXpert"
+    assert wrap_label(short) == short
+    assert wrap_label(short + " · + look-alike negatives") == short + "\n+ look-alike negatives"

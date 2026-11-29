@@ -124,9 +124,12 @@ def make_dataset(
     max_samples: int | None = None,
     seed: int = 42,
     augment: str = "standard",
+    hard_negatives: bool = False,
 ) -> CXRDataset:
     meta = load_meta(source, processed_dir)
     meta = meta[meta["split"] == split]
+    if not hard_negatives and "hard_negative" in meta:  # added look-alike negatives are opt-in
+        meta = meta[meta["hard_negative"] == 0]
     if max_samples is not None and len(meta) > max_samples:
         meta = meta.sample(max_samples, random_state=seed)
     return CXRDataset(images_path(source, processed_dir), meta, build_transforms(train, img_size, augment))

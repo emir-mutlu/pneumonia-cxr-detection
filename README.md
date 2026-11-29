@@ -221,6 +221,18 @@ images whose Grad-CAM peak falls inside a radiologist box; a random point scores
   * **At Stanford the model learns the local definition of pneumonia.** Against edema it goes
     from 0.60 to 0.79, effusion 0.61 → 0.76, consolidation 0.51 → 0.69, while "no finding" stays
     at 0.93 (table in [reports/results.md](reports/results.md)).
+  * **More look-alike negatives did not help** (negative result, two variants). 9,993 extra
+    Stanford patients without pneumonia whose report flags edema, effusion, consolidation, opacity
+    or atelectasis joined the training split. All of them every epoch: Stanford AUROC 0.842 →
+    0.826 (paired difference −0.016 [−0.029, −0.003]). Drawn so that each epoch keeps the original
+    pneumonia ratio of 38 %: 0.824 (−0.018 [−0.030, −0.005]), so the diluted ratio is not the
+    cause. Both separate pneumonia from those findings slightly better (edema 0.79 → 0.80–0.82,
+    effusion 0.76 → 0.77–0.78) and from X-rays with no finding worse (0.93 → 0.87–0.89). A
+    plausible reading: with report-derived labels, "no pneumonia" next to an opacity teaches the
+    model to discount the opacity itself. Other hospitals moved −0.003 to +0.015. The intervals
+    cover test-set sampling, not retraining noise, and Stanford's 808-image validation split ranked
+    the three models differently (0.810 / 0.826 / 0.804). The 4-site model in the table has no
+    extras.
   * Infants under one year improve most with the 3-site model (0.681 → 0.796). Calibration error
     on the hospitals a model trained on is 0.021–0.036, against 0.068–0.095 for the released
     model.
@@ -480,6 +492,9 @@ pip install -e ".[chexpert]"               # Redivis client; it asks you to sign
 pneumo prepare chexpert                    # one image per patient: 27 GB instead of 471 GB, resumable
 pneumo evaluate runs/* --source chexpert
 pneumo train configs/physionet/multi4_convnext_tiny.yaml   # optional: the 4-site model (≈25 min, needs VinDr-PCXR too)
+pneumo prepare chexpert --chexpert-hard-negatives 10000   # optional: +9,993 look-alike negatives, training only (35 GB)
+pneumo train configs/physionet/multi4_hardneg_convnext_tiny.yaml         # look-alike experiment (≈35 min)
+pneumo train configs/physionet/multi4_hardneg_ratio_convnext_tiny.yaml   # same, pneumonia ratio kept (≈25 min)
 ```
 
 Without them, every command simply skips these test sets.

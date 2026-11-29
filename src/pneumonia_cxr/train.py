@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 import torch
 from torch import nn
-from torch.utils.data import ConcatDataset, DataLoader, WeightedRandomSampler
+from torch.utils.data import ConcatDataset, DataLoader, Sampler, WeightedRandomSampler
 from tqdm import tqdm
 
 from .config import TrainConfig
@@ -49,6 +49,37 @@ def balanced_sampler(sizes: list[int], seed: int) -> WeightedRandomSampler:
     return WeightedRandomSampler(
         weights, num_samples=int(sum(sizes)), replacement=True, generator=torch.Generator().manual_seed(seed)
     )
+
+
+class ClassRatioSampler(Sampler[int]):
+    """One epoch shows every training image once, except that a source with added look-alike
+    negatives contributes only as many negatives as it has without them, drawn afresh each epoch
+    from all its negatives. The extras then change which negatives the model sees, not the
+    source's class ratio or the epoch length."""
+
+    def __init__(self, datasets: list[CXRDataset], seed: int):
+        fixed, self.pools, offset = [], [], 0
+        for ds in datasets:
+            index = np.arange(offset, offset + len(ds))
+            offset += len(ds)
+            extra = ds.meta["hard_negative"].to_numpy() == 1 if "hard_negative" in ds.meta else np.zeros(len(ds), bool)
+            negative = ds.labels == 0
+            if not extra.any():
+                fixed.append(index)
+                continue
+            fixed.append(index[~negative])
+            self.pools.append((index[negative], int((negative & ~extra).sum())))
+        self.fixed = np.concatenate(fixed)
+        self.rng = np.random.default_rng(seed)
+
+    def __len__(self) -> int:
+        return len(self.fixed) + sum(k for _, k in self.pools)
+
+    def __iter__(self):
+        drawn = [self.rng.choice(pool, size=k, replace=False) for pool, k in self.pools]
+        order = np.concatenate([self.fixed, *drawn])
+        self.rng.shuffle(order)
+        return iter(order.tolist())
 
 
 @torch.no_grad()
@@ -88,10 +119,8 @@ def train(cfg: TrainConfig, runs_dir: Path = RUNS, processed_dir: Path = DATA_PR
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / "config.json").write_text(json.dumps(cfg.to_dict(), indent=2))
 
-    train_sets = [
-        make_dataset(s, "train", True, cfg.img_size, processed_dir, cfg.max_train_samples, cfg.seed, cfg.augment)
-        for s in cfg.sources
-    ]
+    train_args = (cfg.img_size, processed_dir, cfg.max_train_samples, cfg.seed, cfg.augment)
+    train_sets = [make_dataset(s, "train", True, *train_args, hard_negatives=cfg.hard_negatives) for s in cfg.sources]
     val_sets: dict[str, CXRDataset] = {
         s: make_dataset(
             s, "val", False, cfg.img_size, processed_dir,
@@ -103,6 +132,8 @@ def train(cfg: TrainConfig, runs_dir: Path = RUNS, processed_dir: Path = DATA_PR
     sampler = None
     if cfg.balance_sources and len(train_sets) > 1:
         sampler = balanced_sampler([len(ds) for ds in train_sets], cfg.seed)
+    elif cfg.keep_class_ratio:
+        sampler = ClassRatioSampler(train_sets, cfg.seed)
     train_loader = _loader(train_ds, cfg.batch_size, True, cfg.num_workers, sampler)
     val_workers = min(2, cfg.num_workers)  # eval transforms are cheap; fewer spawned processes
     val_loaders = {s: _loader(ds, cfg.batch_size * 2, False, val_workers) for s, ds in val_sets.items()}
@@ -110,7 +141,9 @@ def train(cfg: TrainConfig, runs_dir: Path = RUNS, processed_dir: Path = DATA_PR
     model = build_model(cfg.arch, cfg.pretrained, cfg.drop_path_rate).to(device)
     model = model.to(memory_format=torch.channels_last)
     n_params = count_parameters(model)
-    print(f"[{cfg.name}] {cfg.arch}: {n_params / 1e6:.1f}M params | train {len(train_ds)} images | device {device}")
+    per_epoch = f", {len(sampler)} per epoch" if sampler is not None else ""
+    info = f"{n_params / 1e6:.1f}M params | train {len(train_ds)} images{per_epoch} | device {device}"
+    print(f"[{cfg.name}] {cfg.arch}: {info}")
 
     optimizer = torch.optim.AdamW(_param_groups(model, cfg.weight_decay), lr=cfg.lr)
     steps_per_epoch = len(train_loader)

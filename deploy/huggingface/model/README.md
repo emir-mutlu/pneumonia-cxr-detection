@@ -77,6 +77,14 @@ CIs come from a patient-clustered bootstrap (image-level for VinDr-PCXR, which h
 ids). The CheXpert test set is enriched to 38 % pneumonia. Grad-CAM peaks fall inside
 radiologist boxes for 76.5 % of RSNA test pneumonia images (random point: 12.4 %).
 
+### Research variant (not released)
+
+The same recipe trained with the two external hospitals' own data, with a threshold per
+hospital, shows what local data buys: AUROC 0.992 / 0.883 / 0.817 / 0.842 on Kermany / RSNA /
+VinDr-PCXR / CheXpert, with most of the Stanford gain coming from telling pneumonia apart from
+edema, effusion and consolidation. Its weights are not released because they derive from
+restricted data. The model in this repository is the public-data one in the table above.
+
 ## Limitations
 
 * Two training hospitals only. On two hospitals it never saw, AUROC drops to 0.746

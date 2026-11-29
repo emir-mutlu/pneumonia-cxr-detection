@@ -8769,5 +8769,1133 @@
         "uniform_map_energy_in_box": 0.1376951243346473
       }
     }
+  },
+  {
+    "name": "multi4_hardneg_convnext_tiny",
+    "config": {
+      "name": "multi4_hardneg_convnext_tiny",
+      "arch": "convnext_tiny.fb_in22k_ft_in1k",
+      "pretrained": true,
+      "sources": [
+        "kermany",
+        "rsna",
+        "vindr_pcxr",
+        "chexpert"
+      ],
+      "img_size": 224,
+      "epochs": 10,
+      "batch_size": 32,
+      "lr": 0.0001,
+      "weight_decay": 0.05,
+      "warmup_epochs": 1.0,
+      "patience": 3,
+      "drop_path_rate": 0.1,
+      "num_workers": 4,
+      "seed": 42,
+      "amp": true,
+      "augment": "standard",
+      "balance_sources": false,
+      "hard_negatives": true,
+      "max_train_samples": null,
+      "notes": ""
+    },
+    "label": "ConvNeXt-T (ImageNet-22k) \u00b7 trained on Kermany+RSNA+VinDr-PCXR+CheXpert \u00b7 + look-alike negatives",
+    "summary": {
+      "config": {
+        "name": "multi4_hardneg_convnext_tiny",
+        "arch": "convnext_tiny.fb_in22k_ft_in1k",
+        "pretrained": true,
+        "sources": [
+          "kermany",
+          "rsna",
+          "vindr_pcxr",
+          "chexpert"
+        ],
+        "img_size": 224,
+        "epochs": 10,
+        "batch_size": 32,
+        "lr": 0.0001,
+        "weight_decay": 0.05,
+        "warmup_epochs": 1.0,
+        "patience": 3,
+        "drop_path_rate": 0.1,
+        "num_workers": 4,
+        "seed": 42,
+        "amp": true,
+        "augment": "standard",
+        "balance_sources": false,
+        "hard_negatives": true,
+        "max_train_samples": null,
+        "notes": ""
+      },
+      "temperature": 1.5615604497490516,
+      "threshold": 0.26102927327156067,
+      "site_thresholds": {
+        "kermany": 0.5168787240982056,
+        "rsna": 0.26199549436569214,
+        "vindr_pcxr": 0.15696166455745697,
+        "chexpert": 0.13111485540866852
+      },
+      "best_epoch": 6,
+      "val_metrics": {
+        "n": 5822,
+        "prevalence": 0.30195809000343526,
+        "auroc": 0.9107603150502092,
+        "auprc": 0.8515709821245133,
+        "accuracy": 0.8273789075918928,
+        "sensitivity": 0.8174061433447098,
+        "specificity": 0.8316929133858267,
+        "ppv": 0.6775106082036775,
+        "npv": 0.9132666846798163,
+        "f1": 0.7409126063418405,
+        "balanced_accuracy": 0.8245495283652683,
+        "brier": 0.1035588586076821,
+        "ece": 0.015164090561056947,
+        "threshold": 0.26102927327156067,
+        "tp": 1437,
+        "fp": 684,
+        "tn": 3380,
+        "fn": 321
+      },
+      "n_params": 27820897,
+      "train_seconds": 1948.9482662677765
+    },
+    "eval": {
+      "kermany": {
+        "n": 624,
+        "prevalence": 0.625,
+        "auroc": 0.9882807363576595,
+        "auprc": 0.9920195395579212,
+        "accuracy": 0.9455128205128205,
+        "sensitivity": 0.9948717948717949,
+        "specificity": 0.8632478632478633,
+        "ppv": 0.9238095238095239,
+        "npv": 0.9901960784313726,
+        "f1": 0.9580246913580247,
+        "balanced_accuracy": 0.9290598290598291,
+        "brier": 0.04965110057793838,
+        "ece": 0.06587646748625839,
+        "threshold": 0.5168787240982056,
+        "tp": 388,
+        "fp": 32,
+        "tn": 202,
+        "fn": 2,
+        "threshold_kind": "site",
+        "at_global_threshold": {
+          "threshold": 0.26102927327156067,
+          "sensitivity": 0.9948717948717949,
+          "specificity": 0.8162393162393162
+        },
+        "ece_uncalibrated": 0.05459934076889809,
+        "in_distribution": true,
+        "seen_in_pretraining": false,
+        "ci95": {
+          "auroc": [
+            0.9796116087876049,
+            0.994315534674766
+          ],
+          "auprc": [
+            0.9841909482556503,
+            0.9966474276052805
+          ],
+          "sensitivity": [
+            0.9870792665783027,
+            1.0
+          ],
+          "specificity": [
+            0.8162393162393162,
+            0.9067822342688534
+          ],
+          "accuracy": [
+            0.926232354884265,
+            0.9625610982231497
+          ],
+          "f1": [
+            0.9406632712206031,
+            0.9716168254866256
+          ]
+        }
+      },
+      "rsna": {
+        "n": 6133,
+        "prevalence": 0.2524050220120659,
+        "auroc": 0.8828813482905442,
+        "auprc": 0.7361317966017682,
+        "accuracy": 0.7911299527148214,
+        "sensitivity": 0.8107235142118863,
+        "specificity": 0.784514721919302,
+        "ppv": 0.5595185020062416,
+        "npv": 0.9246786632390745,
+        "f1": 0.6620944341862305,
+        "balanced_accuracy": 0.7976191180655942,
+        "brier": 0.11530719222995386,
+        "ece": 0.02268636786761137,
+        "threshold": 0.26199549436569214,
+        "tp": 1255,
+        "fp": 988,
+        "tn": 3597,
+        "fn": 293,
+        "threshold_kind": "site",
+        "at_global_threshold": {
+          "threshold": 0.26102927327156067,
+          "sensitivity": 0.8113695090439277,
+          "specificity": 0.7836423118865867
+        },
+        "ece_uncalibrated": 0.06398238084338385,
+        "in_distribution": true,
+        "seen_in_pretraining": false,
+        "ci95": {
+          "auroc": [
+            0.8690887024430957,
+            0.8964692172710338
+          ],
+          "auprc": [
+            0.6858477758612395,
+            0.7782871952108101
+          ],
+          "sensitivity": [
+            0.7743338818949067,
+            0.8401427344789278
+          ],
+          "specificity": [
+            0.7648633554764006,
+            0.8044317063311378
+          ],
+          "accuracy": [
+            0.7775012177990903,
+            0.8051005572427595
+          ],
+          "f1": [
+            0.6264345898989674,
+            0.6921858225362335
+          ]
+        },
+        "subgroups": {
+          "sex=F": {
+            "n": 2643,
+            "prevalence": 0.2255013242527431,
+            "auroc": 0.8788798798700341,
+            "sensitivity": 0.7684563758389261,
+            "specificity": 0.802638006839277
+          },
+          "sex=M": {
+            "n": 3490,
+            "prevalence": 0.27277936962750715,
+            "auroc": 0.8846305070491552,
+            "sensitivity": 0.8371848739495799,
+            "specificity": 0.7698975571315997
+          },
+          "age=40-59": {
+            "n": 2837,
+            "prevalence": 0.2562566090941135,
+            "auroc": 0.8881294940579022,
+            "sensitivity": 0.8253094910591472,
+            "specificity": 0.7824644549763033
+          },
+          "age=60+": {
+            "n": 1561,
+            "prevalence": 0.20499679692504805,
+            "auroc": 0.8414459105560033,
+            "sensitivity": 0.70625,
+            "specificity": 0.8025785656728445
+          },
+          "age=<40": {
+            "n": 1734,
+            "prevalence": 0.2889273356401384,
+            "auroc": 0.899760090524547,
+            "sensitivity": 0.8562874251497006,
+            "specificity": 0.7696674776966748
+          },
+          "view=AP": {
+            "n": 2910,
+            "prevalence": 0.4213058419243986,
+            "auroc": 0.838430889709501,
+            "sensitivity": 0.8858075040783034,
+            "specificity": 0.5760095011876485
+          },
+          "view=PA": {
+            "n": 3223,
+            "prevalence": 0.099906919019547,
+            "auroc": 0.8491642419298548,
+            "sensitivity": 0.5248447204968945,
+            "specificity": 0.9055498104102033
+          },
+          "lung_opacity_vs_normal_only": {
+            "n": 3440,
+            "prevalence": 0.45,
+            "auroc": 0.9796542357048036,
+            "sensitivity": 0.8107235142118863,
+            "specificity": 0.9873150105708245
+          }
+        }
+      },
+      "vindr_pcxr": {
+        "n": 1397,
+        "prevalence": 0.12168933428775948,
+        "auroc": 0.8313222110360036,
+        "auprc": 0.4530541679633503,
+        "accuracy": 0.7201145311381532,
+        "sensitivity": 0.7823529411764706,
+        "specificity": 0.7114914425427873,
+        "ppv": 0.2731006160164271,
+        "npv": 0.9593406593406594,
+        "f1": 0.4048706240487063,
+        "balanced_accuracy": 0.7469221918596289,
+        "brier": 0.08886040257580113,
+        "ece": 0.05584017157890623,
+        "threshold": 0.15696166455745697,
+        "tp": 133,
+        "fp": 354,
+        "tn": 873,
+        "fn": 37,
+        "threshold_kind": "site",
+        "at_global_threshold": {
+          "threshold": 0.26102927327156067,
+          "sensitivity": 0.611764705882353,
+          "specificity": 0.8655256723716381
+        },
+        "ece_uncalibrated": 0.04200556780430458,
+        "in_distribution": true,
+        "seen_in_pretraining": false,
+        "ci95": {
+          "auroc": [
+            0.8018044609235355,
+            0.8620498282696447
+          ],
+          "auprc": [
+            0.37311399561621533,
+            0.5339569589343797
+          ],
+          "sensitivity": [
+            0.7190757231651924,
+            0.8433829066265061
+          ],
+          "specificity": [
+            0.6871999027552674,
+            0.7344346017770815
+          ],
+          "accuracy": [
+            0.6971904080171796,
+            0.7415891195418755
+          ],
+          "f1": [
+            0.35254994442349297,
+            0.4495165613524109
+          ]
+        },
+        "subgroups": {
+          "sex=F": {
+            "n": 585,
+            "prevalence": 0.12136752136752137,
+            "auroc": 0.8575382254617198,
+            "sensitivity": 0.8450704225352113,
+            "specificity": 0.7178988326848249,
+            "n_positive": 71
+          },
+          "sex=M": {
+            "n": 796,
+            "prevalence": 0.11809045226130653,
+            "auroc": 0.8059192580469176,
+            "sensitivity": 0.723404255319149,
+            "specificity": 0.7122507122507122,
+            "n_positive": 94
+          },
+          "age=1-4y": {
+            "n": 672,
+            "prevalence": 0.10416666666666667,
+            "auroc": 0.8327717133364974,
+            "sensitivity": 0.7714285714285715,
+            "specificity": 0.7142857142857143,
+            "n_positive": 70
+          },
+          "age=<1y": {
+            "n": 508,
+            "prevalence": 0.14763779527559054,
+            "auroc": 0.7780754426481911,
+            "sensitivity": 0.7733333333333333,
+            "specificity": 0.6443418013856813,
+            "n_positive": 75
+          },
+          "system=MONOCHROME1": {
+            "n": 1337,
+            "prevalence": 0.10845175766641735,
+            "auroc": 0.819144873871789,
+            "sensitivity": 0.7448275862068966,
+            "specificity": 0.7273489932885906,
+            "n_positive": 145
+          },
+          "system=MONOCHROME2": {
+            "n": 60,
+            "prevalence": 0.4166666666666667,
+            "auroc": 0.7691428571428571,
+            "sensitivity": 1.0,
+            "specificity": 0.17142857142857143,
+            "n_positive": 25
+          },
+          "pneumonia_vs_no_finding_only": {
+            "n": 1077,
+            "prevalence": 0.15784586815227483,
+            "auroc": 0.8669725663142875,
+            "sensitivity": 0.7823529411764706,
+            "specificity": 0.7783902976846747,
+            "n_positive": 170
+          }
+        }
+      },
+      "chexpert": {
+        "n": 1615,
+        "prevalence": 0.3814241486068111,
+        "auroc": 0.8261305136305136,
+        "auprc": 0.7692587488338802,
+        "accuracy": 0.7448916408668731,
+        "sensitivity": 0.7467532467532467,
+        "specificity": 0.7437437437437437,
+        "ppv": 0.6424581005586593,
+        "npv": 0.8264738598442715,
+        "f1": 0.6906906906906907,
+        "balanced_accuracy": 0.7452484952484952,
+        "brier": 0.20001554240266575,
+        "ece": 0.17565203226854786,
+        "threshold": 0.13111485540866852,
+        "tp": 460,
+        "fp": 256,
+        "tn": 743,
+        "fn": 156,
+        "threshold_kind": "site",
+        "at_global_threshold": {
+          "threshold": 0.26102927327156067,
+          "sensitivity": 0.5324675324675324,
+          "specificity": 0.9079079079079079
+        },
+        "ece_uncalibrated": 0.22005140032136636,
+        "in_distribution": true,
+        "seen_in_pretraining": false,
+        "ci95": {
+          "auroc": [
+            0.8049909969796974,
+            0.8452732154725541
+          ],
+          "auprc": [
+            0.7374692730658486,
+            0.7988387499062586
+          ],
+          "sensitivity": [
+            0.7131583595438584,
+            0.780776323777403
+          ],
+          "specificity": [
+            0.7160932429190812,
+            0.771376052303414
+          ],
+          "accuracy": [
+            0.7226006191950465,
+            0.7653250773993808
+          ],
+          "f1": [
+            0.6608666730936085,
+            0.7173185901065798
+          ]
+        },
+        "subgroups": {
+          "sex=Female": {
+            "n": 681,
+            "prevalence": 0.38472834067547723,
+            "auroc": 0.8131365118694092,
+            "sensitivity": 0.7251908396946565,
+            "specificity": 0.7446300715990454,
+            "n_positive": 262
+          },
+          "sex=Male": {
+            "n": 934,
+            "prevalence": 0.37901498929336186,
+            "auroc": 0.8358148256380284,
+            "sensitivity": 0.7627118644067796,
+            "specificity": 0.743103448275862,
+            "n_positive": 354
+          },
+          "age=40-59": {
+            "n": 473,
+            "prevalence": 0.35306553911205074,
+            "auroc": 0.8175218191068844,
+            "sensitivity": 0.7065868263473054,
+            "specificity": 0.7712418300653595,
+            "n_positive": 167
+          },
+          "age=60+": {
+            "n": 886,
+            "prevalence": 0.40857787810383744,
+            "auroc": 0.8143135042807136,
+            "sensitivity": 0.7513812154696132,
+            "specificity": 0.7175572519083969,
+            "n_positive": 362
+          },
+          "age=<40": {
+            "n": 256,
+            "prevalence": 0.33984375,
+            "auroc": 0.8723729851050805,
+            "sensitivity": 0.8045977011494253,
+            "specificity": 0.7751479289940828,
+            "n_positive": 87
+          },
+          "view=AP": {
+            "n": 1200,
+            "prevalence": 0.36833333333333335,
+            "auroc": 0.8194119437911149,
+            "sensitivity": 0.6923076923076923,
+            "specificity": 0.7889182058047494,
+            "n_positive": 442
+          },
+          "view=PA": {
+            "n": 415,
+            "prevalence": 0.41927710843373495,
+            "auroc": 0.8597319597462678,
+            "sensitivity": 0.8850574712643678,
+            "specificity": 0.6016597510373444,
+            "n_positive": 174
+          },
+          "pneumonia_vs_no_finding_only": {
+            "n": 794,
+            "prevalence": 0.7758186397984886,
+            "auroc": 0.8905360790894499,
+            "sensitivity": 0.7467532467532467,
+            "specificity": 0.8595505617977528,
+            "n_positive": 616
+          }
+        },
+        "hard_negatives": {
+          "Pleural Other": {
+            "n": 21,
+            "auroc": 0.6607915893630179,
+            "flagged": 0.47619047619047616
+          },
+          "Consolidation": {
+            "n": 35,
+            "auroc": 0.7208024118738404,
+            "flagged": 0.4285714285714286
+          },
+          "Lung Lesion": {
+            "n": 35,
+            "auroc": 0.7521799628942486,
+            "flagged": 0.34285714285714286
+          },
+          "Pleural Effusion": {
+            "n": 293,
+            "auroc": 0.776023890784983,
+            "flagged": 0.341296928327645
+          },
+          "Lung Opacity": {
+            "n": 368,
+            "auroc": 0.78221167419537,
+            "flagged": 0.3369565217391305
+          },
+          "Fracture": {
+            "n": 46,
+            "auroc": 0.7916784302653869,
+            "flagged": 0.30434782608695654
+          },
+          "Edema": {
+            "n": 203,
+            "auroc": 0.8163305290768346,
+            "flagged": 0.2857142857142857
+          },
+          "Pneumothorax": {
+            "n": 57,
+            "auroc": 0.8214855320118477,
+            "flagged": 0.26315789473684215
+          },
+          "Cardiomegaly": {
+            "n": 127,
+            "auroc": 0.8215947438388382,
+            "flagged": 0.2755905511811023
+          },
+          "Enlarged Cardiomediastinum": {
+            "n": 35,
+            "auroc": 0.8434369202226346,
+            "flagged": 0.2857142857142857
+          },
+          "Support Devices": {
+            "n": 392,
+            "auroc": 0.8603109263185792,
+            "flagged": 0.18622448979591832
+          },
+          "Atelectasis": {
+            "n": 175,
+            "auroc": 0.8656771799628944,
+            "flagged": 0.1885714285714286
+          },
+          "No Finding": {
+            "n": 178,
+            "auroc": 0.8905360790894499,
+            "flagged": 0.1404494382022472
+          }
+        }
+      }
+    },
+    "localisation": null
+  },
+  {
+    "name": "multi4_hardneg_ratio_convnext_tiny",
+    "config": {
+      "name": "multi4_hardneg_ratio_convnext_tiny",
+      "arch": "convnext_tiny.fb_in22k_ft_in1k",
+      "pretrained": true,
+      "sources": [
+        "kermany",
+        "rsna",
+        "vindr_pcxr",
+        "chexpert"
+      ],
+      "img_size": 224,
+      "epochs": 10,
+      "batch_size": 32,
+      "lr": 0.0001,
+      "weight_decay": 0.05,
+      "warmup_epochs": 1.0,
+      "patience": 3,
+      "drop_path_rate": 0.1,
+      "num_workers": 4,
+      "seed": 42,
+      "amp": true,
+      "augment": "standard",
+      "balance_sources": false,
+      "hard_negatives": true,
+      "keep_class_ratio": true,
+      "max_train_samples": null,
+      "notes": ""
+    },
+    "label": "ConvNeXt-T (ImageNet-22k) \u00b7 trained on Kermany+RSNA+VinDr-PCXR+CheXpert \u00b7 + look-alike negatives, same class ratio",
+    "summary": {
+      "config": {
+        "name": "multi4_hardneg_ratio_convnext_tiny",
+        "arch": "convnext_tiny.fb_in22k_ft_in1k",
+        "pretrained": true,
+        "sources": [
+          "kermany",
+          "rsna",
+          "vindr_pcxr",
+          "chexpert"
+        ],
+        "img_size": 224,
+        "epochs": 10,
+        "batch_size": 32,
+        "lr": 0.0001,
+        "weight_decay": 0.05,
+        "warmup_epochs": 1.0,
+        "patience": 3,
+        "drop_path_rate": 0.1,
+        "num_workers": 4,
+        "seed": 42,
+        "amp": true,
+        "augment": "standard",
+        "balance_sources": false,
+        "hard_negatives": true,
+        "keep_class_ratio": true,
+        "max_train_samples": null,
+        "notes": ""
+      },
+      "temperature": 1.358852646389499,
+      "threshold": 0.3548171818256378,
+      "site_thresholds": {
+        "kermany": 0.6627441048622131,
+        "rsna": 0.2047538459300995,
+        "vindr_pcxr": 0.1747513711452484,
+        "chexpert": 0.40764564275741577
+      },
+      "best_epoch": 6,
+      "val_metrics": {
+        "n": 5822,
+        "prevalence": 0.30195809000343526,
+        "auroc": 0.9220174170048284,
+        "auprc": 0.8651623050371475,
+        "accuracy": 0.8500515286843009,
+        "sensitivity": 0.7992036405005688,
+        "specificity": 0.8720472440944882,
+        "ppv": 0.7298701298701299,
+        "npv": 0.9094175006415192,
+        "f1": 0.7629649742058104,
+        "balanced_accuracy": 0.8356254422975284,
+        "brier": 0.09828682348655636,
+        "ece": 0.014206699872021847,
+        "threshold": 0.3548171818256378,
+        "tp": 1405,
+        "fp": 520,
+        "tn": 3544,
+        "fn": 353
+      },
+      "n_params": 27820897,
+      "train_seconds": 1462.416368484497
+    },
+    "eval": {
+      "kermany": {
+        "n": 624,
+        "prevalence": 0.625,
+        "auroc": 0.990461319307473,
+        "auprc": 0.993887479194439,
+        "accuracy": 0.9391025641025641,
+        "sensitivity": 0.9897435897435898,
+        "specificity": 0.8547008547008547,
+        "ppv": 0.919047619047619,
+        "npv": 0.9803921568627451,
+        "f1": 0.9530864197530864,
+        "balanced_accuracy": 0.9222222222222223,
+        "brier": 0.05242179193921093,
+        "ece": 0.06039689933412515,
+        "threshold": 0.6627441048622131,
+        "tp": 386,
+        "fp": 34,
+        "tn": 200,
+        "fn": 4,
+        "threshold_kind": "site",
+        "at_global_threshold": {
+          "threshold": 0.3548171818256378,
+          "sensitivity": 0.9948717948717949,
+          "specificity": 0.8162393162393162
+        },
+        "ece_uncalibrated": 0.06159141008641039,
+        "in_distribution": true,
+        "seen_in_pretraining": false,
+        "ci95": {
+          "auroc": [
+            0.9833151126773285,
+            0.99534719036344
+          ],
+          "auprc": [
+            0.9880433434722246,
+            0.9972696197730668
+          ],
+          "sensitivity": [
+            0.9785500103114044,
+            0.9975967261904762
+          ],
+          "specificity": [
+            0.8095139300533492,
+            0.8978765123070505
+          ],
+          "accuracy": [
+            0.9186999434857316,
+            0.956978625032895
+          ],
+          "f1": [
+            0.9351219535071306,
+            0.967663697640828
+          ]
+        }
+      },
+      "rsna": {
+        "n": 6133,
+        "prevalence": 0.2524050220120659,
+        "auroc": 0.8874515679992336,
+        "auprc": 0.7416762938074353,
+        "accuracy": 0.7697700962008804,
+        "sensitivity": 0.8656330749354005,
+        "specificity": 0.7374045801526717,
+        "ppv": 0.5267295597484277,
+        "npv": 0.9420451379214266,
+        "f1": 0.6549364613880744,
+        "balanced_accuracy": 0.8015188275440361,
+        "brier": 0.1137273422590082,
+        "ece": 0.027309928836161873,
+        "threshold": 0.2047538459300995,
+        "tp": 1340,
+        "fp": 1204,
+        "tn": 3381,
+        "fn": 208,
+        "threshold_kind": "site",
+        "at_global_threshold": {
+          "threshold": 0.3548171818256378,
+          "sensitivity": 0.7487080103359173,
+          "specificity": 0.8410032715376227
+        },
+        "ece_uncalibrated": 0.056089689292840646,
+        "in_distribution": true,
+        "seen_in_pretraining": false,
+        "ci95": {
+          "auroc": [
+            0.874463136982121,
+            0.9001713735582011
+          ],
+          "auprc": [
+            0.6930086709054778,
+            0.7827493868158041
+          ],
+          "sensitivity": [
+            0.837445095815537,
+            0.8896530900159347
+          ],
+          "specificity": [
+            0.7150885899258971,
+            0.759716937341413
+          ],
+          "accuracy": [
+            0.7563847619907219,
+            0.7847456674359784
+          ],
+          "f1": [
+            0.6206578853830972,
+            0.6854309769453273
+          ]
+        },
+        "subgroups": {
+          "sex=F": {
+            "n": 2643,
+            "prevalence": 0.2255013242527431,
+            "auroc": 0.8902838660603338,
+            "sensitivity": 0.8473154362416108,
+            "specificity": 0.7547630679042501
+          },
+          "sex=M": {
+            "n": 3490,
+            "prevalence": 0.27277936962750715,
+            "auroc": 0.8845884985199755,
+            "sensitivity": 0.8771008403361344,
+            "specificity": 0.723404255319149
+          },
+          "age=40-59": {
+            "n": 2837,
+            "prevalence": 0.2562566090941135,
+            "auroc": 0.890182663285462,
+            "sensitivity": 0.874828060522696,
+            "specificity": 0.7327014218009479
+          },
+          "age=60+": {
+            "n": 1561,
+            "prevalence": 0.20499679692504805,
+            "auroc": 0.8530393835616438,
+            "sensitivity": 0.80625,
+            "specificity": 0.7542304593070105
+          },
+          "age=<40": {
+            "n": 1734,
+            "prevalence": 0.2889273356401384,
+            "auroc": 0.9043348825463429,
+            "sensitivity": 0.8902195608782435,
+            "specificity": 0.7283049472830495
+          },
+          "view=AP": {
+            "n": 2910,
+            "prevalence": 0.4213058419243986,
+            "auroc": 0.8441816850271047,
+            "sensitivity": 0.9282218597063622,
+            "specificity": 0.4970308788598575
+          },
+          "view=PA": {
+            "n": 3223,
+            "prevalence": 0.099906919019547,
+            "auroc": 0.8546597767743399,
+            "sensitivity": 0.6273291925465838,
+            "specificity": 0.8769389865563598
+          },
+          "lung_opacity_vs_normal_only": {
+            "n": 3440,
+            "prevalence": 0.45,
+            "auroc": 0.9808796455632584,
+            "sensitivity": 0.8656330749354005,
+            "specificity": 0.9783298097251586
+          }
+        }
+      },
+      "vindr_pcxr": {
+        "n": 1397,
+        "prevalence": 0.12168933428775948,
+        "auroc": 0.8241358646147945,
+        "auprc": 0.4546580160722699,
+        "accuracy": 0.8010021474588404,
+        "sensitivity": 0.6352941176470588,
+        "specificity": 0.823960880195599,
+        "ppv": 0.3333333333333333,
+        "npv": 0.9422180801491147,
+        "f1": 0.437246963562753,
+        "balanced_accuracy": 0.7296274989213289,
+        "brier": 0.0876406166329394,
+        "ece": 0.03211407561712473,
+        "threshold": 0.1747513711452484,
+        "tp": 108,
+        "fp": 216,
+        "tn": 1011,
+        "fn": 62,
+        "threshold_kind": "site",
+        "at_global_threshold": {
+          "threshold": 0.3548171818256378,
+          "sensitivity": 0.47058823529411764,
+          "specificity": 0.9315403422982885
+        },
+        "ece_uncalibrated": 0.04202440812178464,
+        "in_distribution": true,
+        "seen_in_pretraining": false,
+        "ci95": {
+          "auroc": [
+            0.7929888732774473,
+            0.8553513792520353
+          ],
+          "auprc": [
+            0.38532244883559336,
+            0.527957145761863
+          ],
+          "sensitivity": [
+            0.565923645320197,
+            0.7034937553832903
+          ],
+          "specificity": [
+            0.8030754238190444,
+            0.8451536921327738
+          ],
+          "accuracy": [
+            0.7802433786685755,
+            0.8210450966356478
+          ],
+          "f1": [
+            0.38170089631701315,
+            0.49138489636804594
+          ]
+        },
+        "subgroups": {
+          "sex=F": {
+            "n": 585,
+            "prevalence": 0.12136752136752137,
+            "auroc": 0.8564010522277635,
+            "sensitivity": 0.6338028169014085,
+            "specificity": 0.8443579766536965,
+            "n_positive": 71
+          },
+          "sex=M": {
+            "n": 796,
+            "prevalence": 0.11809045226130653,
+            "auroc": 0.7927501970055162,
+            "sensitivity": 0.6170212765957447,
+            "specificity": 0.811965811965812,
+            "n_positive": 94
+          },
+          "age=1-4y": {
+            "n": 672,
+            "prevalence": 0.10416666666666667,
+            "auroc": 0.8258305647840531,
+            "sensitivity": 0.6857142857142857,
+            "specificity": 0.8089700996677741,
+            "n_positive": 70
+          },
+          "age=<1y": {
+            "n": 508,
+            "prevalence": 0.14763779527559054,
+            "auroc": 0.767713625866051,
+            "sensitivity": 0.5466666666666666,
+            "specificity": 0.8060046189376443,
+            "n_positive": 75
+          },
+          "system=MONOCHROME1": {
+            "n": 1337,
+            "prevalence": 0.10845175766641735,
+            "auroc": 0.8109465401527425,
+            "sensitivity": 0.5862068965517241,
+            "specificity": 0.8389261744966443,
+            "n_positive": 145
+          },
+          "system=MONOCHROME2": {
+            "n": 60,
+            "prevalence": 0.4166666666666667,
+            "auroc": 0.7542857142857142,
+            "sensitivity": 0.92,
+            "specificity": 0.3142857142857143,
+            "n_positive": 25
+          },
+          "pneumonia_vs_no_finding_only": {
+            "n": 1077,
+            "prevalence": 0.15784586815227483,
+            "auroc": 0.8633050132952851,
+            "sensitivity": 0.6352941176470588,
+            "specificity": 0.8875413450937155,
+            "n_positive": 170
+          }
+        }
+      },
+      "chexpert": {
+        "n": 1615,
+        "prevalence": 0.3814241486068111,
+        "auroc": 0.8235995735995736,
+        "auprc": 0.7667863894014009,
+        "accuracy": 0.7702786377708978,
+        "sensitivity": 0.6136363636363636,
+        "specificity": 0.8668668668668669,
+        "ppv": 0.7397260273972602,
+        "npv": 0.7844202898550725,
+        "f1": 0.670807453416149,
+        "balanced_accuracy": 0.7402516152516152,
+        "brier": 0.1636853354122389,
+        "ece": 0.04930011659180139,
+        "threshold": 0.40764564275741577,
+        "tp": 378,
+        "fp": 133,
+        "tn": 866,
+        "fn": 238,
+        "threshold_kind": "site",
+        "at_global_threshold": {
+          "threshold": 0.3548171818256378,
+          "sensitivity": 0.6688311688311688,
+          "specificity": 0.8068068068068068
+        },
+        "ece_uncalibrated": 0.07462182806627451,
+        "in_distribution": true,
+        "seen_in_pretraining": false,
+        "ci95": {
+          "auroc": [
+            0.801659865171638,
+            0.8441257584700813
+          ],
+          "auprc": [
+            0.7355560408831232,
+            0.7972177199049059
+          ],
+          "sensitivity": [
+            0.5755615507696082,
+            0.651910985756887
+          ],
+          "specificity": [
+            0.8438688770392812,
+            0.8869566362863299
+          ],
+          "accuracy": [
+            0.7479876160990712,
+            0.7907120743034056
+          ],
+          "f1": [
+            0.6383703148425787,
+            0.7015182490906812
+          ]
+        },
+        "subgroups": {
+          "sex=Female": {
+            "n": 681,
+            "prevalence": 0.38472834067547723,
+            "auroc": 0.8106314562116271,
+            "sensitivity": 0.583969465648855,
+            "specificity": 0.8687350835322196,
+            "n_positive": 262
+          },
+          "sex=Male": {
+            "n": 934,
+            "prevalence": 0.37901498929336186,
+            "auroc": 0.8327220923436587,
+            "sensitivity": 0.635593220338983,
+            "specificity": 0.8655172413793103,
+            "n_positive": 354
+          },
+          "age=40-59": {
+            "n": 473,
+            "prevalence": 0.35306553911205074,
+            "auroc": 0.8213083636648272,
+            "sensitivity": 0.6107784431137725,
+            "specificity": 0.8888888888888888,
+            "n_positive": 167
+          },
+          "age=60+": {
+            "n": 886,
+            "prevalence": 0.40857787810383744,
+            "auroc": 0.812913837459407,
+            "sensitivity": 0.6022099447513812,
+            "specificity": 0.8664122137404581,
+            "n_positive": 362
+          },
+          "age=<40": {
+            "n": 256,
+            "prevalence": 0.33984375,
+            "auroc": 0.8617288988641775,
+            "sensitivity": 0.6666666666666666,
+            "specificity": 0.8284023668639053,
+            "n_positive": 87
+          },
+          "view=AP": {
+            "n": 1200,
+            "prevalence": 0.36833333333333335,
+            "auroc": 0.8205759978032212,
+            "sensitivity": 0.5723981900452488,
+            "specificity": 0.8878627968337731,
+            "n_positive": 442
+          },
+          "view=PA": {
+            "n": 415,
+            "prevalence": 0.41927710843373495,
+            "auroc": 0.8401058806696237,
+            "sensitivity": 0.7183908045977011,
+            "specificity": 0.8008298755186722,
+            "n_positive": 174
+          },
+          "pneumonia_vs_no_finding_only": {
+            "n": 794,
+            "prevalence": 0.7758186397984886,
+            "auroc": 0.8730072595943383,
+            "sensitivity": 0.6136363636363636,
+            "specificity": 0.9213483146067416,
+            "n_positive": 616
+          }
+        },
+        "hard_negatives": {
+          "Pleural Other": {
+            "n": 21,
+            "auroc": 0.6637677798392084,
+            "flagged": 0.38095238095238093
+          },
+          "Consolidation": {
+            "n": 35,
+            "auroc": 0.6742578849721707,
+            "flagged": 0.3142857142857143
+          },
+          "Pleural Effusion": {
+            "n": 293,
+            "auroc": 0.7675025486458934,
+            "flagged": 0.19112627986348119
+          },
+          "Lung Lesion": {
+            "n": 35,
+            "auroc": 0.774930426716141,
+            "flagged": 0.17142857142857137
+          },
+          "Lung Opacity": {
+            "n": 368,
+            "auroc": 0.7860693993506493,
+            "flagged": 0.18206521739130432
+          },
+          "Edema": {
+            "n": 203,
+            "auroc": 0.804283155268377,
+            "flagged": 0.15270935960591137
+          },
+          "Fracture": {
+            "n": 46,
+            "auroc": 0.8074181253529079,
+            "flagged": 0.19565217391304346
+          },
+          "Cardiomegaly": {
+            "n": 127,
+            "auroc": 0.8145579813886903,
+            "flagged": 0.14960629921259838
+          },
+          "Pneumothorax": {
+            "n": 57,
+            "auroc": 0.8205456823877876,
+            "flagged": 0.1228070175438597
+          },
+          "Atelectasis": {
+            "n": 175,
+            "auroc": 0.8479081632653059,
+            "flagged": 0.07428571428571429
+          },
+          "Support Devices": {
+            "n": 392,
+            "auroc": 0.855076364961569,
+            "flagged": 0.10459183673469385
+          },
+          "Enlarged Cardiomediastinum": {
+            "n": 35,
+            "auroc": 0.8590677179962894,
+            "flagged": 0.08571428571428574
+          },
+          "No Finding": {
+            "n": 178,
+            "auroc": 0.8730072595943383,
+            "flagged": 0.0786516853932584
+          }
+        }
+      }
+    },
+    "localisation": null
   }
 ]

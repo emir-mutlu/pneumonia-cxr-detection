@@ -31,9 +31,22 @@ class TrainConfig:
     augment: str = "standard"
     # Draw every training source equally often instead of in proportion to its size.
     balance_sources: bool = False
+    # Also train on the added look-alike negatives (CheXpert patients without pneumonia whose X-ray
+    # shows edema, effusion, consolidation, ...; `pneumo prepare chexpert --chexpert-hard-negatives`).
+    hard_negatives: bool = False
+    # With hard_negatives: per epoch, a source with added negatives contributes only as many
+    # negatives as it has without them, drawn afresh from all of them, so its class ratio and the
+    # epoch length stay as without the extras and only the variety of negatives grows.
+    keep_class_ratio: bool = False
     # Optional cap on training images per source (for smoke tests and CI).
     max_train_samples: int | None = None
     notes: str = ""
+
+    def __post_init__(self) -> None:
+        if self.keep_class_ratio and not self.hard_negatives:
+            raise ValueError("keep_class_ratio only applies together with hard_negatives: true")
+        if self.keep_class_ratio and self.balance_sources:
+            raise ValueError("keep_class_ratio and balance_sources choose different samplers; use one")
 
     @classmethod
     def from_yaml(cls, path: str | Path, **overrides: Any) -> TrainConfig:

@@ -1,0 +1,17 @@
+# multi4_hardneg_convnext_tiny with CheXpert's class ratio held fixed. Every epoch still shows each
+# pneumonia image once, but CheXpert contributes only as many negatives as it has without the
+# 9,993 added look-alike negatives (3,497), drawn afresh each epoch from all 13,490. So the
+# pneumonia ratio (38 %) and the epoch length match multi4_convnext_tiny; only the variety of
+# negatives grows. Prepare the extras first with
+#   pneumo prepare chexpert --chexpert-hard-negatives 10000
+name: multi4_hardneg_ratio_convnext_tiny
+arch: convnext_tiny.fb_in22k_ft_in1k
+sources: [kermany, rsna, vindr_pcxr, chexpert]
+hard_negatives: true
+keep_class_ratio: true
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+weight_decay: 0.05
+patience: 3
+drop_path_rate: 0.1

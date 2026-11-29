@@ -56,6 +56,9 @@ def prepare(
     size: int = typer.Option(256, help="Side of the cached square images."),
     seed: int = 42,
     chexpert_other_patients: int = typer.Option(5000, help="CheXpert: random patients added to all positives."),
+    chexpert_hard_negatives: int = typer.Option(
+        0, help="CheXpert: extra patients without pneumonia but with a look-alike finding (training only)."
+    ),
 ) -> None:
     """Decode, resize and cache images; build patient-level splits."""
     for s in _sources(source):
@@ -74,7 +77,8 @@ def prepare(
         else:
             from .data.chexpert import prepare_chexpert
 
-            prepare_chexpert(size=size, seed=seed, n_other_patients=chexpert_other_patients)
+            prepare_chexpert(size=size, seed=seed, n_other_patients=chexpert_other_patients,
+                             n_hard_negative_patients=chexpert_hard_negatives)  # fmt: skip
         typer.echo((Path("data/processed") / f"{s}_summary.json").read_text())
 
 

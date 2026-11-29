@@ -9,7 +9,15 @@ import pandas as pd
 import pytest
 from PIL import Image
 
-from pneumonia_cxr.data.chexpert import FINDINGS, finding_flags, load_labels, prepare_chexpert, select_patients
+from pneumonia_cxr.data.chexpert import (
+    FINDINGS,
+    finding_flags,
+    load_labels,
+    prepare_chexpert,
+    select_hard_negatives,
+    select_patients,
+)
+from pneumonia_cxr.data.dataset import make_dataset
 from pneumonia_cxr.data.remote_zip import LinkExpired
 from pneumonia_cxr.evaluate import chexpert_subgroup_metrics, hard_negative_metrics
 
@@ -153,6 +161,49 @@ def test_finding_flags_follow_the_labels_file(tmp_path):
     edema = meta["patient_id"].str[-5:].astype(int).mod(7).eq(0)
     assert (flags["Edema"].astype(bool) == edema).all() and flags["Fracture"].sum() == 0
     assert finding_flags(meta["image_id"], tmp_path / "nowhere") is None
+
+
+def test_hard_negative_selection_skips_positive_and_base_patients():
+    labels = pd.DataFrame({"image_id": [f"p{i}/s{j}" for i in range(6) for j in range(2)],
+                           "patient_id": [f"p{i}" for i in range(6) for _ in range(2)],
+                           "label": [1, 0] + [0] * 10})  # fmt: skip
+    flags = pd.DataFrame(0, index=labels.index, columns=list(FINDINGS))
+    flags.loc[[1, 3, 5, 8], "Edema"] = 1  # p0 (has pneumonia), p1, p2 (in the base selection), p4
+    out = select_hard_negatives(labels, flags, exclude={"p2"}, n_patients=10, seed=0)
+    assert out["image_id"].tolist() == ["p1/s1", "p4/s0"]
+    assert select_hard_negatives(labels, flags, exclude={"p2"}, n_patients=1, seed=0)["patient_id"].nunique() == 1
+
+
+def _png_blobs(labels: pd.DataFrame, seed: int) -> dict[str, bytes]:
+    rng, blobs = np.random.default_rng(seed), {}
+    for image_id in labels["image_id"]:
+        buf = io.BytesIO()
+        Image.fromarray(rng.integers(1, 256, (40, 32), dtype=np.uint8)).save(buf, format="PNG")
+        blobs[image_id.split("/", 2)[-1].replace(".jpg", ".png")] = buf.getvalue()
+    return blobs
+
+
+def test_look_alike_negatives_only_train_and_reuse_the_cache(tmp_path):
+    raw, _ = _layout(tmp_path, n_patients=60)
+    blobs = _png_blobs(load_labels(raw / "train_cheXbert.csv"), seed=3)
+    out = tmp_path / "out"
+    base = prepare_chexpert(raw.parent, out, size=16, n_other_patients=20, workers=2, source=DictSource(blobs))
+    base_images = np.load(out / "chexpert_images.npy")
+    second = DictSource(blobs)
+    grown = prepare_chexpert(raw.parent, out, size=16, n_other_patients=20, workers=2, source=second,
+                             n_hard_negative_patients=100)  # fmt: skip
+    added = grown[grown["hard_negative"] == 1]
+    assert len(added) > 0 and (added["split"] == "train").all() and (added["label"] == 0).all()
+    assert second.reads == len(added)  # the earlier images are reused, only the new ones are downloaded
+    kept = grown[grown["hard_negative"] == 0].reset_index(drop=True)
+    pd.testing.assert_frame_equal(kept[["image_id", "idx", "split"]], base[["image_id", "idx", "split"]])
+    assert (np.load(out / "chexpert_images.npy")[base["idx"]] == base_images[base["idx"]]).all()
+    assert not (out / "chexpert_images_prev.npy").exists()
+    summary = json.loads((out / "chexpert_summary.json").read_text())
+    assert summary["added_look_alike_negatives"] == len(added)
+    n_train = int((grown["split"] == "train").sum())  # training uses them only when a config asks for them
+    assert len(make_dataset("chexpert", "train", False, 16, out)) == n_train - len(added)
+    assert len(make_dataset("chexpert", "train", False, 16, out, hard_negatives=True)) == n_train
 
 
 def test_hard_negatives_rank_look_alikes_first():

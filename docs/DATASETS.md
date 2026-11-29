@@ -107,9 +107,9 @@ from this dataset appear in this repository.
 | Source | Labels: [CheXpert on Stanford AIMI](https://aimi.stanford.edu/datasets/chexpert-chest-x-rays). Images: [CheXpert Plus on Stanford Redivis](https://stanford.redivis.com/datasets/5yyj-1a9f6ap0x) |
 
 For the released model and every other run it is an external test: none of them was trained,
-selected, calibrated or thresholded on it. Two exceptions. The 4-hospital experiment
-(`configs/physionet/multi4_convnext_tiny.yaml`, not released) trains on its training split and
-takes early stopping and its own CheXpert threshold from its validation split. And the
+selected, calibrated or thresholded on it. Two exceptions. The 4-hospital experiments
+(`configs/physionet/multi4_*.yaml`, not released) train on its training split and take early
+stopping and their own CheXpert threshold from its validation split. And the
 DenseNet-121's chest X-ray pre-training (TorchXRayVision CheXpert weights) used CheXpert's
 training images, which this selection is drawn from, with their labels; its CheXpert results
 are therefore marked § and not counted as external. Enrichment changes PPV and NPV, but not
@@ -129,6 +129,14 @@ CheXpert Plus on Redivis, `pip install redivis` (it asks you to sign in once in 
 then `pneumo prepare chexpert`. It downloads only the selected images (≈75 min at 6 MB/s),
 checks each file's MD5, saves progress every 500 images and resumes where it stopped. Only
 aggregate metrics from this dataset appear in this repository.
+
+Optional, for training only: `pneumo prepare chexpert --chexpert-hard-negatives 10000` adds
+9,993 further patients without pneumonia, none of them in the selection above, whose report
+flags at least one finding that can look like pneumonia (lung opacity, consolidation, edema,
+pleural effusion or atelectasis): one random such frontal image each, 34.9 GB more (≈2 h; the
+8,075 cached images are reused, not downloaded again). They join the training split only, so
+validation and test stay as above, and only configs with `hard_negatives: true` use them
+(`configs/physionet/multi4_hardneg_*.yaml`; both results are negative, see the README).
 
 ## Preprocessing
 

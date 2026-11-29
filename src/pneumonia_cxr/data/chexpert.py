@@ -52,6 +52,8 @@ URL_FILE = "zip_url.txt"
 # The labeller's other observations ("Pneumonia" and "No Finding" are the label itself).
 FINDINGS = ("Enlarged Cardiomediastinum", "Cardiomegaly", "Lung Opacity", "Lung Lesion", "Edema", "Consolidation",
             "Atelectasis", "Pneumothorax", "Pleural Effusion", "Pleural Other", "Fracture", "Support Devices")  # fmt: skip
+# Findings that can look like pneumonia on a radiograph: the negatives the models confuse with it.
+LOOK_ALIKES = ("Lung Opacity", "Consolidation", "Edema", "Pleural Effusion", "Atelectasis")
 
 
 class CorruptImage(Exception):
@@ -104,6 +106,23 @@ def select_patients(
         candidates = selected[~selected["patient_id"].isin(positive) | (selected["label"] == 1)]
         selected = candidates.sample(frac=1.0, random_state=seed).drop_duplicates("patient_id")
     return selected.sort_values("image_id", ignore_index=True)
+
+
+def select_hard_negatives(
+    labels: pd.DataFrame, flags: pd.DataFrame, exclude: set, n_patients: int, seed: int = 42
+) -> pd.DataFrame:
+    """``n_patients`` more patients without pneumonia, each with one frontal X-ray showing a
+    finding that can look like it (``LOOK_ALIKES``). ``flags`` is aligned with ``labels``; patients
+    in ``exclude`` (the base selection) are left out. Used for training only."""
+    look_alike = (flags[list(LOOK_ALIKES)] == 1).any(axis=1).to_numpy()
+    positive = set(labels.loc[labels["label"] == 1, "patient_id"])
+    eligible = look_alike & (labels["label"] == 0).to_numpy() & ~labels["patient_id"].isin(exclude | positive).to_numpy()
+    pool = labels[eligible]
+    patients = np.array(sorted(pool["patient_id"].unique()))
+    rng = np.random.default_rng(seed)
+    chosen = set(rng.choice(patients, size=min(n_patients, len(patients)), replace=False))
+    picked = pool[pool["patient_id"].isin(chosen)].sample(frac=1.0, random_state=seed).drop_duplicates("patient_id")
+    return picked.sort_values("image_id", ignore_index=True)
 
 
 class ZipSource:
@@ -175,13 +194,19 @@ def prepare_chexpert(
     fetcher: tuple[int, Fetch] | None = None,
     source=None,
     fractions: dict[str, float] | None = None,
+    n_hard_negative_patients: int = 0,
 ) -> pd.DataFrame:
     raw = raw_dir / RAW_NAME
     if not (raw / LABELS_CSV).exists():
         raise FileNotFoundError(
             f"Missing {raw / LABELS_CSV}. Download it from the CheXpert page on Stanford AIMI (see docs/DATASETS.md)."
         )
-    meta = select_patients(load_labels(raw / LABELS_CSV), n_other_patients, seed)
+    labels = load_labels(raw / LABELS_CSV)
+    meta = select_patients(labels, n_other_patients, seed).assign(hard_negative=0)
+    if n_hard_negative_patients:  # appended after the base rows, so those keep their positions and split
+        flags = finding_flags(labels["image_id"], raw_dir)
+        extra = select_hard_negatives(labels, flags, set(meta["patient_id"]), n_hard_negative_patients, seed)
+        meta = pd.concat([meta, extra.assign(hard_negative=1)], ignore_index=True)
     source = source or (ZipSource(*fetcher) if fetcher else _default_source(raw))
     keys = [source.resolve(p) for p in meta["image_id"]]
     available = np.array([k is not None for k in keys])
@@ -192,29 +217,40 @@ def prepare_chexpert(
     meta = meta[available].reset_index(drop=True)
     names = [k for k in keys if k is not None]
     n = len(meta)
-    total = sum(source.size(name) for name in names)
     print(
         f"{SOURCE}: {n} frontal images of {meta['patient_id'].nunique()} patients "
-        f"({int(meta['label'].sum())} pneumonia); downloading {total / 1e9:.1f} GB"
+        f"({int(meta['label'].sum())} pneumonia, {int(meta['hard_negative'].sum())} added look-alike negatives)"
     )
 
     out_dir.mkdir(parents=True, exist_ok=True)
     img_file, done_file = images_path(SOURCE, out_dir), out_dir / f"{SOURCE}_done.npy"
     sizes_file, sig_file = out_dir / f"{SOURCE}_sizes.npy", out_dir / f"{SOURCE}_selection.txt"
+    prev_file = out_dir / f"{SOURCE}_images_prev.npy"
     signature = hashlib.sha256(("\n".join(names) + f"\n{size}").encode()).hexdigest()
     resume = all(f.exists() for f in (img_file, done_file, sizes_file, sig_file)) and sig_file.read_text() == signature
-    if resume:
-        images = np.load(img_file, mmap_mode="r+")
-        done, sizes = np.load(done_file), np.load(sizes_file)
-    else:
-        images = np.lib.format.open_memmap(img_file, mode="w+", dtype=np.uint8, shape=(n, size, size))
-        done, sizes = np.zeros(n, dtype=bool), np.zeros((n, 2), dtype=np.int32)
-        sig_file.write_text(signature)
 
     def save_progress() -> None:
         images.flush()
         np.save(done_file, done)
         np.save(sizes_file, sizes)
+
+    if resume:
+        images = np.load(img_file, mmap_mode="r+")
+        done, sizes = np.load(done_file), np.load(sizes_file)
+    else:
+        # A finished earlier cache (its meta file exists, no progress file) is reused image by image,
+        # so growing the selection downloads only the new images.
+        finished = meta_path(SOURCE, out_dir).exists() and img_file.exists() and not done_file.exists()
+        if finished and not prev_file.exists():
+            img_file.replace(prev_file)
+        images = np.lib.format.open_memmap(img_file, mode="w+", dtype=np.uint8, shape=(n, size, size))
+        done, sizes = np.zeros(n, dtype=bool), np.zeros((n, 2), dtype=np.int32)
+        if prev_file.exists() and meta_path(SOURCE, out_dir).exists():
+            reused = _reuse_previous(prev_file, pd.read_csv(meta_path(SOURCE, out_dir)), meta, images, sizes, done)
+            print(f"{SOURCE}: reusing {reused} images from the previous download")
+        sig_file.write_text(signature)
+        save_progress()
+        prev_file.unlink(missing_ok=True)
 
     def work(i: int) -> tuple[np.ndarray, tuple[int, int]]:
         data = source.read(names[i])  # network and checksum errors propagate: retried on the next run
@@ -226,6 +262,7 @@ def prepare_chexpert(
         return resize_square(gray, size), gray.size
 
     todo = np.flatnonzero(~done)
+    print(f"{SOURCE}: downloading {len(todo)} images, {sum(source.size(names[i]) for i in todo) / 1e9:.1f} GB")
     failed, corrupt = 0, np.zeros(n, dtype=bool)
     with ThreadPoolExecutor(max_workers=workers) as pool, tqdm(total=n, initial=n - len(todo), desc=SOURCE) as bar:
         futures = {pool.submit(work, int(i)): int(i) for i in todo}
@@ -261,17 +298,42 @@ def prepare_chexpert(
     meta["source"] = SOURCE
     meta["orig_w"], meta["orig_h"] = sizes[:, 0], sizes[:, 1]
     meta = meta[~corrupt].reset_index(drop=True)
-    meta["split"] = patient_split(meta, fractions or {"train": 0.7, "val": 0.1, "test": 0.2}, seed=seed)
+    # The base selection is split exactly as without the extra patients (same rows, same seed), so
+    # the test set does not change; added look-alike negatives only train.
+    base = meta["hard_negative"] == 0
+    meta["split"] = "train"
+    meta.loc[base, "split"] = patient_split(meta[base], fractions or {"train": 0.7, "val": 0.1, "test": 0.2}, seed=seed)
     check_no_patient_leak(meta)
     cols = ["idx", "source", "image_id", "patient_id", "label", "chexpert_class", "view", "sex", "age",
-            "orig_w", "orig_h", "split"]  # fmt: skip
+            "orig_w", "orig_h", "hard_negative", "split"]  # fmt: skip
     meta = meta[cols]
     meta.to_csv(meta_path(SOURCE, out_dir), index=False)
-    summary = {**summarise(meta), "skipped": {"not_in_source": int((~available).sum()), "corrupt": int(corrupt.sum())}}
+    summary = {**summarise(meta), "added_look_alike_negatives": int(meta["hard_negative"].sum()),
+               "skipped": {"not_in_source": int((~available).sum()), "corrupt": int(corrupt.sum())}}  # fmt: skip
     (out_dir / f"{SOURCE}_summary.json").write_text(json.dumps(summary, indent=2))
     for f in (done_file, sizes_file):
         f.unlink(missing_ok=True)
     return meta
+
+
+def _reuse_previous(
+    prev_file: Path, prev_meta: pd.DataFrame, meta: pd.DataFrame, images, sizes, done
+) -> int:
+    """Copy the cached rows of images that the new selection contains again (matched by image id)."""
+    prev = np.load(prev_file, mmap_mode="r")
+    if prev.shape[1:] != images.shape[1:]:
+        del prev
+        return 0
+    old_idx = dict(zip(prev_meta["image_id"], prev_meta["idx"], strict=True))
+    old_wh = dict(zip(prev_meta["image_id"], zip(prev_meta["orig_w"], prev_meta["orig_h"], strict=True), strict=True))
+    rows = [(i, old_idx[image_id]) for i, image_id in enumerate(meta["image_id"]) if image_id in old_idx]
+    if rows:
+        new, old = (np.array(x) for x in zip(*rows, strict=True))
+        images[new] = prev[old]
+        sizes[new] = [old_wh[meta["image_id"].iat[i]] for i in new]
+        done[new] = True
+    del prev  # release the memory map so the file can be deleted (Windows)
+    return len(rows)
 
 
 def summarise(meta: pd.DataFrame) -> dict:

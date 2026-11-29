@@ -1,0 +1,15 @@
+# multi4_convnext_tiny plus 10,000 extra CheXpert training patients without pneumonia whose X-ray
+# shows a finding that can look like it (edema, effusion, consolidation, opacity, atelectasis):
+# the negatives the 4-hospital model still confuses with pneumonia. Prepare them first with
+#   pneumo prepare chexpert --chexpert-hard-negatives 10000
+# Validation and test splits are unchanged.
+name: multi4_hardneg_convnext_tiny
+arch: convnext_tiny.fb_in22k_ft_in1k
+sources: [kermany, rsna, vindr_pcxr, chexpert]
+hard_negatives: true
+epochs: 10
+batch_size: 32
+lr: 1.0e-4
+weight_decay: 0.05
+patience: 3
+drop_path_rate: 0.1

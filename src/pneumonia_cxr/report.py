@@ -73,7 +73,21 @@ def model_label(cfg: dict) -> str:
     arch = ARCH_NAMES.get(cfg["arch"], cfg["arch"])
     sources = "+".join(SHORT_SOURCE.get(s, s) for s in cfg["sources"])
     suffix = " · strong aug, balanced" if recipe(cfg) == "generalisation" else ""
+    suffix += f" · {extra_data(cfg)}" if extra_data(cfg) else ""
     return f"{arch} · trained on {sources}{suffix}"
+
+
+def extra_data(cfg: dict) -> str:
+    if not cfg.get("hard_negatives"):
+        return ""
+    return "+ look-alike negatives" + (", same class ratio" if cfg.get("keep_class_ratio") else "")
+
+
+def wrap_label(label: str, width: int = 75) -> str:
+    """Move a long label's last ' · ' part to a second line, so one long run name does not
+    squeeze every plot that lists models on its axis."""
+    head, sep, tail = label.rpartition(" · ")
+    return f"{head}\n{tail}" if sep and len(label) > width else label
 
 
 def collect_runs(runs_dir: Path = RUNS) -> list[dict]:
@@ -113,7 +127,8 @@ def _run_order(run: dict) -> tuple:
 
 def train_desc(cfg: dict) -> str:
     desc = " + ".join(cfg["sources"])
-    return desc + (" (strong aug, balanced)" if recipe(cfg) == "generalisation" else "")
+    desc += " (strong aug, balanced)" if recipe(cfg) == "generalisation" else ""
+    return desc + (f" ({extra_data(cfg)})" if extra_data(cfg) else "")
 
 
 def _site_mark(m: dict) -> str:
@@ -417,7 +432,7 @@ def plot_domain_shift(runs: list[dict], out: Path) -> None:
     if pretrain_seen:
         handles.append(plt.Line2D([], [], ls="", marker="o", ms=8, mfc=MUTED, mec=MUTED, mew=2, fillstyle="left",
                                   markerfacecoloralt=SURFACE, label="seen only in pre-training (not external)"))  # fmt: skip
-    ax.set_yticks(range(len(rows)), [r["label"] for r in rows], fontsize=8.5, color=INK_2)
+    ax.set_yticks(range(len(rows)), [wrap_label(r["label"]) for r in rows], fontsize=8.5, color=INK_2)
     ax.set_ylim(len(rows) - 0.4, -0.7)
     ax.set_xlabel("AUROC")
     ax.grid(axis="y", visible=False)
