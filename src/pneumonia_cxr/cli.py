@@ -216,6 +216,7 @@ def calibrate(
 
     from .inference import OnnxPredictor, decode_image
     from .site_calibration import calibrate_site, format_report
+    from .site_profile import model_id
 
     table = pd.read_csv(labels_csv)
     missing = {"file", "label"} - set(table.columns)
@@ -227,7 +228,12 @@ def calibrate(
         for f in tqdm(table["file"], desc="predict")
     ]
     profile = calibrate_site(
-        probs, table["label"].to_numpy(), site, predictor.model_threshold, target_sensitivity or None
+        probs,
+        table["label"].to_numpy(),
+        site,
+        predictor.model_threshold,
+        target_sensitivity or None,
+        model=model_id(predictor.meta),
     )
     path = profile.save(out or Path("site_profiles") / f"{site}.json")
     typer.echo(f"{format_report(profile)}\nSaved {path}. Use it with: pneumo predict IMAGE --site-profile {path}")

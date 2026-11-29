@@ -2,6 +2,9 @@
 
 Run locally:   uvicorn app.api:app --port 8000
 Docker:        docker build -t pneumonia-cxr . && docker run -p 8000:8000 pneumonia-cxr
+
+Set ``SITE_PROFILE`` to a JSON profile (from ``pneumo calibrate`` or the web demo's calibration
+panel) to serve a hospital's recalibrated probability and local threshold.
 """
 
 from __future__ import annotations
@@ -16,13 +19,14 @@ from pneumonia_cxr import __version__
 from pneumonia_cxr.inference import DISCLAIMER, OnnxPredictor, decode_image
 
 MODEL_DIR = Path(os.environ.get("MODEL_DIR", "models"))
+SITE_PROFILE = os.environ.get("SITE_PROFILE") or None
 MAX_BYTES = 25 * 1024 * 1024
 state: dict[str, OnnxPredictor] = {}
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    state["predictor"] = OnnxPredictor(MODEL_DIR)
+    state["predictor"] = OnnxPredictor(MODEL_DIR, site_profile=SITE_PROFILE)
     yield
     state.clear()
 

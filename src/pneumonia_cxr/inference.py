@@ -74,6 +74,7 @@ class OnnxPredictor:
             from .site_profile import SiteProfile
 
             self.site = SiteProfile.load(site_profile)
+            self.site.check_model(self.meta)
         self.threshold = self.site.threshold if self.site else self.model_threshold
 
     def predict_raw(self, images: list[Image.Image | np.ndarray]) -> np.ndarray:

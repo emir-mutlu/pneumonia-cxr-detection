@@ -90,8 +90,8 @@ restricted data. The model in this repository is the public-data one in the tabl
 * Two training hospitals only. On two hospitals it never saw, AUROC drops to 0.746
   (Vietnamese children) and 0.763 (Stanford adults), and the stored threshold finds only 7 % and
   40 % of pneumonia cases. Validate and recalibrate on local data before any use
-  (`pneumo calibrate` in the GitHub repository); in simulations, 500 local X-rays bring
-  sensitivity back to about 90 %.
+  (`pneumo calibrate` in the GitHub repository, or "Your hospital" in the demo Space, which runs
+  in the browser); in simulations, 500 local X-rays bring sensitivity back to about 90 %.
 * One global threshold: sensitivity is much lower in adults (0.69) than in children (0.995).
   Lower still in patients aged 60+ and on PA views.
 * AP (bedside) views carry more disease; part of the adult AUROC comes from view-related cues.

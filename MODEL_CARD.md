@@ -82,9 +82,11 @@ Challenge 2018 (NIH Clinical Center, USA; adults). Patient-level splits; see
   / specificity on another (see the external results in `reports/results.md`). Any new site
   needs local validation and its own operating point: `pneumo calibrate` measures the model on a
   site's own labelled X-rays and writes a site profile (Platt recalibration + local threshold)
-  that `pneumo predict --site-profile` applies. Simulated at both unseen hospitals, 500 local
-  X-rays bring sensitivity back to about 90 %, at a specificity of about 0.30 (Vietnam) and 0.38
-  (Stanford).
+  that `pneumo predict --site-profile` and the API (`SITE_PROFILE`) apply. The live demo runs the
+  same steps in the browser ("Your hospital"), without installing anything or uploading an
+  image. A profile records the model it was fitted on and is refused by any other model.
+  Simulated at both unseen hospitals, 500 local X-rays bring sensitivity back to about 90 %, at
+  a specificity of about 0.30 (Vietnam) and 0.38 (Stanford).
   It does not replace a clinical study.
 * **Label definitions differ** between sources (clinical pneumonia vs. radiographic lung
   opacity) and contain reader noise.

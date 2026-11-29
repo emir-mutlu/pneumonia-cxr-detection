@@ -74,7 +74,7 @@ def build_static(out: Path, model_url: str) -> Path:
         raise RuntimeError("index.html has no <!-- ENGINE --> placeholder")
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(html.replace("<!-- ENGINE -->", engine), encoding="utf-8")
-    for name in ("app.js", "styles.css", "engine-browser.js"):
+    for name in ("app.js", "styles.css", "engine-browser.js", "site-calibration.js"):
         (out / "static").mkdir(exist_ok=True)
         shutil.copy2(ROOT / "app/static" / name, out / "static" / name)
     shutil.copytree(ROOT / "app/examples", out / "examples", dirs_exist_ok=True)

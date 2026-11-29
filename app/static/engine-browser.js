@@ -175,6 +175,34 @@
   let session = null;
   let meta = null;
 
+  /* One inference at a time: the viewer and the calibration panel share the session. */
+  let queue = Promise.resolve();
+  function runExclusive(feeds) {
+    const run = queue.then(() => session.run(feeds));
+    queue = run.catch(() => {});
+    return run;
+  }
+
+  /* Decode + Pillow-identical resize to the model input; DICOM is server-only. */
+  async function prepare(file) {
+    if (/\.dcm$/i.test(file.name)) {
+      throw Object.assign(new Error("DICOM files need the server version."), { code: "dicom" });
+    }
+    let img;
+    try {
+      img = await decode(file);
+    } catch (e) {
+      throw Object.assign(new Error("Could not decode the image."), { code: "decode" });
+    }
+    const size = meta.img_size;
+    const cache = meta.cache_size || 256;
+    const t0 = performance.now(); // the reported analysis time starts after decoding, as before
+    const small = resize(resize(img.gray, img.width, img.height, cache, cache), cache, cache, size, size);
+    const input = new Float32Array(size * size);
+    for (let i = 0; i < input.length; i++) input[i] = small[i] / 255;
+    return { img, t0, tensor: new window.ort.Tensor("float32", input, [1, 1, size, size]) };
+  }
+
   window.BrowserEngine = {
     name: "browser",
     async init(config, onProgress) {
@@ -194,6 +222,7 @@
     async modelInfo(config) {
       meta = meta || (await fetch(config.metaUrl).then((r) => r.json()));
       return {
+        name: meta.name,
         arch: meta.arch,
         train_sources: meta.train_sources,
         img_size: meta.img_size,
@@ -204,23 +233,17 @@
     },
     examples: () => fetch("examples/examples.json").then((r) => r.json()),
     exampleUrl: (file) => `examples/${encodeURIComponent(file)}`,
+    /* Released-model probability only (no heatmap, no display copy): the calibration batch. */
+    async score(file) {
+      const { img, tensor } = await prepare(file);
+      img.bitmap.close();
+      const out = await runExclusive({ image: tensor });
+      return out.probability.data[0];
+    },
     async analyse(file) {
-      if (/\.dcm$/i.test(file.name)) {
-        throw Object.assign(new Error("DICOM files need the server version."), { code: "dicom" });
-      }
-      let img;
-      try {
-        img = await decode(file);
-      } catch (e) {
-        throw Object.assign(new Error("Could not decode the image."), { code: "decode" });
-      }
+      const { img, t0, tensor } = await prepare(file);
       const size = meta.img_size;
-      const cache = meta.cache_size || 256;
-      const t0 = performance.now();
-      const small = resize(resize(img.gray, img.width, img.height, cache, cache), cache, cache, size, size);
-      const input = new Float32Array(size * size);
-      for (let i = 0; i < input.length; i++) input[i] = small[i] / 255;
-      const out = await session.run({ image: new window.ort.Tensor("float32", input, [1, 1, size, size]) });
+      const out = await runExclusive({ image: tensor });
       const probability = out.probability.data[0];
       const cam = out.cam.data;
       const elapsed = performance.now() - t0;

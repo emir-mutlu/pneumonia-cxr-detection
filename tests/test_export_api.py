@@ -65,6 +65,25 @@ def test_rest_api(model_dir, png_bytes, monkeypatch):
         assert bad.status_code == 400
 
 
+def test_rest_api_applies_a_site_profile(model_dir, png_bytes, monkeypatch, tmp_path):
+    from fastapi.testclient import TestClient
+
+    from pneumonia_cxr.site_profile import SiteProfile
+
+    profile = SiteProfile("site", 1.0, 0.0, threshold=0.123, target_sensitivity=0.9, n=10, n_positive=5)
+    monkeypatch.setenv("MODEL_DIR", str(model_dir))
+    monkeypatch.setenv("SITE_PROFILE", str(profile.save(tmp_path / "site.json")))
+    import app.api as api
+
+    api = importlib.reload(api)
+    with TestClient(api.app) as client:
+        r = client.post("/predict", files={"file": ("x.png", png_bytes, "image/png")})
+        assert r.status_code == 200, r.text
+        assert r.json()["threshold"] == 0.123
+    monkeypatch.delenv("SITE_PROFILE")
+    importlib.reload(api)
+
+
 def test_serving_path_needs_no_torch_sklearn_scipy(model_dir, tmp_path):
     """The Docker image ships only inference.py, site_profile.py, data/imaging.py and app/api.py on
     ONNX Runtime + FastAPI. None of them may import torch, scikit-learn or scipy (a site-profile

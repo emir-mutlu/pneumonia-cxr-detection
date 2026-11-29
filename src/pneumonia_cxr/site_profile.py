@@ -23,6 +23,11 @@ def _sigmoid(z: np.ndarray) -> np.ndarray:
     return 1.0 / (1.0 + np.exp(-np.clip(z, -60, 60)))
 
 
+def model_id(meta: dict) -> dict:
+    """What a profile records about the model it was fitted on (from model_meta.json)."""
+    return {"name": meta.get("name"), "version": meta.get("package_version"), "threshold": float(meta["threshold"])}
+
+
 @dataclass
 class SiteProfile:
     site: str
@@ -38,6 +43,21 @@ class SiteProfile:
     def apply(self, prob: np.ndarray | float) -> np.ndarray:
         """Model probability (already temperature-scaled) -> locally recalibrated probability."""
         return _sigmoid(self.platt_a * logit(np.atleast_1d(prob)) + self.platt_b)
+
+    def check_model(self, meta: dict) -> None:
+        """Raise ``ValueError`` if the profile was fitted on another model's outputs.
+
+        Profiles without a recorded model (older ``pneumo calibrate`` output) are accepted.
+        """
+        fitted = (self.report or {}).get("model") or {}
+        name, threshold = fitted.get("name"), fitted.get("threshold")
+        if name and meta.get("name") and name != meta["name"]:
+            raise ValueError(f"Site profile '{self.site}' was fitted for model '{name}', not '{meta['name']}'.")
+        if threshold is not None and abs(float(threshold) - float(meta["threshold"])) > 1e-6:
+            raise ValueError(
+                f"Site profile '{self.site}' was fitted for a model with threshold {float(threshold):.6f}, "
+                f"not {float(meta['threshold']):.6f}."
+            )
 
     def save(self, path: str | Path) -> Path:
         path = Path(path)

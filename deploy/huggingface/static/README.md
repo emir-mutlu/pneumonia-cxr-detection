@@ -29,7 +29,11 @@ Upload a PNG or JPEG image, or pick one of the sample studies, to get:
 * a **calibrated probability** of pneumonia with the decision threshold,
 * a **Grad-CAM heatmap** and the lung zone with the strongest evidence. Grad-CAM is computed
   in closed form inside the ONNX graph, so no backward pass is needed in the browser,
-* the model's **validated performance** on two independent hospitals.
+* the model's **validated performance** on two independent hospitals,
+* **Your hospital**: drop your own labelled X-rays (pneumonia / no pneumonia) to measure the
+  model at your site (AUROC with 95 % CI, ROC curve) and set a local threshold for the
+  sensitivity you choose. The numbers are estimated on held-out halves. The profile applies to
+  every later study and can be downloaded for the API. The X-rays stay in your browser.
 
 | Held-out test set | AUROC (95 % CI) | Sensitivity | Specificity |
 |---|---|---:|---:|
@@ -39,7 +43,8 @@ Upload a PNG or JPEG image, or pick one of the sample studies, to get:
 | CheXpert, adult (Stanford), never seen in training | 0.763 (0.738–0.784) | 0.404 | 0.893 |
 
 At hospitals it never saw, the AUROC drops and the threshold misses most pneumonia cases: any
-new site needs its own validation and threshold (`pneumo calibrate` in the repository). A research
+new site needs its own validation and threshold (**Your hospital** above, or `pneumo calibrate`
+in the repository). A research
 variant trained with these two hospitals' own data reaches 0.817 (Vietnam) and 0.842 (Stanford);
 it is not deployed here because it was trained on restricted data.
 

@@ -25,13 +25,33 @@ def test_ui_and_static_assets(client):
     page = client.get("/")
     assert page.status_code == 200
     assert "app.js" in page.text and "Research use only" in page.text
-    assert client.get("/static/app.js").status_code == 200
-    assert client.get("/static/styles.css").status_code == 200
+    assert 'id="calib"' in page.text and "static/site-calibration.js" in page.text  # local calibration panel
+    for name in ("app.js", "styles.css", "site-calibration.js"):
+        assert client.get(f"/static/{name}").status_code == 200
+
+
+def test_static_site_ships_every_asset_the_page_loads(tmp_path):
+    """The free Space is built by scripts/deploy_space.py: each static/ file index.html loads must be copied."""
+    import importlib.util
+    import re
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location(
+        "deploy_space", Path(__file__).resolve().parents[1] / "scripts" / "deploy_space.py"
+    )
+    deploy = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(deploy)
+    site = deploy.build_static(tmp_path / "site", "model_browser.onnx")
+    html = (site / "index.html").read_text(encoding="utf-8")
+    assets = set(re.findall(r'(?:src|href)="(static/[^"]+)"', html))
+    assert {"static/engine-browser.js", "static/site-calibration.js", "static/app.js"} <= assets
+    assert all((site / a).is_file() for a in assets), assets
 
 
 def test_model_info_and_examples(client):
     info = client.get("/api/model").json()
     assert info["img_size"] == 64 and 0 < info["threshold"] < 1
+    assert info["name"] == "tiny"  # site profiles record the model they were fitted on
     examples = client.get("/api/examples").json()
     assert {e["reference"] for e in examples} == {"pneumonia", "normal"}
     assert client.get(f"/examples/{examples[0]['file']}").status_code == 200

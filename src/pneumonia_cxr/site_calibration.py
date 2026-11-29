@@ -14,6 +14,9 @@ finds 7 % of pneumonia cases). A hospital that labels a few hundred of its own X
    the images it was tuned on; and
 5. save a site profile that :class:`~pneumonia_cxr.inference.OnnxPredictor` applies.
 
+``app/static/site-calibration.js`` is a line-by-line port that runs the same steps in the web
+demo's browser (``tests/test_site_calibration_js.py`` checks that both give the same profile).
+
 This is not a substitute for a prospective clinical study; it is the minimum check before one.
 """
 
@@ -58,8 +61,15 @@ def calibrate_site(
     target_sensitivity: float | None = 0.90,
     seed: int = 42,
     n_boot: int = 1000,
+    folds: np.ndarray | None = None,
+    model: dict | None = None,
 ) -> SiteProfile:
-    """Fit a site profile on local, labelled model outputs and report what to expect."""
+    """Fit a site profile on local, labelled model outputs and report what to expect.
+
+    ``folds`` (0 / 1 per image) replaces the random stratified halves, e.g. to keep each
+    patient's images in one half. ``model`` (name, version, threshold of the model that produced
+    ``probs``) is stored in the report so a profile is never applied to another model.
+    """
     p = np.clip(np.asarray(probs, dtype=np.float64), 1e-6, 1 - 1e-6)
     y = np.asarray(labels).astype(int)
     n_pos, n_neg = int(y.sum()), int((1 - y).sum())
@@ -68,11 +78,20 @@ def calibrate_site(
     z = _logit(p)
 
     # Honest estimate: two-fold stratified cross-fitting of Platt scaling + threshold.
-    rng = np.random.default_rng(seed)
-    fold = np.empty(len(y), dtype=int)
-    for cls in (0, 1):
-        idx = rng.permutation(np.flatnonzero(y == cls))
-        fold[idx] = np.arange(len(idx)) % 2
+    if folds is None:
+        rng = np.random.default_rng(seed)
+        fold = np.empty(len(y), dtype=int)
+        for cls in (0, 1):
+            idx = rng.permutation(np.flatnonzero(y == cls))
+            fold[idx] = np.arange(len(idx)) % 2
+    else:
+        fold = np.asarray(folds)
+        if fold.shape != y.shape or not np.isin(fold, (0, 1)).all():
+            raise ValueError("folds must give 0 or 1 for every image.")
+        fold = fold.astype(int)
+        for k in (0, 1):
+            if not (fold == k).any() or len(np.unique(y[fold != k])) < 2:
+                raise ValueError("Each half must be non-empty and leave both classes to fit on.")
     oof_prob, oof_pred = np.empty(len(y)), np.empty(len(y), dtype=bool)
     for k in (0, 1):
         fit, held = fold != k, fold == k
@@ -104,6 +123,8 @@ def calibrate_site(
         "after_held_out_estimate": {**{k: held_out[k] for k in keys}, "ece": binary_metrics(y, oof_prob, 0.5)["ece"]},
         "warnings": warnings,
     }
+    if model:
+        report["model"] = model
     return SiteProfile(site, a, b, threshold, target_sensitivity, len(y), n_pos, report=report)
 
 

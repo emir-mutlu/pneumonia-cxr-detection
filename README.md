@@ -38,7 +38,9 @@
   unseen-hospital AUROC by −0.023 to +0.027 (mean +0.002); a two-model ensemble by +0.008. What
   works without retraining is **local recalibration**: `pneumo calibrate` takes a new hospital's
   labelled X-rays and sets its own operating point. Simulated at both unseen hospitals, it lifts
-  sensitivity from 0.07 to ≈0.89 in Vietnam and from 0.40 to ≈0.91 at Stanford.
+  sensitivity from 0.07 to ≈0.89 in Vietnam and from 0.40 to ≈0.91 at Stanford. The live demo
+  runs the same steps in the browser, so a hospital can check the model on its own X-rays
+  without installing anything or uploading an image.
 * **Explainability measured, not just shown**: Grad-CAM peaks land inside radiologist boxes in
   **77 %** of cases (random point: 12 %). The 2020-style CNN reaches 90 % accuracy but scores
   **8 %**, worse than random. It was right for the wrong reasons.
@@ -93,6 +95,18 @@ A reading-room style viewer built for clinicians rather than ML engineers:
   zone").
 * **Context for the reader**: validated sensitivity / specificity per population, known weak
   subgroups, the model version and a non-diagnostic disclaimer on every screen.
+* **Your hospital: local validation in the browser**. Drop a hospital's own labelled X-rays into
+  two groups (pneumonia / no pneumonia). The page scores them on the device and reports the local
+  AUROC with a bootstrap 95 % CI, a ROC curve, and the sensitivity, specificity, PPV, NPV and
+  calibration error of the released threshold next to a local threshold for the chosen
+  sensitivity. The local numbers are estimated on held-out halves. "Use in this browser" applies
+  the resulting site profile to every later study: recalibrated probability, local threshold and
+  a note in the report. The profile JSON also works with `pneumo predict --site-profile` and the
+  API (`SITE_PROFILE`). It is a JavaScript port of `pneumo calibrate`, and the test suite checks
+  it against the Python implementation. On 400 RSNA test X-rays, the browser and the command
+  line gave the same AUROC (0.912) and the same Platt parameters and local threshold to six
+  decimals. Their held-out estimates differ slightly (sensitivity 0.89 vs 0.91) because each
+  draws its own random halves.
 * **Workflow**: PNG / JPEG / DICOM upload, drag & drop or paste, sample studies with reference
   labels, copy-to-clipboard report, a print layout, English / Turkish and light / dark themes.
 
@@ -428,7 +442,13 @@ few hundred of the hospital's own labelled frontal X-rays (PNG / JPEG / DICOM) i
 ```bash
 pneumo calibrate labels.csv --images-dir local_xrays --site my-hospital --target-sensitivity 0.90
 pneumo predict new_study.dcm --site-profile site_profiles/my-hospital.json
+SITE_PROFILE=site_profiles/my-hospital.json uvicorn app.api:app --port 8000   # the API, recalibrated
 ```
+
+No install needed for a first look: the [live demo](https://huggingface.co/spaces/emir-mutlu/pneumonia-cxr-detection)
+runs the same steps in the browser (**Your hospital → Calibrate on your X-rays**, PNG / JPEG) and
+saves the same profile file. A profile records the model it was fitted on, and the predictor
+refuses to apply it to another model.
 
 `calibrate` reports the local AUROC with a 95 % CI, the sensitivity / specificity of the released
 threshold at that site, and those of a locally fitted operating point (Platt recalibration +
@@ -507,7 +527,7 @@ prepared hospitals; its docstring lists the predictions it needs first.
 ├── app/
 │   ├── api.py               FastAPI service (ONNX Runtime, no PyTorch)
 │   ├── web.py               web demo backend: analysis + Grad-CAM endpoint
-│   ├── static/              viewer UI (HTML, CSS, JS) + in-browser ONNX engine
+│   ├── static/              viewer UI (HTML, CSS, JS), in-browser ONNX engine, site-calibration.js
 │   └── examples/            three held-out test images (with attribution)
 ├── configs/                 one YAML per experiment; physionet/ = experiments needing VinDr-PCXR (multi4: also CheXpert)
 ├── deploy/huggingface/      cards for the static Space, the model repo and a Docker Space

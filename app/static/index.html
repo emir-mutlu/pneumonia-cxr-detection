@@ -16,6 +16,7 @@
     } catch (e) {}
   </script>
   <!-- ENGINE -->
+  <script src="static/site-calibration.js" defer></script>
   <script src="static/app.js" defer></script>
 </head>
 <body>
@@ -32,6 +33,10 @@
     <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
     <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v3.5H8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4.3l2 2.2H19a1.5 1.5 0 0 1 1.5 1.5v8.3A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   </svg>
 
   <header class="topbar">
@@ -152,12 +157,13 @@
           <p class="borderline" id="borderline" hidden><svg class="icon"><use href="#i-alert"/></svg><span data-i18n="borderline">Close to the decision threshold – interpret with caution.</span></p>
           <div class="hero">
             <span class="hero-value" id="prob-value">–</span>
-            <span class="hero-caption" data-i18n="prob_caption">Calibrated probability of pneumonia</span>
+            <span class="hero-caption" id="prob-caption">Calibrated probability of pneumonia</span>
           </div>
           <div class="meter" id="meter" role="img">
             <div class="meter-track"><div class="meter-fill" id="meter-fill"></div><div class="meter-tick" id="meter-tick"></div></div>
             <div class="meter-scale"><span>0</span><span class="meter-thr" id="meter-thr"></span><span>100</span></div>
           </div>
+          <p class="site-note" id="site-note" hidden><svg class="icon"><use href="#i-target"/></svg><span id="site-note-text"></span></p>
           <dl class="kv">
             <div><dt data-i18n="evidence">Strongest evidence</dt><dd id="evidence">–</dd></div>
             <div id="ref-row" hidden><dt data-i18n="reference">Reference label</dt><dd id="reference">–</dd></div>
@@ -184,6 +190,27 @@
         <p class="hint small" data-i18n="perf_note">Held-out test sets; threshold fixed before testing.</p>
       </div>
 
+      <h2 class="panel-title" data-i18n="site_title">Your hospital</h2>
+      <div class="card site-card">
+        <div id="site-off" class="no-print">
+          <p class="model-desc" data-i18n="site_off_text">The threshold was set at the training hospitals.</p>
+          <p class="hint small site-removed" id="site-removed" hidden data-i18n="site_removed">A saved profile belonged to another model and was removed.</p>
+          <button type="button" class="btn primary" id="site-open"><svg class="icon"><use href="#i-target"/></svg><span data-i18n="site_open">Calibrate on your X-rays</span></button>
+        </div>
+        <div id="site-on" hidden>
+          <p class="site-badge"><svg class="icon"><use href="#i-check"/></svg><span id="site-badge-text"></span></p>
+          <dl class="kv compact">
+            <div><dt data-i18n="site_threshold">Local threshold</dt><dd id="site-thr">–</dd></div>
+            <div><dt data-i18n="site_expected">Expected sensitivity / specificity</dt><dd id="site-expected">–</dd></div>
+            <div><dt data-i18n="site_basis">Fitted on</dt><dd id="site-basis">–</dd></div>
+          </dl>
+          <div class="actions no-print">
+            <button type="button" class="btn" id="site-details" data-i18n="site_details">Details</button>
+            <button type="button" class="btn" id="site-turn-off" data-i18n="site_turn_off">Turn off</button>
+          </div>
+        </div>
+      </div>
+
       <h2 class="panel-title" data-i18n="model">Model</h2>
       <div class="card">
         <p class="model-desc" data-i18n="model_desc">ConvNeXt-Tiny</p>
@@ -202,5 +229,127 @@
     <a href="https://github.com/emir-mutlu/pneumonia-cxr-detection/blob/main/MODEL_CARD.md" target="_blank" rel="noopener" data-i18n="model_card">Model card</a>
     <a href="api/docs" id="api-link" target="_blank" rel="noopener">API</a>
   </footer>
+
+  <!-- Local validation kit: the same steps as `pneumo calibrate`, run in this page -->
+  <dialog class="calib" id="calib" aria-labelledby="calib-title">
+    <div class="calib-head">
+      <div>
+        <h2 id="calib-title" data-i18n="calib_title">Calibrate for your hospital</h2>
+        <p class="hint" data-i18n="calib_sub">Validate the model on your own labelled X-rays and set a local threshold</p>
+      </div>
+      <button type="button" class="icon-btn" id="calib-close" data-i18n-aria="close" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+
+    <div class="calib-body">
+      <section id="calib-setup" aria-labelledby="calib-title">
+        <p class="calib-lead" data-i18n="calib_lead">Add frontal chest X-rays whose diagnosis you know, in two groups.</p>
+        <div class="calib-classes">
+          <div class="class-zone">
+            <label class="dropzone" data-label="1">
+              <input type="file" multiple data-label="1">
+              <span class="drop-title" data-i18n="calib_pos">Pneumonia</span>
+              <span class="drop-hint" data-i18n="calib_pos_hint">Confirmed pneumonia</span>
+              <span class="class-count" id="calib-count-1">–</span>
+              <span class="drop-or" data-i18n="calib_add">Drop images or a folder, or click</span>
+            </label>
+            <div class="class-actions">
+              <button type="button" class="link-btn" data-folder="1"><svg class="icon"><use href="#i-folder"/></svg><span data-i18n="calib_folder">Choose a folder</span></button>
+              <button type="button" class="link-btn" data-clear="1" data-i18n="calib_clear">Clear</button>
+            </div>
+          </div>
+          <div class="class-zone">
+            <label class="dropzone" data-label="0">
+              <input type="file" multiple data-label="0">
+              <span class="drop-title" data-i18n="calib_neg">No pneumonia</span>
+              <span class="drop-hint" data-i18n="calib_neg_hint">Normal or other findings</span>
+              <span class="class-count" id="calib-count-0">–</span>
+              <span class="drop-or" data-i18n="calib_add">Drop images or a folder, or click</span>
+            </label>
+            <div class="class-actions">
+              <button type="button" class="link-btn" data-folder="0"><svg class="icon"><use href="#i-folder"/></svg><span data-i18n="calib_folder">Choose a folder</span></button>
+              <button type="button" class="link-btn" data-clear="0" data-i18n="calib_clear">Clear</button>
+            </div>
+          </div>
+        </div>
+        <input type="file" id="calib-folder-input" webkitdirectory multiple hidden>
+        <p class="hint" id="calib-skipped" hidden></p>
+        <div class="calib-options">
+          <label class="field"><span data-i18n="calib_site">Hospital name</span><input type="text" id="calib-site" maxlength="40" autocomplete="off" spellcheck="false"></label>
+          <label class="field"><span data-i18n="calib_target">Operating point</span>
+            <select id="calib-target">
+              <option value="0.95" data-i18n="target_95">Sensitivity 95 %</option>
+              <option value="0.9" data-i18n="target_90" selected>Sensitivity 90 % (triage)</option>
+              <option value="0.85" data-i18n="target_85">Sensitivity 85 %</option>
+              <option value="0.8" data-i18n="target_80">Sensitivity 80 %</option>
+              <option value="youden" data-i18n="target_youden">Balanced (Youden's J)</option>
+            </select>
+          </label>
+        </div>
+        <p class="hint" id="calib-need" data-i18n="calib_need">Add at least 2 X-rays to each group.</p>
+        <p class="calib-error" id="calib-error" role="alert" hidden></p>
+        <p class="privacy-note"><svg class="icon"><use href="#i-lock"/></svg><span data-i18n="calib_privacy">Runs entirely in this browser.</span></p>
+        <div class="calib-actions">
+          <label class="btn file-btn"><input type="file" id="calib-import" accept=".json,application/json"><span data-i18n="calib_import">Import a profile</span></label>
+          <button type="button" class="btn primary" id="calib-run" disabled><span data-i18n="calib_run">Run validation</span></button>
+        </div>
+      </section>
+
+      <section id="calib-progress" hidden aria-live="polite">
+        <p class="calib-progress-title" id="calib-progress-text"></p>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="calib-progressbar"><div class="progress-fill" id="calib-progress-fill"></div></div>
+        <p class="hint" id="calib-progress-sub"></p>
+        <div class="calib-actions"><button type="button" class="btn" id="calib-cancel" data-i18n="calib_cancel">Cancel</button></div>
+      </section>
+
+      <section id="calib-results" hidden>
+        <div class="calib-summary">
+          <div class="calib-stat"><span class="calib-stat-value" id="res-auroc">–</span><span class="calib-stat-label"><span data-i18n="res_auroc">AUROC at your hospital</span> · <span id="res-ci"></span></span></div>
+          <div class="calib-stat"><span class="calib-stat-value" id="res-n">–</span><span class="calib-stat-label" id="res-n-sub"></span></div>
+          <div class="calib-stat"><span class="calib-stat-value" id="res-thr">–</span><span class="calib-stat-label" id="res-thr-sub"></span></div>
+        </div>
+        <div class="calib-grid">
+          <figure class="roc" id="res-roc-figure">
+            <svg id="res-roc" role="img" tabindex="0"></svg>
+            <div class="roc-tip" id="res-roc-tip" aria-live="polite" hidden></div>
+            <figcaption class="roc-legend">
+              <span class="key"><span class="key-line"></span><span data-i18n="roc_curve">ROC curve on your X-rays</span></span>
+              <span class="key"><span class="key-dot released"></span><span data-i18n="col_released">Released threshold</span></span>
+              <span class="key"><span class="key-dot local"></span><span data-i18n="roc_local">Local threshold (estimate)</span></span>
+            </figcaption>
+          </figure>
+          <div class="calib-table">
+            <table class="perf compare">
+              <thead><tr><th></th><th id="res-col-released"></th><th id="res-col-local"></th></tr></thead>
+              <tbody id="res-table"></tbody>
+            </table>
+            <p class="hint small" data-i18n="res_heldout">Local column: fitted on one half of your X-rays and measured on the other, so it is not optimistic.</p>
+            <label class="field inline" id="res-target-field"><span data-i18n="calib_target">Operating point</span>
+              <select id="res-target">
+                <option value="0.95" data-i18n="target_95">Sensitivity 95 %</option>
+                <option value="0.9" data-i18n="target_90">Sensitivity 90 % (triage)</option>
+                <option value="0.85" data-i18n="target_85">Sensitivity 85 %</option>
+                <option value="0.8" data-i18n="target_80">Sensitivity 80 %</option>
+                <option value="youden" data-i18n="target_youden">Balanced (Youden's J)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <p class="calib-takeaway" id="res-takeaway"></p>
+        <div id="res-warnings"></div>
+        <details class="calib-tech">
+          <summary data-i18n="res_tech">Technical details</summary>
+          <dl class="kv compact" id="res-tech"></dl>
+          <p class="hint small" data-i18n="res_cli">The downloaded profile also works outside the browser:</p>
+          <pre class="code" id="res-cli"></pre>
+        </details>
+        <p class="hint small" data-i18n="res_study">This is the minimum check before a prospective clinical study, not a substitute for one.</p>
+        <div class="calib-actions">
+          <button type="button" class="btn" id="res-restart" data-i18n="res_restart">Start over</button>
+          <button type="button" class="btn" id="res-download"><svg class="icon"><use href="#i-download"/></svg><span data-i18n="res_download">Download profile</span></button>
+          <button type="button" class="btn primary" id="res-apply" data-i18n="res_apply">Use in this browser</button>
+        </div>
+      </section>
+    </div>
+  </dialog>
 </body>
 </html>

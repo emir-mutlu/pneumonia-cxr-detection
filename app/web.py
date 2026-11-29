@@ -152,6 +152,7 @@ async def analyse_upload(file: UploadFile = File(...)) -> dict:
 def model_info() -> dict:
     ckpt, meta = state["ckpt"], state["meta"]
     return {
+        "name": meta.get("name", ckpt["config"].get("name")),
         "arch": ckpt["config"]["arch"],
         "train_sources": ckpt["config"]["sources"],
         "img_size": ckpt["config"]["img_size"],

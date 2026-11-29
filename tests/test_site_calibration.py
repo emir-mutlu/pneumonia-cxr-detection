@@ -71,6 +71,25 @@ def test_predictor_uses_site_profile(model_dir, png_bytes, tmp_path):
     assert local.predict_proba([img])[0] == pytest.approx(float(sigmoid(np.log(raw / (1 - raw)) + 2.0)))
 
 
+def test_predictor_refuses_a_profile_fitted_for_another_model(model_dir, tmp_path):
+    import json
+
+    from pneumonia_cxr.inference import OnnxPredictor
+    from pneumonia_cxr.site_profile import model_id
+
+    meta = json.loads((model_dir / "model_meta.json").read_text())
+    other = {"name": "another-model", "version": "9", "threshold": meta["threshold"]}
+    path = SiteProfile("s", 1.0, 0.0, 0.3, 0.9, 10, 5, report={"model": other}).save(tmp_path / "other.json")
+    with pytest.raises(ValueError, match="another-model"):
+        OnnxPredictor(model_dir, site_profile=path)
+    retrained = {**model_id(meta), "threshold": meta["threshold"] + 0.01}
+    path = SiteProfile("s", 1.0, 0.0, 0.3, 0.9, 10, 5, report={"model": retrained}).save(tmp_path / "retrained.json")
+    with pytest.raises(ValueError, match="threshold"):
+        OnnxPredictor(model_dir, site_profile=path)
+    path = SiteProfile("s", 1.0, 0.0, 0.3, 0.9, 10, 5, report={"model": model_id(meta)}).save(tmp_path / "same.json")
+    assert OnnxPredictor(model_dir, site_profile=path).threshold == 0.3
+
+
 def test_calibrate_cli(model_dir, tmp_path):
     from typer.testing import CliRunner
 
@@ -92,4 +111,5 @@ def test_calibrate_cli(model_dir, tmp_path):
     )  # fmt: skip
     assert result.exit_code == 0, result.output
     assert "WARNING" in result.output  # 20 + 20 cases is below the recommended minimum
-    assert SiteProfile.load(out).n == 40
+    profile = SiteProfile.load(out)
+    assert profile.n == 40 and profile.report["model"]["name"] == "tiny"  # records the model it fits
