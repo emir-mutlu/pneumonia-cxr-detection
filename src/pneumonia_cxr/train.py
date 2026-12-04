@@ -92,13 +92,31 @@ def predict_logits(model: nn.Module, loader: DataLoader, device: torch.device, a
     return torch.cat(out).numpy()
 
 
-def _param_groups(model: nn.Module, weight_decay: float) -> list[dict]:
-    decay, no_decay = [], []
+def _layer_id(name: str, n_blocks: int) -> int:
+    """0 = patch / position embeddings, i + 1 = transformer block i, n_blocks + 1 = final norm, head."""
+    if ".blocks." in name:
+        return int(name.split(".blocks.")[1].split(".")[0]) + 1
+    if any(k in name for k in ("patch_embed", "pos_embed", "cls_token", "reg_token")):
+        return 0
+    return n_blocks + 1
+
+
+def _param_groups(model: nn.Module, weight_decay: float, lr: float, layer_decay: float | None = None) -> list[dict]:
+    """No weight decay on biases and norms. With ``layer_decay`` (ViT backbones), block i of n gets
+    lr * layer_decay ** (n - i): the pre-trained early layers move least."""
+    n_blocks = len({n.split(".blocks.")[1].split(".")[0] for n, _ in model.named_parameters() if ".blocks." in n})
+    groups: dict[tuple[int, bool], dict] = {}
     for name, p in model.named_parameters():
         if not p.requires_grad:
             continue
-        (no_decay if p.ndim <= 1 or name.endswith(".bias") else decay).append(p)
-    return [{"params": decay, "weight_decay": weight_decay}, {"params": no_decay, "weight_decay": 0.0}]
+        layer = _layer_id(name, n_blocks) if layer_decay else 0
+        no_decay = p.ndim <= 1 or name.endswith(".bias")
+        scale = layer_decay ** (n_blocks + 1 - layer) if layer_decay else 1.0
+        group = groups.setdefault(
+            (layer, no_decay), {"params": [], "weight_decay": 0.0 if no_decay else weight_decay, "lr": lr * scale}
+        )
+        group["params"].append(p)
+    return list(groups.values())
 
 
 def _lr_lambda(warmup_steps: int, total_steps: int):
@@ -138,14 +156,16 @@ def train(cfg: TrainConfig, runs_dir: Path = RUNS, processed_dir: Path = DATA_PR
     val_workers = min(2, cfg.num_workers)  # eval transforms are cheap; fewer spawned processes
     val_loaders = {s: _loader(ds, cfg.batch_size * 2, False, val_workers) for s, ds in val_sets.items()}
 
-    model = build_model(cfg.arch, cfg.pretrained, cfg.drop_path_rate).to(device)
+    model = build_model(cfg.arch, cfg.pretrained, cfg.drop_path_rate, cfg.img_size).to(device)
     model = model.to(memory_format=torch.channels_last)
+    if cfg.grad_checkpointing:
+        model.backbone.set_grad_checkpointing(True)
     n_params = count_parameters(model)
     per_epoch = f", {len(sampler)} per epoch" if sampler is not None else ""
     info = f"{n_params / 1e6:.1f}M params | train {len(train_ds)} images{per_epoch} | device {device}"
     print(f"[{cfg.name}] {cfg.arch}: {info}")
 
-    optimizer = torch.optim.AdamW(_param_groups(model, cfg.weight_decay), lr=cfg.lr)
+    optimizer = torch.optim.AdamW(_param_groups(model, cfg.weight_decay, cfg.lr, cfg.layer_decay), lr=cfg.lr)
     steps_per_epoch = len(train_loader)
     total_steps = steps_per_epoch * cfg.epochs
     scheduler = torch.optim.lr_scheduler.LambdaLR(

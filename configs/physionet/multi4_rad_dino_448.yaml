@@ -1,0 +1,15 @@
+# multi4_rad_dino at 448 px (32 x 32 patches of 14 px). The cached images are 256 px, so this is
+# the anatomical scale RAD-DINO was trained at rather than extra detail. Gradient checkpointing
+# keeps a 6 GB laptop GPU within memory; expect several hours on an RTX 3060.
+name: multi4_rad_dino_448
+arch: rad_dino
+sources: [kermany, rsna, vindr_pcxr, chexpert]
+img_size: 448
+epochs: 10
+batch_size: 32
+lr: 5.0e-5
+layer_decay: 0.75
+weight_decay: 0.05
+patience: 3
+drop_path_rate: 0.1
+grad_checkpointing: true

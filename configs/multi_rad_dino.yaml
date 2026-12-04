@@ -1,0 +1,14 @@
+# RAD-DINO (Microsoft's chest X-ray ViT-B/14, MIT licence) fine-tuned on the two public sources of
+# the released model (multi_convnext_tiny). RAD-DINO was pre-trained without labels on CheXpert and
+# NIH images, so a CheXpert test is not external for it; VinDr-PCXR remains a clean external test.
+name: multi_rad_dino
+arch: rad_dino
+sources: [kermany, rsna]
+img_size: 224
+epochs: 10
+batch_size: 32
+lr: 5.0e-5
+layer_decay: 0.75
+weight_decay: 0.05
+patience: 3
+drop_path_rate: 0.1

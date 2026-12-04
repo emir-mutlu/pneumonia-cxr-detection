@@ -89,6 +89,7 @@ def train(
     batch_size: int | None = None,
     max_train_samples: int | None = typer.Option(None, help="Cap per source, for smoke tests."),
     name: str | None = None,
+    seed: int | None = typer.Option(None, help="Override the config's seed, e.g. to measure retraining noise."),
     mlflow: bool = typer.Option(False, help="Also log to MLflow (pip install '.[track]')."),
 ) -> None:
     """Train a model from a config file."""
@@ -96,7 +97,7 @@ def train(
     from .train import train as run_training
 
     cfg = TrainConfig.from_yaml(
-        config, epochs=epochs, batch_size=batch_size, max_train_samples=max_train_samples, name=name
+        config, epochs=epochs, batch_size=batch_size, max_train_samples=max_train_samples, name=name, seed=seed
     )
     run_training(cfg, mlflow=mlflow)
 

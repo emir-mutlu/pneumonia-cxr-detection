@@ -23,6 +23,10 @@ class TrainConfig:
     warmup_epochs: float = 1.0
     patience: int = 4
     drop_path_rate: float = 0.1
+    # ViT fine-tuning (rad_dino): learning rate of transformer block i of n is lr * layer_decay ** (n - i).
+    layer_decay: float | None = None
+    # Recompute activations in the backward pass: less GPU memory, about 30 % slower (timm backbones).
+    grad_checkpointing: bool = False
     num_workers: int = 4
     seed: int = 42
     amp: bool = True

@@ -1,0 +1,15 @@
+# RAD-DINO (Microsoft's chest X-ray ViT-B/14, MIT licence) fine-tuned on the four hospitals of
+# multi4_convnext_tiny. Needs PhysioNet (VinDr-PCXR) and Stanford AIMI (CheXpert) access, see
+# docs/DATASETS.md. RAD-DINO was pre-trained without labels on CheXpert and NIH images, so its
+# CheXpert and RSNA results are not external; VinDr-PCXR and Kermany were never seen.
+name: multi4_rad_dino
+arch: rad_dino
+sources: [kermany, rsna, vindr_pcxr, chexpert]
+img_size: 224
+epochs: 10
+batch_size: 32
+lr: 5.0e-5
+layer_decay: 0.75
+weight_decay: 0.05
+patience: 3
+drop_path_rate: 0.1

@@ -6,6 +6,8 @@ the same raw [0, 1] grayscale tensor.
 * ``simple_cnn``            - small CNN trained from scratch (the original 2020 project).
 * ``xrv_densenet121``       - DenseNet-121 pre-trained on chest X-rays (TorchXRayVision,
                               CheXpert weights), i.e. in-domain transfer learning.
+* ``rad_dino``              - Microsoft's RAD-DINO ViT-B/14 (MIT licence), pre-trained without labels
+                              (DINOv2) on 882k chest X-rays from five datasets.
 * any ``timm`` model name   - ImageNet-pre-trained backbone, e.g. ``resnet50.a1_in1k``,
                               ``efficientnet_b0.ra_in1k``, ``convnext_tiny.fb_in22k_ft_in1k``.
 """
@@ -20,11 +22,13 @@ from torch import nn
 
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
+RAD_DINO_MEAN, RAD_DINO_STD = 0.5307, 0.2583  # its preprocessor_config.json
 
-# Our data sources that a backbone's pre-trained weights were trained on (images and labels):
-# testing such a model there is not an external test. TorchXRayVision's "chex" weights were
-# trained on the CheXpert training set, which our CheXpert split is drawn from.
-PRETRAINING_SOURCES = {"xrv_densenet121": ("chexpert",)}
+# Our data sources whose images a backbone's pre-trained weights have seen: testing such a model
+# there is not an external test. TorchXRayVision's "chex" weights were trained on the CheXpert
+# training set (images and labels), which our CheXpert split is drawn from. RAD-DINO saw CheXpert
+# and NIH ChestX-ray14 (the source of RSNA's images) without labels.
+PRETRAINING_SOURCES = {"xrv_densenet121": ("chexpert",), "rad_dino": ("chexpert", "rsna")}
 
 
 class SimpleCNN(nn.Module):
@@ -68,10 +72,69 @@ class XRVDenseNet(nn.Module):
         return self.head(torch.flatten(nn.functional.adaptive_avg_pool2d(f, 1), 1))
 
 
+class _PatchMap(nn.Module):
+    """A ViT's patch tokens (after its final LayerNorm) as a (B, C, h, w) map: the Grad-CAM layer."""
+
+    def __init__(self, vit: nn.Module):
+        super().__init__()
+        self.vit = vit
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        tokens = self.vit.forward_features(x)[:, self.vit.num_prefix_tokens :]
+        p = self.vit.patch_embed.patch_size[0]
+        return tokens.transpose(1, 2).reshape(x.shape[0], -1, x.shape[2] // p, x.shape[3] // p)
+
+
+class _NormLinearHead(nn.Module):
+    """Mean pool -> LayerNorm -> Linear, the same form as ConvNeXt's head (closed-form Grad-CAM)."""
+
+    def __init__(self, dim: int):
+        super().__init__()
+        self.norm = nn.LayerNorm(dim, eps=1e-6)
+        self.fc = nn.Linear(dim, 1)
+
+    def forward(self, f: torch.Tensor) -> torch.Tensor:
+        return self.fc(self.norm(f.mean((2, 3))))
+
+
+class RadDino(nn.Module):
+    """RAD-DINO backbone (Perez-Garcia et al., Nature Machine Intelligence 2025) with a new head.
+
+    The head pools the patch tokens (not the CLS token), so the explanation map comes from the same
+    features the prediction does. Weights: ``microsoft/rad-dino`` on Hugging Face (346 MB, cached).
+    """
+
+    def __init__(self, pretrained: bool = True, img_size: int = 224, drop_path_rate: float = 0.0):
+        super().__init__()
+        vit = timm.create_model(
+            "vit_base_patch14_dinov2", pretrained=False, num_classes=0, img_size=img_size, drop_path_rate=drop_path_rate
+        )
+        if pretrained:
+            from huggingface_hub import hf_hub_download
+            from safetensors.torch import load_file
+            from timm.models.vision_transformer import checkpoint_filter_fn
+
+            state = load_file(hf_hub_download("microsoft/rad-dino", "backbone_compatible.safetensors"))
+            missing, unexpected = vit.load_state_dict(checkpoint_filter_fn(state, vit), strict=False)
+            if missing or set(unexpected) - {"mask_token"}:
+                raise RuntimeError(f"RAD-DINO weights do not fit: missing {missing}, unexpected {unexpected}")
+        self.features = _PatchMap(vit)
+        self.head = _NormLinearHead(vit.embed_dim)
+
+    def forward_features(self, x: torch.Tensor) -> torch.Tensor:
+        return self.features(x)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.head(self.features(x))
+
+    def set_grad_checkpointing(self, enable: bool = True) -> None:
+        self.features.vit.set_grad_checkpointing(enable)
+
+
 class PneumoniaNet(nn.Module):
     def __init__(self, backbone: nn.Module, input_mode: str):
         super().__init__()
-        if input_mode not in {"raw", "imagenet", "xrv"}:
+        if input_mode not in {"raw", "imagenet", "xrv", "rad_dino"}:
             raise ValueError(input_mode)
         self.backbone = backbone
         self.input_mode = input_mode
@@ -83,17 +146,21 @@ class PneumoniaNet(nn.Module):
             return (x.expand(-1, 3, -1, -1) - self.mean) / self.std
         if self.input_mode == "xrv":
             return (x * 2.0 - 1.0) * 1024.0  # TorchXRayVision expects [-1024, 1024]
+        if self.input_mode == "rad_dino":
+            return ((x - RAD_DINO_MEAN) / RAD_DINO_STD).expand(-1, 3, -1, -1)
         return x
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.backbone(self.normalise(x)).squeeze(-1)
 
 
-def build_model(arch: str, pretrained: bool = True, drop_path_rate: float = 0.0) -> PneumoniaNet:
+def build_model(arch: str, pretrained: bool = True, drop_path_rate: float = 0.0, img_size: int = 224) -> PneumoniaNet:
     if arch == "simple_cnn":
         return PneumoniaNet(SimpleCNN(), "raw")
     if arch == "xrv_densenet121":
         return PneumoniaNet(XRVDenseNet("densenet121-res224-chex" if pretrained else None), "xrv")
+    if arch == "rad_dino":
+        return PneumoniaNet(RadDino(pretrained, img_size, drop_path_rate), "rad_dino")
     kwargs = {"drop_path_rate": drop_path_rate} if drop_path_rate else {}
     backbone = timm.create_model(arch, pretrained=pretrained, num_classes=1, **kwargs)
     return PneumoniaNet(backbone, "imagenet")
@@ -102,7 +169,7 @@ def build_model(arch: str, pretrained: bool = True, drop_path_rate: float = 0.0)
 def cam_target_layer(model: PneumoniaNet) -> nn.Module:
     """Last spatial feature map, used by Grad-CAM."""
     b = model.backbone
-    if isinstance(b, SimpleCNN | XRVDenseNet):
+    if isinstance(b, SimpleCNN | XRVDenseNet | RadDino):
         return b.features
     for attr in ("stages", "layer4", "features", "blocks"):  # convnext / resnet / densenet / effnet
         if hasattr(b, attr):
@@ -126,6 +193,6 @@ def load_checkpoint(run_dir: str | Path, device: torch.device | None = None) -> 
     device = device or get_device()
     ckpt = torch.load(Path(run_dir) / "model.pt", map_location=device, weights_only=False)
     cfg = ckpt["config"]
-    model = build_model(cfg["arch"], pretrained=False, drop_path_rate=0.0)
+    model = build_model(cfg["arch"], pretrained=False, drop_path_rate=0.0, img_size=cfg.get("img_size", 224))
     model.load_state_dict(ckpt["state_dict"])  # float16-stored weights are cast to float32 here
     return model.to(device).eval(), ckpt
