@@ -1,0 +1,18 @@
+# multi4_rad_dino_448 adapted further to the children's hospital (VinDr-PCXR) alone, with a low
+# learning rate for a few epochs, chosen on VinDr validation AUROC. Pre-set rule: adopt it only if
+# its best VinDr val AUROC beats the starting model's (0.8416). Through init_from it still counts as
+# trained on all four hospitals, so it is calibrated and evaluated on all four.
+name: vindr_from_multi4_rad_dino_448
+arch: rad_dino
+init_from: multi4_rad_dino_448
+sources: [vindr_pcxr]
+img_size: 448
+epochs: 4
+batch_size: 32
+lr: 1.0e-5
+layer_decay: 0.75
+weight_decay: 0.05
+warmup_epochs: 0.5
+patience: 2
+drop_path_rate: 0.1
+grad_checkpointing: true

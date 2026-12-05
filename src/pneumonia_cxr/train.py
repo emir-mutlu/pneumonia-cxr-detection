@@ -129,6 +129,59 @@ def _lr_lambda(warmup_steps: int, total_steps: int):
     return f
 
 
+def _run_folder(name: str, runs_dir: Path) -> Path:
+    """An ``init_from`` value: a run name in ``runs_dir``, or a folder path."""
+    return runs_dir / name if (runs_dir / name).is_dir() else Path(name)
+
+
+def init_from_run(model: nn.Module, cfg: TrainConfig, runs_dir: Path = RUNS) -> None:
+    """Load the weights of the run named by ``cfg.init_from`` into ``model``."""
+    run = _run_folder(cfg.init_from, runs_dir)
+    ckpt = torch.load(run / "model.pt", map_location="cpu", weights_only=False)
+    if ckpt["config"]["arch"] != cfg.arch:
+        raise ValueError(f"init_from {run} is a {ckpt['config']['arch']} model, this config trains {cfg.arch}")
+    model.load_state_dict(ckpt["state_dict"])
+
+
+def training_sources(cfg: dict, runs_dir: Path = RUNS) -> list[str]:
+    """Every source a run learnt from: its own, then through ``init_from`` those of the runs its
+    weights started from (their test sets are not external for it)."""
+    sources = list(cfg["sources"])
+    if cfg.get("init_from"):
+        run = _run_folder(cfg["init_from"], runs_dir)
+        if (run / "config.json").exists():
+            base = json.loads((run / "config.json").read_text())
+        else:
+            base = torch.load(run / "model.pt", map_location="cpu", weights_only=False)["config"]
+        sources += [s for s in training_sources(base, runs_dir) if s not in sources]
+    return sources
+
+
+def post_hoc_calibration(
+    model: nn.Module, loaders: dict[str, DataLoader], labels: dict[str, np.ndarray], device: torch.device, amp: bool
+) -> dict:
+    """Temperature, global Youden threshold and one threshold per source, on validation data only."""
+    sources = list(loaders)
+    val_logits = np.concatenate([predict_logits(model, loaders[s], device, amp) for s in sources])
+    val_y = np.concatenate([labels[s] for s in sources])
+    temperature = fit_temperature(val_logits, val_y)
+    val_probs = sigmoid(val_logits / temperature)
+    threshold = youden_threshold(val_y, val_probs)
+    # One global threshold cannot serve hospitals with different prevalence and image appearance,
+    # so every source also gets its own Youden threshold on its own validation data.
+    site_thresholds, start = {}, 0
+    for s in sources:
+        end = start + len(labels[s])
+        site_thresholds[s] = youden_threshold(val_y[start:end], val_probs[start:end])
+        start = end
+    return {
+        "temperature": temperature,
+        "threshold": threshold,
+        "site_thresholds": site_thresholds,
+        "val_metrics": binary_metrics(val_y, val_probs, threshold),
+    }
+
+
 def train(cfg: TrainConfig, runs_dir: Path = RUNS, processed_dir: Path = DATA_PROCESSED, mlflow: bool = False) -> Path:
     seed_everything(cfg.seed)
     device = get_device()
@@ -139,13 +192,8 @@ def train(cfg: TrainConfig, runs_dir: Path = RUNS, processed_dir: Path = DATA_PR
 
     train_args = (cfg.img_size, processed_dir, cfg.max_train_samples, cfg.seed, cfg.augment)
     train_sets = [make_dataset(s, "train", True, *train_args, hard_negatives=cfg.hard_negatives) for s in cfg.sources]
-    val_sets: dict[str, CXRDataset] = {
-        s: make_dataset(
-            s, "val", False, cfg.img_size, processed_dir,
-            None if cfg.max_train_samples is None else max(64, cfg.max_train_samples // 4), cfg.seed,
-        )
-        for s in cfg.sources
-    }  # fmt: skip
+    val_cap = None if cfg.max_train_samples is None else max(64, cfg.max_train_samples // 4)
+    val_sets = {s: make_dataset(s, "val", False, cfg.img_size, processed_dir, val_cap, cfg.seed) for s in cfg.sources}
     train_ds = ConcatDataset(train_sets)
     sampler = None
     if cfg.balance_sources and len(train_sets) > 1:
@@ -156,8 +204,10 @@ def train(cfg: TrainConfig, runs_dir: Path = RUNS, processed_dir: Path = DATA_PR
     val_workers = min(2, cfg.num_workers)  # eval transforms are cheap; fewer spawned processes
     val_loaders = {s: _loader(ds, cfg.batch_size * 2, False, val_workers) for s, ds in val_sets.items()}
 
-    model = build_model(cfg.arch, cfg.pretrained, cfg.drop_path_rate, cfg.img_size).to(device)
-    model = model.to(memory_format=torch.channels_last)
+    model = build_model(cfg.arch, cfg.pretrained and not cfg.init_from, cfg.drop_path_rate, cfg.img_size)
+    if cfg.init_from:
+        init_from_run(model, cfg, runs_dir)
+    model = model.to(device).to(memory_format=torch.channels_last)
     if cfg.grad_checkpointing:
         model.backbone.set_grad_checkpointing(True)
     n_params = count_parameters(model)
@@ -232,30 +282,22 @@ def train(cfg: TrainConfig, runs_dir: Path = RUNS, processed_dir: Path = DATA_PR
 
     pd.DataFrame(history).to_csv(run_dir / "history.csv", index=False)
 
-    # Post-hoc calibration and operating point, on validation data only.
+    # Post-hoc calibration and operating points, on validation data only, for every source the model
+    # learnt from (with init_from, also the sources of the run it started from).
     model.load_state_dict(torch.load(run_dir / "best_weights.pt", map_location=device, weights_only=True))
-    val_logits = np.concatenate([predict_logits(model, val_loaders[s], device, amp) for s in cfg.sources])
-    val_y = np.concatenate([val_sets[s].labels for s in cfg.sources])
-    temperature = fit_temperature(val_logits, val_y)
-    val_probs = sigmoid(val_logits / temperature)
-    threshold = youden_threshold(val_y, val_probs)
-    val_metrics = binary_metrics(val_y, val_probs, threshold)
-    # One global threshold cannot serve hospitals with different prevalence and image appearance,
-    # so every training source also gets its own Youden threshold on its own validation data.
-    site_thresholds, start = {}, 0
-    for s in cfg.sources:
-        end = start + len(val_sets[s])
-        site_thresholds[s] = youden_threshold(val_y[start:end], val_probs[start:end])
-        start = end
+    for s in training_sources(cfg.to_dict(), runs_dir):
+        if s not in val_sets:
+            val_sets[s] = make_dataset(s, "val", False, cfg.img_size, processed_dir, val_cap, cfg.seed)
+            val_loaders[s] = _loader(val_sets[s], cfg.batch_size * 2, False, val_workers)
+    calibration = post_hoc_calibration(model, val_loaders, {s: ds.labels for s, ds in val_sets.items()}, device, amp)
+    temperature, threshold = calibration["temperature"], calibration["threshold"]
+    site_thresholds, val_metrics = calibration["site_thresholds"], calibration["val_metrics"]
 
     checkpoint = {
         "config": cfg.to_dict(),
         "state_dict": model.state_dict(),
-        "temperature": temperature,
-        "threshold": threshold,
-        "site_thresholds": site_thresholds,
+        **calibration,
         "best_epoch": best_epoch,
-        "val_metrics": val_metrics,
         "n_params": n_params,
         "train_seconds": time.time() - t0,
     }

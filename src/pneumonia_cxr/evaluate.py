@@ -21,7 +21,7 @@ from .data.dataset import make_dataset
 from .metrics import binary_metrics, bootstrap_ci, sigmoid
 from .models import PRETRAINING_SOURCES
 from .paths import DATA_PROCESSED, DATA_RAW, SOURCES, meta_path
-from .train import _loader, get_device, load_checkpoint, predict_logits
+from .train import _loader, get_device, load_checkpoint, predict_logits, training_sources
 
 
 def _age_group(age: int) -> str:
@@ -137,6 +137,7 @@ def evaluate_run(
     model, ckpt = load_checkpoint(run_dir, device)
     cfg = ckpt["config"]
     temperature, threshold = ckpt["temperature"], ckpt["threshold"]
+    learnt_from = training_sources(cfg, run_dir.parent)  # with init_from, also the base run's sources
     results = {}
     for source in sources:
         if not meta_path(source, processed_dir).exists():
@@ -161,7 +162,7 @@ def evaluate_run(
             g = binary_metrics(y, p_cal, threshold)
             metrics["at_global_threshold"] = {k: g[k] for k in ("threshold", "sensitivity", "specificity")}
         metrics["ece_uncalibrated"] = binary_metrics(y, p_raw, 0.5)["ece"]
-        metrics["in_distribution"] = source in cfg["sources"]
+        metrics["in_distribution"] = source in learnt_from
         # e.g. CXR-pretrained DenseNet on CheXpert: never fine-tuned there, but not an external test either
         metrics["seen_in_pretraining"] = bool(cfg.get("pretrained", True)) and source in PRETRAINING_SOURCES.get(
             cfg["arch"], ()

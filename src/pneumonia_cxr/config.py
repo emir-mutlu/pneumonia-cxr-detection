@@ -27,6 +27,9 @@ class TrainConfig:
     layer_decay: float | None = None
     # Recompute activations in the backward pass: less GPU memory, about 30 % slower (timm backbones).
     grad_checkpointing: bool = False
+    # Start from an earlier run's weights (a run name in runs/ or a folder with model.pt) instead of
+    # the pre-trained backbone, e.g. to adapt a multi-hospital model to one hospital. Same arch.
+    init_from: str | None = None
     num_workers: int = 4
     seed: int = 42
     amp: bool = True

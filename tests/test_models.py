@@ -70,3 +70,50 @@ def test_localisation_scores():
     assert s["energy_in_box"] == pytest.approx(0.5)
     assert s["box_fraction"] == pytest.approx(0.25)
     assert json.dumps(s)  # serialisable
+
+
+def test_init_from_run(tmp_path):
+    """A run can start from another run's weights (by run name), but only for the same arch."""
+    from pneumonia_cxr.config import TrainConfig
+    from pneumonia_cxr.train import init_from_run
+
+    torch.manual_seed(0)
+    source = build_model("simple_cnn", pretrained=False)
+    (tmp_path / "base").mkdir()
+    ckpt = {"config": TrainConfig(name="base", arch="simple_cnn").to_dict(), "state_dict": source.state_dict()}
+    torch.save(ckpt, tmp_path / "base" / "model.pt")
+
+    model = build_model("simple_cnn", pretrained=False)
+    init_from_run(model, TrainConfig(name="adapted", arch="simple_cnn", init_from="base"), tmp_path)
+    for (k, a), b in zip(source.state_dict().items(), model.state_dict().values(), strict=True):
+        assert torch.equal(a, b), k
+    with pytest.raises(ValueError, match="simple_cnn"):
+        init_from_run(model, TrainConfig(name="other", arch="resnet18", init_from="base"), tmp_path)
+
+
+def test_training_sources_follow_init_from(tmp_path):
+    """A run started from another run also learnt that run's sources: they are not external tests."""
+    from pneumonia_cxr.train import training_sources
+
+    (tmp_path / "base").mkdir()
+    (tmp_path / "base" / "config.json").write_text(json.dumps({"sources": ["kermany", "rsna"]}))
+    child = {"sources": ["rsna", "vindr_pcxr"], "init_from": "base"}
+    assert training_sources(child, tmp_path) == ["rsna", "vindr_pcxr", "kermany"]
+    assert training_sources({"sources": ["kermany"]}, tmp_path) == ["kermany"]
+
+
+def test_post_hoc_calibration_has_a_threshold_per_source():
+    from torch.utils.data import DataLoader, TensorDataset
+
+    from pneumonia_cxr.train import post_hoc_calibration
+
+    torch.manual_seed(0)
+    model = build_model("simple_cnn", pretrained=False).eval()
+    labels = {s: np.array([0, 1] * 8, dtype=np.float32) for s in ("a", "b")}
+    loaders = {
+        s: DataLoader(TensorDataset(torch.rand(16, 1, 32, 32), torch.from_numpy(y)), batch_size=8)
+        for s, y in labels.items()
+    }
+    out = post_hoc_calibration(model, loaders, labels, torch.device("cpu"), amp=False)
+    assert set(out["site_thresholds"]) == {"a", "b"} and out["temperature"] > 0
+    assert 0.0 <= out["threshold"] <= 1.0 and "auroc" in out["val_metrics"]
