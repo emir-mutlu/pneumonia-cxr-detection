@@ -15,6 +15,9 @@ MODELS = ROOT / "models"
 SOURCES = ("kermany", "rsna", "vindr_pcxr", "chexpert")
 # Downloadable without an account; vindr_pcxr needs PhysioNet access, chexpert a Stanford AIMI account.
 PUBLIC_SOURCES = ("kermany", "rsna")
+# Test-only hold-out hospitals: never trained or tuned on and not evaluated by `pneumo evaluate`.
+# Each is opened once, by `pneumo lockbox`, as pre-registered in docs/preregistration_<name>.md.
+HOLDOUT_SOURCES = ("vindr_cxr",)
 
 
 def images_path(source: str, processed_dir: Path = DATA_PROCESSED) -> Path:

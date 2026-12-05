@@ -8,6 +8,8 @@ from typing import Any
 
 import yaml
 
+from .paths import HOLDOUT_SOURCES
+
 
 @dataclass
 class TrainConfig:
@@ -50,6 +52,9 @@ class TrainConfig:
     notes: str = ""
 
     def __post_init__(self) -> None:
+        held_out = sorted(set(self.sources) & set(HOLDOUT_SOURCES))
+        if held_out:
+            raise ValueError(f"{held_out} are hold-out test sets (pre-registered lock box); never train on them")
         if self.keep_class_ratio and not self.hard_negatives:
             raise ValueError("keep_class_ratio only applies together with hard_negatives: true")
         if self.keep_class_ratio and self.balance_sources:

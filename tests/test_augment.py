@@ -90,6 +90,8 @@ def test_keep_class_ratio_needs_hard_negatives_and_no_source_balancing():
         TrainConfig.from_dict({"name": "x", "hard_negatives": True, "keep_class_ratio": True, "balance_sources": True})
 
 
-@pytest.mark.parametrize("path", sorted(CONFIGS.rglob("*.yaml")), ids=lambda p: p.stem)
-def test_every_shipped_config_loads(path):
+@pytest.mark.parametrize(
+    "path", sorted(p for p in CONFIGS.rglob("*.yaml") if "lockbox" not in p.parts), ids=lambda p: p.stem
+)
+def test_every_shipped_config_loads(path):  # training configs; configs/lockbox holds evaluation plans
     assert TrainConfig.from_yaml(path).name == path.stem

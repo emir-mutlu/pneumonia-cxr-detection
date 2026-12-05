@@ -138,6 +138,31 @@ pleural effusion or atelectasis): one random such frontal image each, 34.9 GB mo
 validation and test stay as above, and only configs with `hard_negatives: true` use them
 (`configs/physionet/multi4_hardneg_*.yaml`; both results are negative, see the README).
 
+## Hold-out: VinDr-CXR (pre-registered, not yet opened)
+
+| | VinDr-CXR v1.0.0, test split only |
+|---|---|
+| Population | Adults at Hospital 108 and Hanoi Medical University Hospital, Vietnam; postero-anterior views |
+| Images | 3,000 DICOM; the 15,000-image training split is not used or downloaded |
+| Labels | Consensus of five radiologists per image: 22 findings with boxes and 6 global labels |
+| Positive class here | The global label `Pneumonia` (246 images according to the dataset paper) |
+| Negatives | `No finding` only, or other findings and diagnoses (tuberculosis, lung tumour, COPD, effusion, …): hard negatives |
+| License | PhysioNet Credentialed Health Data License 1.5.0: credentialed account, CITI "Data or Specimens Only Research" training and the signed data use agreement; never redistributed |
+| Source | [PhysioNet](https://physionet.org/content/vindr-cxr/1.0.0/) |
+
+This is a lock box: a test set opened once, by `pneumo lockbox configs/lockbox/vindr_cxr.yaml`,
+for four frozen models, with the questions and decision rules fixed before the data were
+downloaded. The reasons and the full plan are in
+[preregistration_vindr_cxr.md](preregistration_vindr_cxr.md). It is listed in
+`paths.HOLDOUT_SOURCES`: training configs that name it are refused, and `pneumo evaluate`
+does not score it. Download only the test images and labels with the official PhysioNet
+client (`pip install physionet`, then `physionet login`):
+
+```
+physionet download vindr-cxr --version 1.0.0 --include "test/*" --include "annotations/*"     --include SHA256SUMS.txt --jobs 8 --output data/raw/vindr-cxr
+pneumo prepare vindr_cxr
+```
+
 ## Preprocessing
 
 Every image is converted to 8-bit grayscale, resized to 256 × 256 with anti-aliased bilinear
@@ -168,6 +193,10 @@ the API use exactly the same input.
   doi:10.13026/k8qc-na36 — and the standard PhysioNet citation: Pollard T. et al. (2026).
   *PhysioNet as a global platform for biomedical research.* Nature Health.
   doi:10.1038/s44360-026-00096-z.
+* Nguyen H. Q., Pham H. H., Le T. L., Dao M., Lam K. (2021). *VinDr-CXR: An open dataset of chest
+  X-rays with radiologist annotations* (version 1.0.0). PhysioNet. doi:10.13026/3akn-b287 — and
+  Nguyen H. Q., Lam K., Le L. T. et al. (2020). *VinDr-CXR: An open dataset of chest X-rays with
+  radiologist's annotations.* arXiv:2012.15029.
 * Irvin J., Rajpurkar P., Ko M. et al. (2019). *CheXpert: A Large Chest Radiograph Dataset with
   Uncertainty Labels and Expert Comparison.* AAAI 33(01), 590–597. arXiv:1901.07031 — with
   Chambon P., Delbrouck J.-B., Sounack T. et al. (2024). *CheXpert Plus: Augmenting a Large Chest

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import typer
 
-from .paths import DATA_RAW, MODELS, PUBLIC_SOURCES, REPORTS, RUNS, SOURCES
+from .paths import DATA_RAW, HOLDOUT_SOURCES, MODELS, PUBLIC_SOURCES, REPORTS, RUNS, SOURCES
 
 # Windows consoles default to cp1252; progress bars of some libraries print Unicode blocks.
 if hasattr(sys.stdout, "reconfigure"):
@@ -52,7 +52,9 @@ def physionet_import(
 
 @app.command()
 def prepare(
-    source: str = typer.Argument("all", help="kermany | rsna | vindr_pcxr | chexpert | all (= kermany + rsna)"),
+    source: str = typer.Argument(
+        "all", help="kermany | rsna | vindr_pcxr | chexpert | vindr_cxr (hold-out) | all (= kermany + rsna)"
+    ),
     size: int = typer.Option(256, help="Side of the cached square images."),
     seed: int = 42,
     chexpert_other_patients: int = typer.Option(5000, help="CheXpert: random patients added to all positives."),
@@ -61,7 +63,7 @@ def prepare(
     ),
 ) -> None:
     """Decode, resize and cache images; build patient-level splits."""
-    for s in _sources(source):
+    for s in _sources(source, SOURCES + HOLDOUT_SOURCES):
         if s == "kermany":
             from .data.kermany import prepare_kermany
 
@@ -74,6 +76,10 @@ def prepare(
             from .data.vindr_pcxr import prepare_vindr_pcxr
 
             prepare_vindr_pcxr(size=size, seed=seed)
+        elif s == "vindr_cxr":
+            from .data.vindr_cxr import prepare_vindr_cxr
+
+            prepare_vindr_cxr(size=size)
         else:
             from .data.chexpert import prepare_chexpert
 
@@ -114,6 +120,18 @@ def evaluate(
     sources = tuple(dict.fromkeys(x for s in source for x in _sources(s))) if source else SOURCES
     for run_dir in run_dirs:
         evaluate_run(run_dir, sources=sources, n_boot=n_boot)
+
+
+@app.command()
+def lockbox(
+    plan: Path = typer.Argument(..., exists=True, dir_okay=False, help="configs/lockbox/<name>.yaml"),
+    resume: bool = typer.Option(False, help="Continue an opening that stopped half-way (recorded in the result)."),
+) -> None:
+    """Open a pre-registered hold-out test set ONCE and apply the pre-registered decision rules."""
+    from .lockbox import run_lockbox
+
+    result = run_lockbox(plan, resume=resume)
+    typer.echo((REPORTS / f"lockbox_{result['name']}.md").read_text(encoding="utf-8"))
 
 
 @app.command()

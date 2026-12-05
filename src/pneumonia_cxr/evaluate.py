@@ -3,9 +3,11 @@
 For each source we report threshold-free metrics (AUROC, AUPRC), metrics at the operating
 point chosen on the *training sources'* validation data (so external results show the
 real cost of a threshold that was not tuned for the new hospital), patient-clustered
-bootstrap 95 % CIs, and calibration before / after temperature scaling. On RSNA, VinDr-PCXR
-and CheXpert we add subgroup results (sex, age, view position or X-ray system) and the
-positives against strictly normal images only.
+bootstrap 95 % CIs, and calibration before / after temperature scaling. On RSNA, VinDr-PCXR,
+CheXpert and VinDr-CXR we add subgroup results (sex, age, view position or X-ray system) and
+the positives against strictly normal images only.
+
+VinDr-CXR is a hold-out (``paths.HOLDOUT_SOURCES``): only ``pneumo lockbox`` evaluates on it.
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ import torch
 
 from .data.chexpert import finding_flags
 from .data.dataset import make_dataset
+from .data.vindr_cxr import finding_flags as vindr_cxr_finding_flags
 from .metrics import binary_metrics, bootstrap_ci, sigmoid
 from .models import PRETRAINING_SOURCES
 from .paths import DATA_PROCESSED, DATA_RAW, SOURCES, meta_path
@@ -61,9 +64,11 @@ def _child_age_group(age: float) -> str:
     return "1-4y" if age < 5 else "5-9y"
 
 
-def vindr_subgroup_metrics(df: pd.DataFrame, threshold: float) -> dict[str, dict]:
-    """VinDr-PCXR: sex, age band (Kermany covers 1-5 y), X-ray system (pixel polarity, a proxy
-    for the device since manufacturer tags are removed) and pneumonia vs 'No finding' only.
+def vindr_subgroup_metrics(df: pd.DataFrame, threshold: float, age_group=_child_age_group) -> dict[str, dict]:
+    """VinDr-PCXR / VinDr-CXR: sex, age band (children: Kermany covers 1-5 y; adults: pass
+    ``age_group=_age_group``), X-ray system (pixel polarity, a proxy for the device where
+    manufacturer tags are removed; the manufacturer when it is kept) and pneumonia vs
+    'No finding' only.
 
     Subgroups need at least 10 positives and 10 negatives; smaller ones give meaningless AUROCs.
     """
@@ -74,9 +79,11 @@ def vindr_subgroup_metrics(df: pd.DataFrame, threshold: float) -> dict[str, dict
         return {**{k: m[k] for k in keys}, "n_positive": int(g["label"].sum())}
 
     out: dict[str, dict] = {}
-    groupings = {"sex": df["sex"], "age": df["age"].map(_child_age_group)}
+    groupings = {"sex": df["sex"], "age": df["age"].map(age_group)}
     if "photometric" in df:
         groupings["system"] = df["photometric"]
+    if "manufacturer" in df:
+        groupings["manufacturer"] = df["manufacturer"].astype("string").fillna("unknown").replace("", "unknown")
     for name, key in groupings.items():
         for value, g in df.groupby(key):
             n_pos = int(g["label"].sum())
@@ -107,13 +114,14 @@ def chexpert_subgroup_metrics(df: pd.DataFrame, threshold: float) -> dict[str, d
 
 
 def hard_negative_metrics(
-    df: pd.DataFrame, findings: pd.DataFrame, threshold: float, min_n: int = 20
+    df: pd.DataFrame, findings: pd.DataFrame, threshold: float, min_n: int = 20, class_column: str = "chexpert_class"
 ) -> dict[str, dict]:
-    """Pneumonia against the negatives that carry each other finding (CheXpert): AUROC and the
-    share of those negatives flagged at the threshold. Shows which look-alikes cause the errors."""
+    """Pneumonia against the negatives that carry each other finding (CheXpert, VinDr-CXR): AUROC
+    and the share of those negatives flagged at the threshold. Shows which look-alikes cause the
+    errors."""
     y, p = df["label"].to_numpy(), df["prob"].to_numpy()
     groups = {f: (y == 0) & (findings[f].to_numpy() == 1) for f in findings.columns}
-    groups["No Finding"] = (y == 0) & (df["chexpert_class"].to_numpy() == "no_finding")
+    groups["No Finding"] = (y == 0) & (df[class_column].to_numpy() == "no_finding")
     out: dict[str, dict] = {}
     for name, neg in groups.items():
         if neg.sum() < min_n or (y == 1).sum() < min_n:
@@ -177,6 +185,11 @@ def evaluate_run(
             flags = finding_flags(preds["image_id"], raw_dir)
             if flags is not None:
                 metrics["hard_negatives"] = hard_negative_metrics(preds, flags, thr)
+        elif source == "vindr_cxr":
+            metrics["subgroups"] = vindr_subgroup_metrics(preds, thr, age_group=_age_group)
+            flags = vindr_cxr_finding_flags(preds["image_id"], raw_dir)
+            if flags is not None:
+                metrics["hard_negatives"] = hard_negative_metrics(preds, flags, thr, class_column="vindr_class")
         results[source] = metrics
         (run_dir / f"eval_{source}_{split}.json").write_text(json.dumps(metrics, indent=2))
         tag = (
