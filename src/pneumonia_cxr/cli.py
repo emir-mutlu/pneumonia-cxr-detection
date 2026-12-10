@@ -53,7 +53,8 @@ def physionet_import(
 @app.command()
 def prepare(
     source: str = typer.Argument(
-        "all", help="kermany | rsna | vindr_pcxr | chexpert | vindr_cxr (hold-out) | all (= kermany + rsna)"
+        "all",
+        help="kermany | rsna | vindr_pcxr | chexpert | vindr_cxr, padchest (hold-outs) | all (= kermany + rsna)",
     ),
     size: int = typer.Option(256, help="Side of the cached square images."),
     seed: int = 42,
@@ -80,6 +81,10 @@ def prepare(
             from .data.vindr_cxr import prepare_vindr_cxr
 
             prepare_vindr_cxr(size=size)
+        elif s == "padchest":
+            from .data.padchest import prepare_padchest
+
+            prepare_padchest(size=size)
         else:
             from .data.chexpert import prepare_chexpert
 
@@ -120,6 +125,14 @@ def evaluate(
     sources = tuple(dict.fromkeys(x for s in source for x in _sources(s))) if source else SOURCES
     for run_dir in run_dirs:
         evaluate_run(run_dir, sources=sources, n_boot=n_boot)
+
+
+@app.command("padchest-select")
+def padchest_select() -> None:
+    """PadChest hold-out: which archives to download, by the pre-registered rule (labels only)."""
+    from .data.padchest import selection_summary
+
+    typer.echo(json.dumps(selection_summary(), indent=2))
 
 
 @app.command()

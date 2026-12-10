@@ -1,0 +1,68 @@
+# Pre-registered one-time external test on PadChest (Hospital San Juan, Alicante, Spain).
+# Replaces the VinDr-CXR test, whose access could not be obtained (see both pre-registrations).
+# The reasons, the selection rules, the questions and the decision rules are in
+# docs/preregistration_padchest.md. Run once, after `pneumo prepare padchest`, with:
+#   pneumo lockbox configs/lockbox/padchest.yaml
+# Written and committed before any PadChest file (labels included) was downloaded.
+# Do not edit after opening.
+name: padchest
+title: PadChest (adults, Hospital San Juan, Alicante, Spain)
+source: padchest
+registered: "2026-12-10"
+class_column: padchest_class  # pneumonia / no_finding / other, set by pneumonia_cxr.data.padchest
+
+# Frozen models: the same four checkpoints as the VinDr-CXR plan.
+# `pneumo lockbox` refuses to run if a checkpoint's SHA-256 differs.
+models:
+  released:        # public model: ConvNeXt-Tiny, Kermany + RSNA
+    run: multi_convnext_tiny
+    sha256: 98681809892a241add7a4aa88240439c9c12ec63ced307a58763b726b9a79f1a
+  convnext_4site:  # ConvNeXt-Tiny, Kermany + RSNA + VinDr-PCXR + CheXpert
+    run: multi4_convnext_tiny
+    sha256: 6babac6249bf6deca082b05005e19479b3ffa2582e67c2b1edd5b57f2758fedc
+  raddino_448:     # RAD-DINO fine-tuned at 448 px on the same four hospitals
+    run: multi4_rad_dino_448
+    sha256: 4b0e46813082b67aa27a3caf397dffd28ce2c94698baffc14a9d64baf765d01b
+  best:            # raddino_448, then fine-tuned on VinDr-PCXR (children) only
+    run: vindr_from_multi4_rad_dino_448
+    sha256: c09843bb08868b7cccaad0416ddf0c885cc71d3e8737fb86626869bc515df6fe
+
+# Paired AUROC differences (a - b) on the same images. Verdict: "better" if the 95 % CI is
+# above 0, "worse" if below 0, otherwise "no detectable difference".
+# RAD-DINO saw PadChest images (without labels) during its self-supervised pre-training; the
+# ConvNeXt models did not. Comparisons that involve a RAD-DINO model may favour it.
+comparisons:
+  primary:
+    a: best
+    b: released
+    question: Is the best model better than the released model at a new hospital?
+  raddino_vs_convnext:
+    a: raddino_448
+    b: convnext_4site
+    question: Does RAD-DINO's advantage over ConvNeXt hold at a new hospital?
+  pediatric_adaptation:
+    a: best
+    b: raddino_448
+    question: Does the adaptation to a children's hospital hurt adults?
+  raddino_vs_released:
+    a: raddino_448
+    b: released
+    question: (Used only by rule R2) Is RAD-DINO 448 better than the released model?
+  convnext_4site_vs_released:
+    a: convnext_4site
+    b: released
+    question: (Descriptive; neither model saw PadChest in any form) Do the two added hospitals help at a new hospital?
+
+statistics:
+  n_boot: 2000      # image-level paired bootstrap; one image per patient, so images are independent
+  seed: 20261210
+  alpha: 0.05
+
+# Simulated local calibration: a hospital labels a random sample of its own X-rays, fits Platt
+# scaling and a threshold for the target sensitivity on it (as the demo's calibration panel does),
+# and the result is measured on the remaining images.
+local_calibration:
+  n_local: [200, 500]
+  repeats: 200
+  target_sensitivity: 0.90
+  seed: 20261210

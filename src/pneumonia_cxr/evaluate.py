@@ -7,7 +7,8 @@ bootstrap 95 % CIs, and calibration before / after temperature scaling. On RSNA,
 CheXpert and VinDr-CXR we add subgroup results (sex, age, view position or X-ray system) and
 the positives against strictly normal images only.
 
-VinDr-CXR is a hold-out (``paths.HOLDOUT_SOURCES``): only ``pneumo lockbox`` evaluates on it.
+VinDr-CXR and PadChest are hold-outs (``paths.HOLDOUT_SOURCES``): only ``pneumo lockbox`` evaluates
+on them.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ import torch
 
 from .data.chexpert import finding_flags
 from .data.dataset import make_dataset
+from .data.padchest import finding_flags as padchest_finding_flags
 from .data.vindr_cxr import finding_flags as vindr_cxr_finding_flags
 from .metrics import binary_metrics, bootstrap_ci, sigmoid
 from .models import PRETRAINING_SOURCES
@@ -64,8 +66,10 @@ def _child_age_group(age: float) -> str:
     return "1-4y" if age < 5 else "5-9y"
 
 
-def vindr_subgroup_metrics(df: pd.DataFrame, threshold: float, age_group=_child_age_group) -> dict[str, dict]:
-    """VinDr-PCXR / VinDr-CXR: sex, age band (children: Kermany covers 1-5 y; adults: pass
+def vindr_subgroup_metrics(
+    df: pd.DataFrame, threshold: float, age_group=_child_age_group, class_column: str = "vindr_class"
+) -> dict[str, dict]:
+    """VinDr-PCXR / VinDr-CXR / PadChest: sex, age band (children: Kermany covers 1-5 y; adults: pass
     ``age_group=_age_group``), X-ray system (pixel polarity, a proxy for the device where
     manufacturer tags are removed; the manufacturer when it is kept) and pneumonia vs
     'No finding' only.
@@ -90,7 +94,7 @@ def vindr_subgroup_metrics(df: pd.DataFrame, threshold: float, age_group=_child_
             if value == "unknown" or min(n_pos, len(g) - n_pos) < 10:
                 continue
             out[f"{name}={value}"] = summary(g)
-    out["pneumonia_vs_no_finding_only"] = summary(df[df["vindr_class"].isin(["pneumonia", "no_finding"])])
+    out["pneumonia_vs_no_finding_only"] = summary(df[df[class_column].isin(["pneumonia", "no_finding"])])
     return out
 
 
@@ -190,6 +194,15 @@ def evaluate_run(
             flags = vindr_cxr_finding_flags(preds["image_id"], raw_dir)
             if flags is not None:
                 metrics["hard_negatives"] = hard_negative_metrics(preds, flags, thr, class_column="vindr_class")
+        elif source == "padchest":
+            metrics["subgroups"] = vindr_subgroup_metrics(
+                preds, thr, age_group=_age_group, class_column="padchest_class"
+            )
+            flags = padchest_finding_flags(preds["image_id"], raw_dir)
+            if flags is not None:  # many labels: only look-alikes with at least 50 negatives
+                metrics["hard_negatives"] = hard_negative_metrics(
+                    preds, flags, thr, min_n=50, class_column="padchest_class"
+                )
         results[source] = metrics
         (run_dir / f"eval_{source}_{split}.json").write_text(json.dumps(metrics, indent=2))
         tag = (

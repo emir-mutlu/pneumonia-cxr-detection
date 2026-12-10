@@ -28,7 +28,9 @@ RAD_DINO_MEAN, RAD_DINO_STD = 0.5307, 0.2583  # its preprocessor_config.json
 # there is not an external test. TorchXRayVision's "chex" weights were trained on the CheXpert
 # training set (images and labels), which our CheXpert split is drawn from. RAD-DINO saw CheXpert
 # and NIH ChestX-ray14 (the source of RSNA's images) without labels.
-PRETRAINING_SOURCES = {"xrv_densenet121": ("chexpert",), "rad_dino": ("chexpert", "rsna")}
+# Sources whose images a backbone saw during pre-training (without our labels). RAD-DINO used
+# MIMIC-CXR, CheXpert, NIH ChestX-ray14 (RSNA is a subset) and PadChest, among others.
+PRETRAINING_SOURCES = {"xrv_densenet121": ("chexpert",), "rad_dino": ("chexpert", "rsna", "padchest")}
 
 
 class SimpleCNN(nn.Module):

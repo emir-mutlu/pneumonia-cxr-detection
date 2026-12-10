@@ -119,7 +119,8 @@ def verdict(ci: tuple[float, float]) -> str:
 
 
 def decide(verdicts: dict[str, str]) -> list[dict]:
-    """The pre-registered decision rules (docs/preregistration_vindr_cxr.md, section 'Decisions').
+    """The pre-registered decision rules, the same for every lock box (docs/preregistration_<name>.md,
+    section 'Decisions').
 
     ``verdicts`` maps comparison name -> :func:`verdict` of (a - b) for ``primary`` (best vs
     released), ``raddino_vs_convnext``, ``pediatric_adaptation`` (best vs RAD-DINO 448) and
@@ -246,7 +247,8 @@ def analyse(plan: dict, preds: dict[str, pd.DataFrame], evals: dict[str, dict]) 
             "auroc_difference": float(point), "ci95": ci, "verdict": verdict(ci),
         }  # fmt: skip
 
-    no_finding = next(iter(preds.values()))["vindr_class"].isin(["pneumonia", "no_finding"]).to_numpy()
+    class_column = plan.get("class_column", "vindr_class")  # pneumonia / no_finding / other
+    no_finding = next(iter(preds.values()))[class_column].isin(["pneumonia", "no_finding"]).to_numpy()
     models = {}
     for key, df in preds.items():
         m = model_summary(evals[key], df)

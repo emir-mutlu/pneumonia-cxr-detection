@@ -3,7 +3,8 @@
 **Registered:** 5 December 2026, before the data were downloaded. On that date this project's
 PhysioNet account had no access to VinDr-CXR (it needs credentialing and CITI training), so no
 image, label or prediction of this test set had been seen.
-**Status:** not opened.
+**Status:** not opened; postponed on 10 December 2026 (see [Deviations](#deviations)). The
+project's lock box is now the [PadChest test](preregistration_padchest.md).
 **Machine-readable plan:** [`configs/lockbox/vindr_cxr.yaml`](../configs/lockbox/vindr_cxr.yaml),
 run by `pneumo lockbox` ([`src/pneumonia_cxr/lockbox.py`](../src/pneumonia_cxr/lockbox.py)).
 
@@ -170,4 +171,9 @@ are refused, and `pneumo evaluate` cannot score it; only `pneumo lockbox` can.
 
 ## Deviations
 
-None so far.
+* **10 December 2026: postponed, not opened.** PhysioNet credentialing for a student needs
+  their supervisor as a reference, and no supervisor could be arranged. No VinDr-CXR file was
+  downloaded and the plan above is unchanged. The same four frozen models are tested instead
+  on PadChest, pre-registered the same day in [preregistration_padchest.md](preregistration_padchest.md).
+  If access is obtained later, this test can still be opened as written, as a second
+  external test; its rules stay as registered here, whatever PadChest shows.

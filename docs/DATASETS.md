@@ -138,7 +138,34 @@ pleural effusion or atelectasis): one random such frontal image each, 34.9 GB mo
 validation and test stay as above, and only configs with `hard_negatives: true` use them
 (`configs/physionet/multi4_hardneg_*.yaml`; both results are negative, see the README).
 
-## Hold-out: VinDr-CXR (pre-registered, not yet opened)
+## Hold-out: PadChest (pre-registered, not yet opened)
+
+| | PadChest (BIMCV), a pre-registered subset |
+|---|---|
+| Population | Adults (18+) at Hospital San Juan, Alicante, Spain, 2009–2017; frontal views; one image per patient |
+| Images | 16-bit PNG in 52 zip archives (about 1 TB); only the archives chosen by the pre-registered rule are downloaded |
+| Labels | Report labels coded by trained physicians (27 % of reports); the neural-network labels are not used |
+| Positive class here | `pneumonia` or `atypical pneumonia` |
+| Negatives | `normal` only, or any other finding (hard negatives) |
+| License | PadChest Research Use Agreement: research use only, no redistribution of the data or the download link |
+| Source | Request form on the [BIMCV PadChest page](https://bimcv.cipf.es/bimcv-projects/padchest/) |
+
+This is the project's lock box: a test set opened once, by
+`pneumo lockbox configs/lockbox/padchest.yaml`, for four frozen models, with the selection
+rules, questions and decision rules fixed before any file was downloaded. The full plan is in
+[preregistration_padchest.md](preregistration_padchest.md). It is listed in
+`paths.HOLDOUT_SOURCES`: training configs that name it are refused, and `pneumo evaluate` does
+not score it. RAD-DINO saw PadChest images (without labels) in its pre-training, so evaluation
+marks them as seen in pre-training for RAD-DINO models. With the link BIMCV gives after the
+request form (never shared or committed), download
+`PADCHEST_chest_x_ray_images_labels_160K_01.02.19.csv.gz` into `data/raw/padchest/`, then:
+
+```
+pneumo padchest-select      # the archives to download, by the pre-registered rule
+pneumo prepare padchest     # caches each archive found; an archive may be deleted once cached
+```
+
+## Hold-out: VinDr-CXR (pre-registered, postponed)
 
 | | VinDr-CXR v1.0.0, test split only |
 |---|---|
@@ -150,7 +177,8 @@ validation and test stay as above, and only configs with `hard_negatives: true` 
 | License | PhysioNet Credentialed Health Data License 1.5.0: credentialed account, CITI "Data or Specimens Only Research" training and the signed data use agreement; never redistributed |
 | Source | [PhysioNet](https://physionet.org/content/vindr-cxr/1.0.0/) |
 
-This is a lock box: a test set opened once, by `pneumo lockbox configs/lockbox/vindr_cxr.yaml`,
+This is a second lock box, postponed because its access needs a supervisor's reference: a test set
+opened once, by `pneumo lockbox configs/lockbox/vindr_cxr.yaml`,
 for four frozen models, with the questions and decision rules fixed before the data were
 downloaded. The reasons and the full plan are in
 [preregistration_vindr_cxr.md](preregistration_vindr_cxr.md). It is listed in
@@ -159,7 +187,7 @@ does not score it. Download only the test images and labels with the official Ph
 client (`pip install physionet`, then `physionet login`):
 
 ```
-physionet download vindr-cxr --version 1.0.0 --include "test/*" --include "annotations/*"     --include SHA256SUMS.txt --jobs 8 --output data/raw/vindr-cxr
+physionet download vindr-cxr --version 1.0.0 --include "test/*" --include "annotations/*" --include SHA256SUMS.txt --jobs 8 --output data/raw/vindr-cxr
 pneumo prepare vindr_cxr
 ```
 
