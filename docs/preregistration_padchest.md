@@ -156,4 +156,14 @@ are refused, and `pneumo evaluate` cannot score it; only `pneumo lockbox` can.
 
 ## Deviations
 
-None so far.
+None so far. Notes from preparation on 11 December 2026, written before opening:
+
+* All eight selected archives were read and no selected image was unreadable (0 of 12,976). The
+  test set matches the selection exactly: 12,976 patients, 402 with pneumonia, 4,627 with no
+  finding, 7,947 with another finding.
+* Every selected image is stored as MONOCHROME2, so decoder check 1 had no MONOCHROME1 group to
+  compare against (gap 0.0 by construction) and could not have detected a polarity error. Check 2,
+  the contact sheet, is the only polarity check that applies.
+* Check 2 passed: the account owner looked at the sheet locally and gave the go-ahead. All 24
+  images are upright frontal chest X-rays with bone bright and lungs dark; none is inverted,
+  rotated, lateral or blank. A few carry a side marker or black borders from the original image.
