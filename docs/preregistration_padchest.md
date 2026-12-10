@@ -148,7 +148,8 @@ once, and PadChest then counts as used for any later decision.
    `src/`, `configs/lockbox/` or `docs/` has uncommitted changes. It records the commit, the time of
    opening and the plan's hash.
 5. Commit `reports/lockbox_padchest.json` and `.md` (aggregate only), mark this document opened, and
-   write the README section from those files, whatever they show.
+   write the README section from those files, whatever they show, using the texts fixed in advance in
+   [lockbox_padchest_drafts.md](lockbox_padchest_drafts.md).
 
 Code safeguards: `padchest` is listed in `paths.HOLDOUT_SOURCES`; training configs that name it
 are refused, and `pneumo evaluate` cannot score it; only `pneumo lockbox` can.
