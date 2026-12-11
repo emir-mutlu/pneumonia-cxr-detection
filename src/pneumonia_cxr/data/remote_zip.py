@@ -1,12 +1,13 @@
 """Read selected members of a very large remote ZIP without downloading the whole archive.
 
-CheXpert is distributed as one 471 GB ZIP. Only a few tens of GB of it are needed, so this
-module reads the archive's central directory and then fetches each wanted member with one
-HTTP Range request, checking its CRC-32. Nothing but the requested bytes is transferred and
-nothing is written to disk here.
+CheXpert is distributed as one 471 GB ZIP, FORA as 392 ZIPs of about 4.7 GB. Only a small part
+of them is needed, so this module reads an archive's central directory and then fetches each
+wanted member with one HTTP Range request, checking its CRC-32. Nothing but the requested bytes
+is transferred and nothing is written to disk here.
 
 The download link is a personal, time-limited signed URL. Callers keep it in a local,
-git-ignored file; this module never prints or logs it.
+git-ignored file or resolve it afresh (:class:`RefreshingFetch`); this module never prints or
+logs it.
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ from __future__ import annotations
 import http.client
 import re
 import struct
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -84,6 +86,31 @@ def http_fetcher(url: str, timeout: int = 120, retries: int = 6) -> tuple[int, F
     if not match:
         raise RangeNotSupported("Server did not report the archive size (no Content-Range).")
     return int(match[1]), fetch
+
+
+class RefreshingFetch:
+    """A :data:`Fetch` over a signed URL that expires. ``resolve()`` returns a fresh URL; when the
+    server refuses the current one (:class:`LinkExpired`), it is resolved again and the request
+    repeated, up to ``max_refresh`` times in a row. Safe to share between threads: one refusal
+    triggers one new URL. ``size`` is the file size."""
+
+    def __init__(self, resolve: Callable[[], str], timeout: int = 120, retries: int = 6, max_refresh: int = 3):
+        self._resolve, self._timeout, self._retries, self._max_refresh = resolve, timeout, retries, max_refresh
+        self._lock = threading.Lock()
+        self._generation = 0
+        self.size, self._fetch = http_fetcher(resolve(), timeout, retries)
+
+    def __call__(self, start: int, end: int) -> bytes:
+        for _ in range(self._max_refresh):
+            generation, fetch = self._generation, self._fetch
+            try:
+                return fetch(start, end)
+            except LinkExpired:
+                with self._lock:
+                    if generation == self._generation:  # no other thread has refreshed it meanwhile
+                        self.size, self._fetch = http_fetcher(self._resolve(), self._timeout, self._retries)
+                        self._generation += 1
+        return self._fetch(start, end)  # a refusal of the newest URL propagates
 
 
 class _RangeFile:

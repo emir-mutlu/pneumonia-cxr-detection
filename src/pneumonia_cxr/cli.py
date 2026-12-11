@@ -54,7 +54,7 @@ def physionet_import(
 def prepare(
     source: str = typer.Argument(
         "all",
-        help="kermany | rsna | vindr_pcxr | chexpert | vindr_cxr, padchest (hold-outs) | all (= kermany + rsna)",
+        help="kermany | rsna | vindr_pcxr | chexpert | vindr_cxr, padchest, fora (hold-outs) | all (= kermany + rsna)",
     ),
     size: int = typer.Option(256, help="Side of the cached square images."),
     seed: int = 42,
@@ -85,6 +85,10 @@ def prepare(
             from .data.padchest import prepare_padchest
 
             prepare_padchest(size=size)
+        elif s == "fora":
+            from .data.fora import prepare_fora
+
+            prepare_fora(size=size)
         else:
             from .data.chexpert import prepare_chexpert
 
@@ -133,6 +137,25 @@ def padchest_select() -> None:
     from .data.padchest import selection_summary
 
     typer.echo(json.dumps(selection_summary(), indent=2))
+
+
+@app.command("fora-select")
+def fora_select() -> None:
+    """FORA hold-out: the pre-registered test set from the label tables only (no image is read), with
+    aggregate counts and the download still needed."""
+    from .data.fora import selection_summary
+
+    typer.echo(json.dumps(selection_summary(), indent=2))
+
+
+@app.command("fora-fetch")
+def fora_fetch(workers: int = typer.Option(8, help="Archives read at the same time.")) -> None:
+    """FORA hold-out: download only the selected images out of the remote archives (HTTP Range
+    requests, CRC-checked, resumable). Needs the Hugging Face login of an account that accepted
+    FORA's terms."""
+    from .data.fora import fetch_images
+
+    typer.echo(json.dumps(fetch_images(workers=workers), indent=2))
 
 
 @app.command()

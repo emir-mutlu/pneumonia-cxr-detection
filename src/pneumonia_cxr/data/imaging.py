@@ -66,6 +66,18 @@ def resize_square(img: Image.Image, size: int = CACHE_SIZE) -> np.ndarray:
     return np.asarray(img.resize((size, size), Image.Resampling.BILINEAR), dtype=np.uint8)
 
 
+def contact_sheet(images: np.ndarray, path, n: int = 24, cols: int = 6, side: int = 128, seed: int = 0) -> None:
+    """A sheet of ``n`` random cached images, without labels, for the data's owner to check
+    orientation and polarity locally (hold-out sets: it stays in data/processed, never committed)."""
+    pick = np.random.default_rng(seed).choice(len(images), min(n, len(images)), replace=False)
+    rows = -(-len(pick) // cols)
+    sheet = Image.new("L", (cols * side, rows * side))
+    for k, i in enumerate(pick):
+        tile = Image.fromarray(images[i]).resize((side, side), Image.Resampling.BILINEAR)
+        sheet.paste(tile, ((k % cols) * side, (k // cols) * side))
+    sheet.save(path)
+
+
 def preprocess_for_model(
     img: Image.Image | np.ndarray, img_size: int = 224, cache_size: int = CACHE_SIZE
 ) -> np.ndarray:

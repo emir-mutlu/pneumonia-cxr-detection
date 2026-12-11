@@ -5,12 +5,14 @@ import io
 import re
 import threading
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
 from pneumonia_cxr.data.remote_zip import (
     LinkExpired,
     RangeNotSupported,
+    RefreshingFetch,
     RemoteZip,
     http_fetcher,
     read_url_file,
@@ -75,10 +77,12 @@ def test_read_url_file(tmp_path):
         read_url_file(tmp_path / "missing.txt")
 
 
-def _serve(blob: bytes, mode: str):
+def _serve(blob: bytes, mode: str, valid: set[str] | None = None):
+    """``valid``: when given, only these paths are served (signed links); any other is refused."""
+
     class Handler(http.server.BaseHTTPRequestHandler):
         def do_GET(self):  # noqa: N802
-            if mode == "expired":
+            if mode == "expired" or (valid is not None and self.path not in valid):
                 self.send_response(403)
                 self.end_headers()
                 return
@@ -123,5 +127,38 @@ def test_http_fetcher_reports_unusable_links(mode, error):
     try:
         with pytest.raises(error):
             http_fetcher(url, timeout=10)
+    finally:
+        server.shutdown()
+
+
+def test_refreshing_fetch_resolves_a_new_link_once_when_it_expires():
+    blob, valid, issued = _zip_bytes(), set(), []
+    server, url = _serve(blob, "range", valid)
+    base = url.rsplit("/", 1)[0]
+
+    def resolve() -> str:  # like the Hub: every call signs a new link; older links stop working
+        path = f"/data.zip?signature={len(issued)}"
+        issued.append(path)
+        valid.clear()
+        valid.add(path)
+        return base + path
+
+    try:
+        fetch = RefreshingFetch(resolve, timeout=10)
+        assert fetch.size == len(blob) and len(issued) == 1
+        rz = RemoteZip(fetch, fetch.size)
+        valid.clear()  # the link expires
+        with ThreadPoolExecutor(4) as pool:  # threads sharing one fetch: one refusal, one new link
+            assert list(pool.map(rz.read, list(MEMBERS) * 3)) == list(MEMBERS.values()) * 3
+        assert len(issued) == 2
+
+        def refused() -> str:  # the Hub no longer signs working links
+            issued.append("refused")
+            return base + "/refused"
+
+        valid.clear()
+        fetch._resolve = refused
+        with pytest.raises(LinkExpired):
+            rz.read(next(iter(MEMBERS)))
     finally:
         server.shutdown()

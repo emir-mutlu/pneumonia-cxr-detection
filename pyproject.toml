@@ -33,7 +33,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-data = ["pydicom>=3.0", "pylibjpeg>=2", "pylibjpeg-libjpeg>=2"]
+data = ["pydicom>=3.0", "pylibjpeg>=2", "pylibjpeg-libjpeg>=2", "imagecodecs>=2024.6.1"]  # imagecodecs: FORA's JPEG-LS
 chexpert = ["redivis>=0.22"]  # CheXpert Plus images from Stanford's Redivis (needs approved access)
 xrv = ["torchxrayvision>=1.2"]
 serve = [

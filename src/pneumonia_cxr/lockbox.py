@@ -16,8 +16,12 @@ before the data were downloaded:
    uncommitted changes;
 2. scores every model on the test set with ``evaluate.evaluate_run`` (each model's own global
    threshold, as a new hospital would get it before any local validation);
-3. computes the pre-registered statistics and applies the decision rules (:func:`decide`);
+3. computes the pre-registered statistics and applies the decision rules (:func:`decide`, or
+   :func:`decide_fora` for a plan with ``rules: fora``);
 4. writes aggregate results only to ``reports/lockbox_<name>.json`` and ``.md``.
+
+A plan with ``groups`` (FORA: children and adults) is analysed separately within each group: every
+comparison, model summary and decision uses only that group's images.
 
 Nothing here changes a model. A result that disappoints is reported, not tuned away.
 """
@@ -42,6 +46,11 @@ from .site_profile import logit
 
 # Files whose committed state the result depends on; uncommitted edits block the run.
 TRACKED = ("src", "configs/lockbox", "docs")
+# Decision rule sets: "standard" (VinDr-CXR, PadChest) and "fora" (children and adults separately).
+RULE_SETS = ("standard", "fora")
+STANDARD_COMPARISONS = ("primary", "raddino_vs_convnext", "pediatric_adaptation", "raddino_vs_released")
+FORA_COMPARISONS = ("primary", "pediatric_adaptation", "raddino_vs_convnext")
+FORA_GROUPS = ("children", "adults")
 
 
 def sha256_file(path: Path, chunk: int = 1 << 20) -> str:
@@ -61,6 +70,19 @@ def load_plan(path: Path) -> dict:
         unknown = {cmp["a"], cmp["b"]} - set(plan["models"])
         if unknown:
             raise ValueError(f"comparison {name} names unknown models {sorted(unknown)}")
+    rules = plan.setdefault("rules", "standard")
+    if rules not in RULE_SETS:
+        raise ValueError(f"{path}: unknown rules {rules!r}; known: {RULE_SETS}")
+    needed = FORA_COMPARISONS if rules == "fora" else STANDARD_COMPARISONS
+    missing = sorted(set(needed) - set(plan["comparisons"]))
+    if missing:
+        raise ValueError(f"{path}: the {rules} rules need the comparison(s) {missing}")
+    groups = plan.get("groups") or {}
+    if (rules == "fora") != bool(groups) or (groups and set(groups) != set(FORA_GROUPS)):
+        raise ValueError(f"{path}: the fora rules, and only they, analyse the groups {FORA_GROUPS}")
+    for name, spec in groups.items():
+        if not isinstance(spec, dict) or not {"column", "value"} <= set(spec):
+            raise ValueError(f"{path}: group {name} needs a 'column' and a 'value'")
     return plan
 
 
@@ -161,6 +183,72 @@ def decide(verdicts: dict[str, str]) -> list[dict]:
     return rules
 
 
+def decide_fora(verdicts: dict[str, dict[str, str]]) -> list[dict]:
+    """FORA's pre-registered decision rules (docs/preregistration_fora.md, section 'Decisions').
+
+    ``verdicts`` maps each analysed age group (``children``, ``adults``; a group called off for too
+    few positives is absent) to {comparison: :func:`verdict` of (a - b)} for ``primary`` (public
+    RAD-DINO 448 vs released), ``pediatric_adaptation`` (best vs RAD-DINO 448, four hospitals) and
+    ``raddino_vs_convnext`` (RAD-DINO 448 vs ConvNeXt, four hospitals). Every rule that fires is
+    returned, in order.
+    """
+    groups = [g for g in FORA_GROUPS if g in verdicts]
+    better = [g for g in groups if verdicts[g]["primary"] == "better"]
+    worse = [g for g in groups if verdicts[g]["primary"] == "worse"]
+    rules = []
+    if worse:
+        rules.append({
+            "rule": "F2",
+            "finding": f"The public-data RAD-DINO 448 is worse than the released model for {' and '.join(worse)} at "
+                       "a new hospital.",
+            "action": "Drop it as the demo candidate (a demo model must not be worse for any age group); the "
+                      "released ConvNeXt stays.",
+        })  # fmt: skip
+    elif better:
+        rules.append({
+            "rule": "F1",
+            "finding": f"The public-data RAD-DINO 448 is better than the released model for {' and '.join(better)} "
+                       "at a new hospital whose images it never saw, and worse for no age group.",
+            "action": "Keep it as the demo candidate: the next step is a pre-registered fix for its browser speed. "
+                      f"Any claim of better accuracy at new hospitals is limited to {' and '.join(better)}.",
+        })  # fmt: skip
+    else:
+        rules.append({
+            "rule": "F3",
+            "finding": "The public-data RAD-DINO 448 shows no detectable difference from the released model at a "
+                       "new hospital.",
+            "action": "Drop it as the demo candidate: its advantage on the earlier test sets is not confirmed "
+                      "outside them; the released ConvNeXt stays and the README says so.",
+        })  # fmt: skip
+    if "children" in verdicts:
+        adapt = verdicts["children"]["pediatric_adaptation"]
+        if adapt == "better":
+            rules.append({
+                "rule": "F4",
+                "finding": "The VinDr-PCXR adaptation helps children at a new hospital.",
+                "action": "For children's hospitals keep recommending vindr_from_multi4_rad_dino_448 (local only).",
+            })  # fmt: skip
+        else:
+            rules.append({
+                "rule": "F4",
+                "finding": f"The VinDr-PCXR adaptation vs the four-hospital RAD-DINO 448 for children at a new "
+                           f"hospital: {adapt}.",
+                "action": "Withdraw the recommendation to use the adapted model for children's hospitals: recommend "
+                          "multi4_rad_dino_448 for children as for adults.",
+            })  # fmt: skip
+    for g in groups:
+        backbone = verdicts[g]["raddino_vs_convnext"]
+        if backbone != "better":
+            rules.append({
+                "rule": "F5",
+                "finding": f"RAD-DINO 448 vs the four-hospital ConvNeXt for {g}, without pre-training overlap: "
+                           f"{backbone}.",
+                "action": f"RAD-DINO's advantage is not confirmed for {g} at a hospital outside its pre-training; "
+                          f"the four-hospital ConvNeXt stays a candidate for {g}.",
+            })  # fmt: skip
+    return rules
+
+
 def local_calibration_sim(
     y: np.ndarray,
     prob: np.ndarray,
@@ -226,26 +314,156 @@ def model_summary(ev: dict, preds: pd.DataFrame) -> dict:
     return out
 
 
-def analyse(plan: dict, preds: dict[str, pd.DataFrame], evals: dict[str, dict]) -> dict:
-    """All pre-registered statistics from the models' test predictions (no I/O)."""
-    st, lc = plan["statistics"], plan["local_calibration"]
-    ids = next(iter(preds.values()))["image_id"].to_numpy()
+def _same_order(preds: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """The first model's predictions, after checking that every model scored the same images."""
+    first = next(iter(preds.values()))
+    ids = first["image_id"].to_numpy()
     for key, df in preds.items():
         if not np.array_equal(df["image_id"].to_numpy(), ids):
             raise ValueError(f"{key}: predictions are not in the same image order as the other models")
-    y = next(iter(preds.values()))["label"].to_numpy().astype(int)
-    scores = {k: df["logit"].to_numpy() for k, df in preds.items()}
-    boot = paired_bootstrap(y, scores, st["n_boot"], st["seed"])
+    return first
 
+
+def _comparisons(plan: dict, y: np.ndarray, scores: dict[str, np.ndarray], boot: dict[str, np.ndarray]) -> dict:
+    """Every pre-registered paired comparison: AUROC difference (a - b), percentile CI and verdict."""
     comparisons = {}
     for name, cmp in plan["comparisons"].items():
         diff = boot[cmp["a"]] - boot[cmp["b"]]
         point = roc_auc_score(y, scores[cmp["a"]]) - roc_auc_score(y, scores[cmp["b"]])
-        ci = percentile_ci(diff, st["alpha"])
+        ci = percentile_ci(diff, plan["statistics"]["alpha"])
         comparisons[name] = {
             "a": cmp["a"], "b": cmp["b"], "question": cmp.get("question", ""),
             "auroc_difference": float(point), "ci95": ci, "verdict": verdict(ci),
         }  # fmt: skip
+    return comparisons
+
+
+def values_at_prevalence(sensitivity: float, specificity: float, prevalence: float) -> dict[str, float]:
+    """PPV and NPV a hospital would see at its own prevalence (Bayes' rule). A case-control test
+    set has an artificial prevalence, so its own PPV and NPV say little."""
+    tp, fn = sensitivity * prevalence, (1 - sensitivity) * prevalence
+    tn, fp = specificity * (1 - prevalence), (1 - specificity) * (1 - prevalence)
+    return {
+        "ppv_at_population_prevalence": float(tp / (tp + fp)) if tp + fp > 0 else float("nan"),
+        "npv_at_population_prevalence": float(tn / (tn + fn)) if tn + fn > 0 else float("nan"),
+    }
+
+
+def subset_summary(df: pd.DataFrame, ev: dict, class_column: str) -> dict:
+    """Aggregate metrics of one model on a subset of the test set (one age group), at the model's
+    own global threshold and temperature (both from ``ev``, its evaluation on the whole set)."""
+    y, prob, z = df["label"].to_numpy().astype(int), df["prob"].to_numpy(), df["logit"].to_numpy()
+    m = binary_metrics(y, prob, ev["threshold"])
+    keep = ("n", "prevalence", "auroc", "auprc", "threshold", "sensitivity", "specificity", "ppv", "npv")
+    out = {k: m[k] for k in keep}
+    out["ece_uncalibrated"] = binary_metrics(y, sigmoid(z), 0.5)["ece"]
+    out["ece"] = m["ece"]
+    t = fit_temperature(z, y)
+    out["ece_oracle_temperature"] = binary_metrics(y, sigmoid(z / t), 0.5)["ece"]
+    out["in_distribution"], out["seen_in_pretraining"] = ev["in_distribution"], ev["seen_in_pretraining"]
+    nf = df[class_column].isin(["pneumonia", "no_finding"]).to_numpy()
+    two = len(np.unique(y[nf])) == 2
+    out["auroc_vs_no_finding_only"] = float(roc_auc_score(y[nf], z[nf])) if two else float("nan")
+    if "sampling_weight" in df:  # case-control: weights undo the sampling of negatives
+        w = df["sampling_weight"].to_numpy(dtype=np.float64)
+        out["population_prevalence"] = float((w * y).sum() / w.sum())
+        out |= values_at_prevalence(m["sensitivity"], m["specificity"], out["population_prevalence"])
+    return out
+
+
+def _subgroups_and_look_alikes(
+    source: str, df: pd.DataFrame, flags: pd.DataFrame | None, threshold: float, class_column: str
+) -> dict:
+    from .evaluate import fora_subgroup_metrics, hard_negative_metrics  # imports torch
+
+    out = {"subgroups": fora_subgroup_metrics(df, threshold) if source == "fora" else {}}
+    if flags is not None:  # many findings: only look-alikes with at least 50 negatives in the group
+        out["hard_negatives"] = hard_negative_metrics(df, flags, threshold, min_n=50, class_column=class_column)
+    return out
+
+
+def look_alike_flags(source: str, preds: pd.DataFrame, raw_dir: Path) -> pd.DataFrame | None:
+    """Other findings of each test image, aligned with ``preds`` (for the grouped analysis)."""
+    if source == "fora":
+        from .data.fora import finding_flags
+
+        return finding_flags(preds["study_id"], raw_dir)
+    return None
+
+
+def analyse_groups(
+    plan: dict, preds: dict[str, pd.DataFrame], evals: dict[str, dict], flags: pd.DataFrame | None = None
+) -> dict:
+    """The pre-registered statistics separately within each group (FORA: children and adults). A
+    group with fewer than ``min_positives`` positives is called off. ``flags``: look-alike findings
+    aligned with the predictions' rows."""
+    st, lc = plan["statistics"], plan["local_calibration"]
+    first = _same_order(preds)
+    class_column = plan.get("class_column", "vindr_class")
+    groups, verdicts, called_off = {}, {}, []
+    for g, spec in plan["groups"].items():
+        mask = (first[spec["column"]] == spec["value"]).to_numpy()
+        y = first["label"].to_numpy().astype(int)[mask]
+        if y.sum() < max(1, plan.get("min_positives", 1)) or y.sum() == len(y):
+            called_off.append(g)
+            continue
+        sub = {k: df[mask].reset_index(drop=True) for k, df in preds.items()}
+        scores = {k: df["logit"].to_numpy() for k, df in sub.items()}
+        boot = paired_bootstrap(y, scores, st["n_boot"], st["seed"])
+        sub_flags = flags[mask].reset_index(drop=True) if flags is not None else None
+        models = {}
+        for key, df in sub.items():
+            m = subset_summary(df, evals[key], class_column)
+            m["run"] = plan["models"][key]["run"]
+            m["auroc_ci95"] = percentile_ci(boot[key], st["alpha"])
+            m |= _subgroups_and_look_alikes(plan["source"], df, sub_flags, evals[key]["threshold"], class_column)
+            sim = {"repeats": lc["repeats"], "target_sensitivity": lc["target_sensitivity"], "seed": lc["seed"]}
+            m["local_calibration"] = [
+                local_calibration_sim(y, df["prob"].to_numpy(), evals[key]["threshold"], n_local=n, **sim)
+                for n in lc["n_local"]
+            ]
+            models[key] = m
+        cls = sub[next(iter(sub))][class_column].to_numpy()
+        comparisons = _comparisons(plan, y, scores, boot)
+        groups[g] = {
+            "data": {
+                "images": int(len(y)),
+                "pneumonia": int(y.sum()),
+                "no_finding": int(((cls == "no_finding") & (y == 0)).sum()),
+                "other_finding": int(((cls != "no_finding") & (y == 0)).sum()),
+            },
+            "models": models,
+            "comparisons": comparisons,
+        }
+        verdicts[g] = {name: c["verdict"] for name, c in comparisons.items()}
+    if not groups:
+        raise RuntimeError(f"Every group was called off ({called_off}); nothing to analyse.")
+    y_all = first["label"].to_numpy().astype(int)
+    cls_all = first[class_column].to_numpy()
+    return {
+        "data": {
+            "images": int(len(y_all)),
+            "pneumonia": int(y_all.sum()),
+            "no_finding": int(((cls_all == "no_finding") & (y_all == 0)).sum()),
+            "other_finding": int(((cls_all != "no_finding") & (y_all == 0)).sum()),
+        },
+        "groups": groups,
+        "called_off": called_off,
+        "decisions": decide_fora(verdicts),
+    }
+
+
+def analyse(
+    plan: dict, preds: dict[str, pd.DataFrame], evals: dict[str, dict], flags: pd.DataFrame | None = None
+) -> dict:
+    """All pre-registered statistics from the models' test predictions (no I/O)."""
+    if plan.get("groups"):
+        return analyse_groups(plan, preds, evals, flags)
+    st, lc = plan["statistics"], plan["local_calibration"]
+    y = _same_order(preds)["label"].to_numpy().astype(int)
+    scores = {k: df["logit"].to_numpy() for k, df in preds.items()}
+    boot = paired_bootstrap(y, scores, st["n_boot"], st["seed"])
+    comparisons = _comparisons(plan, y, scores, boot)
 
     class_column = plan.get("class_column", "vindr_class")  # pneumonia / no_finding / other
     no_finding = next(iter(preds.values()))[class_column].isin(["pneumonia", "no_finding"]).to_numpy()
@@ -310,6 +528,7 @@ def run_lockbox(
         evals[key] = evaluate_run(run, sources=(source,), processed_dir=processed_dir, raw_dir=raw_dir,
                                   n_boot=plan["statistics"]["n_boot"])[source]  # fmt: skip
         preds[key] = pd.read_csv(run / f"preds_{source}_test.csv")
+    flags = look_alike_flags(source, next(iter(preds.values())), raw_dir) if plan.get("groups") else None
     result = {
         "name": name,
         "plan": str(Path(plan_path).as_posix()),
@@ -319,7 +538,7 @@ def run_lockbox(
         "git": git,
         "resumed": bool(earlier),
         "model_sha256": hashes,
-    } | analyse(plan, preds, evals)
+    } | analyse(plan, preds, evals, flags)
     out_dir.mkdir(parents=True, exist_ok=True)
     out_json.write_text(json.dumps(result, indent=2))
     (out_dir / f"lockbox_{name}.md").write_text(to_markdown(result, plan), encoding="utf-8")
@@ -330,7 +549,86 @@ def _ci(ci) -> str:
     return f"[{ci[0]:+.3f}, {ci[1]:+.3f}]"
 
 
+def _grouped_markdown(result: dict, plan: dict) -> str:
+    d = result["data"]
+    lines = [
+        f"# Lock-box test: {plan.get('title', plan['name'])}",
+        "",
+        f"Pre-registered {result['registered']} ({result['plan']}); opened once on {result['opened_utc']}"
+        + (f" at commit {result['git']['commit'][:7]}" if result.get("git") else "")
+        + ". Models verified byte-identical to the registered checkpoints.",
+        "",
+        f"Test set: {d['images']} images, {d['pneumonia']} pneumonia, {d['no_finding']} with no finding, "
+        f"{d['other_finding']} with other findings; one image per patient. Case-control: every pneumonia patient "
+        "and a random sample of the others, so the test set's own prevalence, PPV and NPV are not the hospital's. "
+        "The groups are analysed separately. Aggregate results only.",
+    ]
+    if result.get("called_off"):
+        lines += ["", f"Called off for too few pneumonia cases: {', '.join(result['called_off'])}."]
+    for g, res in result["groups"].items():
+        gd = res["data"]
+        lines += [
+            "",
+            f"## {plan['groups'][g].get('title', g)}",
+            "",
+            f"{gd['images']} images: {gd['pneumonia']} pneumonia, {gd['no_finding']} with no finding, "
+            f"{gd['other_finding']} with other findings.",
+            "",
+            "| Model | AUROC [95% CI] | vs no finding only | Sensitivity / specificity at its global threshold | "
+            "PPV / NPV at the hospital's prevalence | ECE |",
+            "|---|---|---|---|---|---|",
+        ]
+        for key, m in res["models"].items():
+            lo, hi = m["auroc_ci95"]
+            ppv = (
+                f"{m['ppv_at_population_prevalence']:.3f} / {m['npv_at_population_prevalence']:.3f} "
+                f"(prevalence {m['population_prevalence']:.4f})"
+                if "ppv_at_population_prevalence" in m
+                else ""
+            )
+            lines.append(
+                f"| {key} (`{m['run']}`) | {m['auroc']:.3f} [{lo:.3f}, {hi:.3f}] | "
+                f"{m['auroc_vs_no_finding_only']:.3f} | "
+                f"{m['sensitivity']:.3f} / {m['specificity']:.3f} (threshold {m['threshold']:.3f}) | {ppv} | "
+                f"{m['ece']:.3f} |"
+            )
+        lines += ["", "| Comparison (a - b) | Question | Difference [95% CI] | Verdict |", "|---|---|---|---|"]
+        for name, c in res["comparisons"].items():
+            lines.append(
+                f"| {name}: {c['a']} - {c['b']} | {c['question']} | {c['auroc_difference']:+.3f} {_ci(c['ci95'])} | "
+                f"{c['verdict']} |"
+            )
+    lines += ["", "## Decisions (rules fixed before opening)", ""]
+    lines += [f"- **{r['rule']}**: {r['finding']} {r['action']}" for r in result["decisions"]] or ["- No rule fired."]
+    lines += [
+        "",
+        "## Local calibration with the hospital's own labels (simulated)",
+        "",
+        "The local samples are drawn from the case-control test set, so they hold more pneumonia cases than a "
+        "random sample of the hospital's X-rays would.",
+        "",
+        "| Group | Model | Local images (pneumonia, median) | Sensitivity before -> after | "
+        "Specificity before -> after | ECE before -> after |",
+        "|---|---|---|---|---|---|",
+    ]
+    for g, res in result["groups"].items():
+        for key, m in res["models"].items():
+            for s in m["local_calibration"]:
+                if not s["repeats"]:
+                    continue
+                lines.append(
+                    f"| {g} | {key} | {s['n_local']} ({s['local_positives']['median']:.0f}) | "
+                    f"{s['sens_before']['median']:.2f} -> {s['sens_after']['median']:.2f} "
+                    f"({s['sens_after']['p2_5']:.2f}-{s['sens_after']['p97_5']:.2f}) | "
+                    f"{s['spec_before']['median']:.2f} -> {s['spec_after']['median']:.2f} | "
+                    f"{s['ece_before']['median']:.3f} -> {s['ece_after']['median']:.3f} |"
+                )
+    return "\n".join(lines) + "\n"
+
+
 def to_markdown(result: dict, plan: dict) -> str:
+    if "groups" in result:
+        return _grouped_markdown(result, plan)
     d = result["data"]
     lines = [
         f"# Lock-box test: {plan.get('title', plan['name'])}",

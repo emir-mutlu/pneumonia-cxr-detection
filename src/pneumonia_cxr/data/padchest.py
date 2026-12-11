@@ -47,7 +47,7 @@ from PIL import Image
 from tqdm import tqdm
 
 from ..paths import DATA_PROCESSED, DATA_RAW, images_path, meta_path
-from .imaging import CACHE_SIZE, resize_square, to_uint8_gray
+from .imaging import CACHE_SIZE, contact_sheet, resize_square, to_uint8_gray
 
 SOURCE = "padchest"
 RAW_NAME = "padchest"
@@ -243,18 +243,6 @@ def _part_is_current(part: Path, ids: list[str], size: int) -> bool:
         return int(p["size"]) == size and p["image_id"].tolist() == ids
 
 
-def _contact_sheet(images: np.ndarray, path: Path, n: int = 24, cols: int = 6, side: int = 128) -> None:
-    """Random decoded images, no labels, for the account owner to check orientation and polarity
-    locally. Stays in data/processed (never committed, never shown to anyone else)."""
-    pick = np.random.default_rng(0).choice(len(images), min(n, len(images)), replace=False)
-    rows = -(-len(pick) // cols)
-    sheet = Image.new("L", (cols * side, rows * side))
-    for k, i in enumerate(pick):
-        tile = Image.fromarray(images[i]).resize((side, side), Image.Resampling.BILINEAR)
-        sheet.paste(tile, ((k % cols) * side, (k // cols) * side))
-    sheet.save(path)
-
-
 def prepare_padchest(
     raw_dir: Path = DATA_RAW,
     out_dir: Path = DATA_PROCESSED,
@@ -331,7 +319,7 @@ def prepare_padchest(
     meta = meta[cols]
     np.save(images_path(SOURCE, out_dir), images)
     meta.to_csv(meta_path(SOURCE, out_dir), index=False)
-    _contact_sheet(images, out_dir / f"{SOURCE}_contact_sheet.png")
+    contact_sheet(images, out_dir / f"{SOURCE}_contact_sheet.png")
     summary = summarise(meta) | {
         "status": "complete",
         "archives": archives,

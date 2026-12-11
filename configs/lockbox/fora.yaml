@@ -1,0 +1,81 @@
+# Pre-registered one-time external test on FORA (Istanbul Medipol University hospitals, Turkey).
+# Children (under 18) and adults are analysed separately, each with the same primary question.
+# The reasons, the selection rules, the questions and the decision rules are in
+# docs/preregistration_fora.md. Run once, after `pneumo fora-fetch` and `pneumo prepare fora`, with:
+#   pneumo lockbox configs/lockbox/fora.yaml
+# Written and committed before any FORA image was fetched (only the label table, the splits and
+# the per-image metadata had been downloaded and counted). Do not edit after opening.
+name: fora
+title: FORA (children and adults, Istanbul Medipol University hospitals, Turkey)
+source: fora
+registered: "2026-12-11"
+class_column: fora_class  # pneumonia / no_finding / other, set by pneumonia_cxr.data.fora
+rules: fora               # lockbox.decide_fora
+# Every statistic and decision is computed within each group. A group with fewer than
+# min_positives pneumonia cases is called off (pneumonia_cxr.data.fora drops it before fetching).
+groups:
+  children: {column: age_group, value: children, title: "Children (under 18)"}
+  adults: {column: age_group, value: adults, title: "Adults (18 or over)"}
+min_positives: 200
+
+# Frozen models. `pneumo lockbox` refuses to run if a checkpoint's SHA-256 differs.
+# None of them saw FORA in any form: not in training, not in tuning, not in RAD-DINO's
+# self-supervised pre-training (MIMIC-CXR, CheXpert, NIH ChestX-ray14, PadChest, BRAX).
+models:
+  released:        # public model: ConvNeXt-Tiny, Kermany + RSNA (the demo's model)
+    run: multi_convnext_tiny
+    sha256: 98681809892a241add7a4aa88240439c9c12ec63ced307a58763b726b9a79f1a
+  raddino_public:  # RAD-DINO 448 on Kermany + RSNA only, the stage 3 demo candidate
+    run: multi_rad_dino_448
+    sha256: a6416cbdf2e9c7abffc311d7a3431ac3f46b9ecad4b24f10980ed1f1363fe252
+  convnext_4site:  # ConvNeXt-Tiny, Kermany + RSNA + VinDr-PCXR + CheXpert
+    run: multi4_convnext_tiny
+    sha256: 6babac6249bf6deca082b05005e19479b3ffa2582e67c2b1edd5b57f2758fedc
+  raddino_448:     # RAD-DINO fine-tuned at 448 px on the same four hospitals
+    run: multi4_rad_dino_448
+    sha256: 4b0e46813082b67aa27a3caf397dffd28ce2c94698baffc14a9d64baf765d01b
+  best:            # raddino_448, then fine-tuned on VinDr-PCXR (children) only
+    run: vindr_from_multi4_rad_dino_448
+    sha256: c09843bb08868b7cccaad0416ddf0c885cc71d3e8737fb86626869bc515df6fe
+
+# Paired AUROC differences (a - b) on the same images, within each group. Verdict: "better" if the
+# 95 % CI is above 0, "worse" if below 0, otherwise "no detectable difference".
+comparisons:
+  primary:
+    a: raddino_public
+    b: released
+    question: Is the public-data RAD-DINO 448 better than the released model at a new hospital it never saw?
+  pediatric_adaptation:
+    a: best
+    b: raddino_448
+    question: Does the adaptation to a children's hospital help children, or hurt adults, at a new hospital?
+  raddino_vs_convnext:
+    a: raddino_448
+    b: convnext_4site
+    question: Does RAD-DINO's advantage over ConvNeXt (same four hospitals) hold without pre-training overlap?
+  restricted_hospitals:
+    a: raddino_448
+    b: raddino_public
+    question: (Descriptive) Do the two restricted hospitals help RAD-DINO at a new hospital?
+  convnext_4site_vs_released:
+    a: convnext_4site
+    b: released
+    question: (Descriptive) Do the two added hospitals help ConvNeXt at a new hospital?
+  best_vs_released:
+    a: best
+    b: released
+    question: (Descriptive; PadChest's primary question) Is the best model better than the released model?
+
+statistics:
+  n_boot: 2000      # image-level paired bootstrap; one image per patient, so images are independent
+  seed: 20261211
+  alpha: 0.05
+
+# Simulated local calibration: a hospital labels a random sample of the test set (enriched, as the
+# test set is case-control), fits Platt scaling and a threshold for the target sensitivity on it, as
+# the demo's calibration panel does, and the result is measured on the remaining images.
+local_calibration:
+  n_local: [200, 500]
+  repeats: 200
+  target_sensitivity: 0.90
+  seed: 20261211

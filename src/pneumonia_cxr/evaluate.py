@@ -7,8 +7,8 @@ bootstrap 95 % CIs, and calibration before / after temperature scaling. On RSNA,
 CheXpert and VinDr-CXR we add subgroup results (sex, age, view position or X-ray system) and
 the positives against strictly normal images only.
 
-VinDr-CXR and PadChest are hold-outs (``paths.HOLDOUT_SOURCES``): only ``pneumo lockbox`` evaluates
-on them.
+VinDr-CXR, PadChest and FORA are hold-outs (``paths.HOLDOUT_SOURCES``): only ``pneumo lockbox``
+evaluates on them.
 """
 
 from __future__ import annotations
@@ -16,11 +16,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import torch
 
 from .data.chexpert import finding_flags
 from .data.dataset import make_dataset
+from .data.fora import finding_flags as fora_finding_flags
 from .data.padchest import finding_flags as padchest_finding_flags
 from .data.vindr_cxr import finding_flags as vindr_cxr_finding_flags
 from .metrics import binary_metrics, bootstrap_ci, sigmoid
@@ -66,13 +68,27 @@ def _child_age_group(age: float) -> str:
     return "1-4y" if age < 5 else "5-9y"
 
 
+def _fora_age_band(age: float) -> str:
+    """FORA covers newborns to older adults: three bands for children, three for adults."""
+    if not np.isfinite(age) or age < 0:
+        return "unknown"
+    for limit, band in ((2, "<2y"), (6, "2-5y"), (18, "6-17y"), (40, "18-39"), (65, "40-64")):
+        if age < limit:
+            return band
+    return "65+"
+
+
 def vindr_subgroup_metrics(
-    df: pd.DataFrame, threshold: float, age_group=_child_age_group, class_column: str = "vindr_class"
+    df: pd.DataFrame,
+    threshold: float,
+    age_group=_child_age_group,
+    class_column: str = "vindr_class",
+    extra: tuple[str, ...] = (),
 ) -> dict[str, dict]:
-    """VinDr-PCXR / VinDr-CXR / PadChest: sex, age band (children: Kermany covers 1-5 y; adults: pass
-    ``age_group=_age_group``), X-ray system (pixel polarity, a proxy for the device where
-    manufacturer tags are removed; the manufacturer when it is kept) and pneumonia vs
-    'No finding' only.
+    """VinDr-PCXR / VinDr-CXR / PadChest / FORA: sex, age band (children: Kermany covers 1-5 y; adults:
+    pass ``age_group=_age_group``), X-ray system (pixel polarity, a proxy for the device where
+    manufacturer tags are removed; the manufacturer when it is kept), the ``extra`` columns and
+    pneumonia vs 'No finding' only.
 
     Subgroups need at least 10 positives and 10 negatives; smaller ones give meaningless AUROCs.
     """
@@ -88,6 +104,8 @@ def vindr_subgroup_metrics(
         groupings["system"] = df["photometric"]
     if "manufacturer" in df:
         groupings["manufacturer"] = df["manufacturer"].astype("string").fillna("unknown").replace("", "unknown")
+    for col in extra:
+        groupings[col] = df[col].astype("string").fillna("unknown").replace("", "unknown")
     for name, key in groupings.items():
         for value, g in df.groupby(key):
             n_pos = int(g["label"].sum())
@@ -96,6 +114,13 @@ def vindr_subgroup_metrics(
             out[f"{name}={value}"] = summary(g)
     out["pneumonia_vs_no_finding_only"] = summary(df[df[class_column].isin(["pneumonia", "no_finding"])])
     return out
+
+
+def fora_subgroup_metrics(df: pd.DataFrame, threshold: float) -> dict[str, dict]:
+    """FORA: sex, age band, scanner manufacturer, age group, view (PA / AP / frontal of unknown
+    projection), anatomy (chest / chest-abdomen), modality (CR / DX) and processing state."""
+    extra = ("age_group", "view", "anatomy", "modality", "processing_state")
+    return vindr_subgroup_metrics(df, threshold, age_group=_fora_age_band, class_column="fora_class", extra=extra)
 
 
 def chexpert_subgroup_metrics(df: pd.DataFrame, threshold: float) -> dict[str, dict]:
@@ -202,6 +227,13 @@ def evaluate_run(
             if flags is not None:  # many labels: only look-alikes with at least 50 negatives
                 metrics["hard_negatives"] = hard_negative_metrics(
                     preds, flags, thr, min_n=50, class_column="padchest_class"
+                )
+        elif source == "fora":  # children and adults together; the lock box analyses them separately
+            metrics["subgroups"] = fora_subgroup_metrics(preds, thr)
+            flags = fora_finding_flags(preds["study_id"], raw_dir)
+            if flags is not None:
+                metrics["hard_negatives"] = hard_negative_metrics(
+                    preds, flags, thr, min_n=50, class_column="fora_class"
                 )
         results[source] = metrics
         (run_dir / f"eval_{source}_{split}.json").write_text(json.dumps(metrics, indent=2))

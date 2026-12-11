@@ -169,6 +169,34 @@ pneumo padchest-select      # the archives to download, by the pre-registered ru
 pneumo prepare padchest     # caches each archive found; an archive may be deleted once cached
 ```
 
+## Hold-out: FORA (pre-registered, not opened)
+
+| | FORA, a pre-registered subset |
+|---|---|
+| Population | Children and adults at Istanbul Medipol University hospitals, Turkey, 2008–2026; frontal views; one image per patient; children (under 18) and adults analysed separately |
+| Images | 16-bit lossless JPEG-LS in 392 ZIP archives (1.8 TB); only the selected images are read out of the remote archives, one HTTP Range request each (about 47 GB) |
+| Labels | 311 findings extracted by a language model from the translated radiology reports: asserted, uncertain or denied |
+| Positive class here | Pneumonia or an infectious subtype asserted; uncertain pneumonia is left out; a COVID-19 pattern, a non-infectious pneumonia or a parapneumonic effusion puts a study in neither class |
+| Negatives | Normal study, or any other finding (hard negatives); 4,000 patients per age group drawn at random |
+| License | CC BY-NC-SA 4.0 plus the Hugging Face gate's terms: research and education only, no redistribution of the dataset or any part of it |
+| Source | [Forithmus/FORA](https://huggingface.co/datasets/Forithmus/FORA) (gated), revision `42772df` |
+
+A second lock box, opened once by `pneumo lockbox configs/lockbox/fora.yaml` for five frozen
+models: PadChest's four and the public-data RAD-DINO 448. The selection rules, questions and
+decision rules were fixed before any image was fetched; the full plan is in
+[preregistration_fora.md](preregistration_fora.md). It is listed in `paths.HOLDOUT_SOURCES`:
+training configs that name it are refused, and `pneumo evaluate` does not score it. FORA is not
+among RAD-DINO's pre-training sets. With the dataset's terms accepted on the Hugging Face account
+logged in on this computer (`hf auth login`), download only the tables, then fetch and prepare the
+selected images (the decoder is `imagecodecs`, in the `data` extra):
+
+```
+hf download Forithmus/FORA --repo-type dataset --revision 42772df7fa714cd35abd3c4245e3de9e44916f2f --include "labels/*" --include "metadata/*" --include splits.csv --local-dir data/raw/fora
+pneumo fora-select          # the test set's counts and download size, from the tables only
+pneumo fora-fetch           # the selected images only, out of the remote archives (resumable)
+pneumo prepare fora         # decodes, checks polarity, caches; writes a contact sheet to check locally
+```
+
 ## Hold-out: VinDr-CXR (pre-registered, postponed)
 
 | | VinDr-CXR v1.0.0, test split only |
@@ -202,7 +230,9 @@ interpolation and stored in a memory-mapped `uint8` array (`data/processed/<sour
 For DICOM, the modality and stored display window (VOI LUT) are applied when present, as a
 viewer would show the image, and MONOCHROME1 images are inverted. Other 16-bit data is min-max
 scaled. VinDr-PCXR's 12-bit images carry such windows; part of them are JPEG-Lossless compressed
-and need the `pylibjpeg` plugins (`pip install -e ".[data]"`). Models see 224 × 224 inputs in
+and need the `pylibjpeg` plugins (`pip install -e ".[data]"`). FORA's JPEG-LS images (decoded with
+`imagecodecs`, in the same extra) come with the scanner's display window in their metadata; it is
+applied before the min-max step. Models see 224 × 224 inputs in
 [0, 1]; normalisation for each backbone happens inside the model, so the exported ONNX graph and
 the API use exactly the same input.
 

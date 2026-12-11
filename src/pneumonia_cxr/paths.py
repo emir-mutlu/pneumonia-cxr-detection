@@ -17,7 +17,7 @@ SOURCES = ("kermany", "rsna", "vindr_pcxr", "chexpert")
 PUBLIC_SOURCES = ("kermany", "rsna")
 # Test-only hold-out hospitals: never trained or tuned on and not evaluated by `pneumo evaluate`.
 # Each is opened once, by `pneumo lockbox`, as pre-registered in docs/preregistration_<name>.md.
-HOLDOUT_SOURCES = ("vindr_cxr", "padchest")
+HOLDOUT_SOURCES = ("vindr_cxr", "padchest", "fora")
 
 
 def images_path(source: str, processed_dir: Path = DATA_PROCESSED) -> Path:
