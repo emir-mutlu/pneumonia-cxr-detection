@@ -29,7 +29,7 @@ Upload a PNG or JPEG image, or pick one of the sample studies, to get:
 * a **calibrated probability** of pneumonia with the decision threshold,
 * a **Grad-CAM heatmap** and the lung zone with the strongest evidence. Grad-CAM is computed
   in closed form inside the ONNX graph, so no backward pass is needed in the browser,
-* the model's **validated performance** on two independent hospitals,
+* the model's **validated performance** on its two training hospitals,
 * **Your hospital**: drop your own labelled X-rays (pneumonia / no pneumonia) to measure the
   model at your site (AUROC with 95 % CI, ROC curve) and set a local threshold for the
   sensitivity you choose. The numbers are estimated on held-out halves. The profile applies to
@@ -41,6 +41,7 @@ Upload a PNG or JPEG image, or pick one of the sample studies, to get:
 | RSNA, adult (NIH) | 0.890 (0.877–0.903) | 0.691 | 0.878 |
 | VinDr-PCXR, pediatric (Vietnam), never seen in training | 0.746 (0.702–0.789) | 0.071 | 0.993 |
 | CheXpert, adult (Stanford), never seen in training | 0.763 (0.738–0.784) | 0.404 | 0.893 |
+| PadChest, adult (Spain), never seen in training, pre-registered and tested once | 0.779 (0.755–0.801) | 0.179 | 0.977 |
 
 At hospitals it never saw, the AUROC drops and the threshold misses most pneumonia cases: any
 new site needs its own validation and threshold (**Your hospital** above, or `pneumo calibrate`

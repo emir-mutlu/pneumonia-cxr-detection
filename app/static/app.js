@@ -97,7 +97,7 @@ const I18N = {
     err_decode: "Could not decode the image (PNG or JPEG expected).",
     // your hospital: site profile
     site_title: "Your hospital",
-    site_off_text: "The decision threshold was set at the two training hospitals. At hospitals the model has never seen it still ranks X-rays well, but this threshold finds only 7 % of pneumonia cases in Vietnam and 40 % at Stanford. Measure the model on your own labelled X-rays and set a local threshold.",
+    site_off_text: "The decision threshold was set at the two training hospitals. At hospitals the model has never seen it still ranks X-rays well, but this threshold finds only 7 % of pneumonia cases in Vietnam, 18 % in Spain and 40 % at Stanford. Measure the model on your own labelled X-rays and set a local threshold.",
     site_open: "Calibrate on your X-rays",
     site_removed: "A saved profile was fitted for another model and has been removed.",
     site_badge: "Profile in use: {site}",
@@ -286,7 +286,7 @@ const I18N = {
     err_dicom: "DICOM dosyaları yalnızca sunucu sürümünde desteklenir. Lütfen PNG veya JPEG kullanın.",
     err_decode: "Görüntü okunamadı (PNG veya JPEG bekleniyor).",
     site_title: "Hastaneniz",
-    site_off_text: "Karar eşiği, modelin eğitildiği iki hastanede belirlendi. Model hiç görmediği hastanelerde röntgenleri hâlâ iyi sıralıyor, ancak bu eşik pnömoni vakalarının Vietnam'da yalnızca %7'sini, Stanford'da %40'ını buluyor. Modeli kendi etiketli röntgenlerinizle ölçün ve yerel bir eşik belirleyin.",
+    site_off_text: "Karar eşiği, modelin eğitildiği iki hastanede belirlendi. Model hiç görmediği hastanelerde röntgenleri hâlâ iyi sıralıyor, ancak bu eşik pnömoni vakalarının Vietnam'da yalnızca %7'sini, İspanya'da %18'ini, Stanford'da %40'ını buluyor. Modeli kendi etiketli röntgenlerinizle ölçün ve yerel bir eşik belirleyin.",
     site_open: "Kendi röntgenlerinizle kalibre edin",
     site_removed: "Kayıtlı profil başka bir model için hazırlanmıştı ve kaldırıldı.",
     site_badge: "Kullanılan profil: {site}",
