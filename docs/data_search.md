@@ -1,7 +1,9 @@
 # Data search: more chest X-ray data with pneumonia labels
 
-Working notes from 11 December 2026. Nothing was downloaded. Every fact below was read that day
-on the source page (dataset card, licence text or paper), which is linked with each dataset.
+Working notes from 11 December 2026. Nothing was downloaded for the search. Every fact below was
+read that day on the source page (dataset card, licence text or paper), which is linked with each
+dataset. Later the same day FORA's label tables were downloaded and counted (no images; see
+[FORA label counts](#fora-label-counts)).
 The question was which other chest X-ray datasets with pneumonia labels this project could use,
 under four constraints:
 
@@ -24,7 +26,7 @@ do not say how their labels were made.
 
 | # | Dataset | Where, when, who | Pneumonia label | Access | Verdict |
 |---|---|---|---|---|---|
-| 1 | FORA | Istanbul Medipol University hospitals, Turkey, 2008–2026; newborns to older adults | Labels extracted from reports by a language model; whether pneumonia is one of them is behind the gate | Hugging Face form, approved automatically | (b) now; (a) only if pneumonia is a label and the providers agree to a published model |
+| 1 | FORA | Istanbul Medipol University hospitals, Turkey, 2008–2026; newborns to older adults | Labels extracted from reports by a language model; "Pneumonia" is one of them, asserted in 0.36 % of studies ([counts](#fora-label-counts)) | Hugging Face form, approved automatically | (b) now; (a) only if the providers agree to a published model |
 | 2 | ReXGradient-160K | 3 US health systems (79 sites); all ages | None: free-text reports only | Hugging Face form, approved automatically | (b) |
 | 3 | PadChest, unused archives | Hospital San Juan, Alicante, Spain, 2009–2017; adults in this project | Physician-coded report labels (already in use) | BIMCV form (already granted once) | (b): a fresh test (stage 4) |
 | 4 | Epic Chittagong | Bangladesh, 2025 | Normal / Pneumonia folders; labelling not described | Open download | (a) by licence, only after the checks below |
@@ -40,7 +42,7 @@ do not say how their labels were made.
 | Metadata | Age, sex, view, scanner manufacturer and model, pixel spacing, exposure; no absolute dates |
 | Reports | Anonymised and translated from Turkish into English; clinical information, technique, comparison, findings, impression |
 | Labels | 311 findings in 16 categories, extracted from the findings and impression by Gemma-4-31B-it in three passes (asserted 1, uncertain −1, denied 0, unmentioned empty); 129 findings have at least 50 positive training studies. Mined from reports, like CheXpert's labels |
-| Pneumonia | **Not verified.** The list of findings is in a file behind the gate; neither the card nor the paper lists it. The paper reports an AUROC of 0.877 for its chest X-ray model on the RSNA Pneumonia benchmark, so a pneumonia-like finding probably exists, but its name and count are unknown |
+| Pneumonia | A finding named "Pneumonia", plus subtypes such as "Bronchopneumonia" and "Lobar pneumonia". Rare: see [FORA label counts](#fora-label-counts) |
 | Splits | By patient: training (173,865 patients) and validation (19,802 patients, in batches 01, 09, 15, 26, 33, 59, 60, 62, 68 and 85); no separate test split |
 | Access | Hugging Face gate, approved automatically after first and last name, institution, role, e-mail and a terms checkbox; no reference or supervisor |
 | Licence | CC BY-NC-SA 4.0 plus the gate's terms: academic, research and educational use only; no commercial use without permission; no redistribution of the dataset or any part of it; cite the paper; no claim of ownership or exclusive rights over the dataset or derivatives; derived data shared only within the privacy terms. Trained models are not mentioned; the providers publish their own chest X-ray model weights in the same repository |
@@ -58,6 +60,58 @@ Caveats:
   material under CC BY-NC-SA. If they do, the weights would have to be released under CC
   BY-NC-SA 4.0 instead of today's research-and-education-only terms. Ask the providers before
   publishing such a model.
+
+### FORA label counts
+
+Counted on 11 December 2026, after the owner accepted the terms, from the label table, the
+splits and the per-image metadata only (207 MB at revision `42772df`; no image and no report was
+downloaded). Aggregates only.
+
+Study level, all 286,561 studies (a label comes from the study's report, so it applies to every
+image of the study):
+
+| Finding | Asserted | Uncertain | Denied |
+|---|---:|---:|---:|
+| Pneumonia | 1,021 | 4,141 | 9,537 |
+| Bronchopneumonia | 185 | 406 | 1 |
+| Viral pneumonia pattern (general, non-COVID) | 19 | 173 | 0 |
+| Lobar pneumonia | 14 | 26 | 0 |
+| Round pneumonia | 14 | 33 | 0 |
+| COVID-19 pneumonia pattern | 12 | 82 | 1 |
+| Consolidation | 8,479 | 1,325 | 89,507 |
+| Lung opacity (airspace opacity, NOS) | 13,507 | 1,135 | 9,336 |
+| Ground-glass opacity | 3,278 | 255 | 6 |
+| No finding / normal study | 84,652 | 11 | 11 |
+
+"Pneumonia" or an infectious subtype (lobar, broncho-, round, necrotising, aspiration, viral
+pattern, pneumocystis) is asserted in 1,249 studies (0.44 %; in 228 of them only the subtype is
+asserted), and asserted or uncertain in 6,039 (2.1 %).
+
+Patients with at least one frontal image (PA, AP, or frontal of unknown projection), by age at
+the examination:
+
+| Split | Age | Patients | With an asserted pneumonia study | Asserted or uncertain | With a "no finding" study |
+|---|---|---:|---:|---:|---:|
+| Training | under 18 | 38,246 | 408 | 1,865 | 13,704 |
+| Training | 18 or over | 133,427 | 310 | 1,882 | 50,753 |
+| Validation | under 18 | 4,399 | 50 | 235 | 1,551 |
+| Validation | 18 or over | 15,141 | 32 | 171 | 5,853 |
+| Both | not recorded | 2,655 | 131 | 365 | 323 |
+
+What this means for a test:
+- The radiologists rarely name pneumonia: consolidation is asserted eight times as often. A
+  positive here means that the report named pneumonia, and some pneumonia described only as
+  consolidation or opacity will sit among the negatives. The pre-registration has to define
+  positives and negatives with this in mind, for example by keeping uncertain studies out of the
+  primary analysis and reporting the look-alikes separately, as for PadChest.
+- The validation split alone is too small: 50 children and 32 adults with asserted pneumonia,
+  below PadChest's call-off line of 200. This project never trains on FORA, so a test can draw
+  from all 98 batches: about 460 children and 340 adults, close to PadChest's 402.
+- Every batch holds positives, so whole batches would mean most of the 1.8 TB. The ZIPs are
+  served from a CDN that accepts HTTP Range requests (checked with a HEAD request, nothing
+  downloaded), so the selected images can be read out of the remote ZIPs one at a time, as
+  `data/remote_zip.py` already does for CheXpert. Images average about 6 MB, so 10,000 images
+  come to about 60 GB.
 
 ## 2. ReXGradient-160K (USA)
 
@@ -157,11 +211,12 @@ Turkish chest X-ray dataset; FORA, released on 25 November 2026, is the first on
 1. **FORA first**, in steps that each need the owner's go-ahead:
    1. The owner accepts the terms on Hugging Face (approval is automatic).
    2. Download only the label tables and splits, no images. Count pneumonia-positive studies by
-      split and age group, aggregates only.
-   3. If the validation batches hold enough positives (for example at least 400 adults or
-      children, as for PadChest), pre-register a FORA test before downloading any image. It
+      split and age group, aggregates only. Done on 11 December 2026: see
+      [FORA label counts](#fora-label-counts).
+   3. The validation batches alone hold too few positives, so draw the test from all batches
+      and fetch only the selected images. Pre-register the test before fetching any image. It
       would be the first test that includes both children and adults from one new hospital
-      group.
+      group, and the first adult test that RAD-DINO did not see during pre-training.
    4. Training the released model on FORA's training split only after the providers agree that
       such a model may be published, and under which licence.
 2. **ReXGradient-160K public test** as a second external test (USA, several sites), after the
