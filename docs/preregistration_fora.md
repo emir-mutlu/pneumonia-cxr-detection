@@ -244,3 +244,17 @@ None so far. Notes written before opening:
   real groups. The selected images lie in all 392 archives; the estimated download is 46.6 GB. The
   pneumonia counts equal the expected counts above; the others differ from them by at most 11
   patients, because the expected counts came from an earlier counting script, not from `data.fora`.
+* **Preparation**, 11 December 2026 (`pneumo fora-fetch`, then `pneumo prepare fora`): all 8,797
+  selected images were fetched (none missing from its archive, no failed download; about 47 GB)
+  and decoded; none was unreadable, so the test set matches the selection exactly. Children:
+  median age 3 years; 1,918 PA, 972 AP and 1,568 frontal of unknown projection; 267 chest-abdomen.
+  Adults: median age 40; 4,162 PA, 167 AP and 10 unknown; 1,018 chest-abdomen. Machines: Siemens
+  5,588, Fujifilm 1,492, Philips 1,491, Konica Minolta 226.
+* **Decoder check 1 passed**: median brightness 0.43 for the 1,492 images inverted from MONOCHROME1
+  and 0.48 for the 7,305 others (gap 0.05, limit 0.15). The inverted images are exactly the
+  Fujifilm images (and exactly the post-processed ones), so the check also compares machines. It
+  is weak here: had all Fujifilm images been shown with the wrong polarity, their median would be
+  about 1 − 0.43 = 0.57, a gap of about 0.09, still under the limit. So check 2 is the polarity
+  check that counts. As an extra, label-free check (no rule changes), a second sheet shows 24
+  random Fujifilm images only (`data/processed/fora_contact_sheet_inverted.png`).
+* Check 2, the contact sheets: waiting for the account owner.
