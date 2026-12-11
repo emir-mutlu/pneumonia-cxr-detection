@@ -32,8 +32,11 @@ Upload a PNG or JPEG image, or pick one of the sample studies, to get:
 * the model's **validated performance** on its two training hospitals,
 * **Your hospital**: drop your own labelled X-rays (pneumonia / no pneumonia) to measure the
   model at your site (AUROC with 95 % CI, ROC curve) and set a local threshold for the
-  sensitivity you choose. The numbers are estimated on held-out halves. The profile applies to
-  every later study and can be downloaded for the API. The X-rays stay in your browser.
+  sensitivity you choose. Sensitivity and specificity come with 95 % confidence intervals, and
+  the page says how many pneumonia cases you need (at least 35 for a 90 % target) and warns when
+  there are fewer. Cases collected separately can be corrected to your hospital's pneumonia
+  share. Profiles are saved per hospital or X-ray machine, apply to every later study and can be
+  downloaded for the API. The X-rays stay in your browser.
 
 | Held-out test set | AUROC (95 % CI) | Sensitivity | Specificity |
 |---|---|---:|---:|

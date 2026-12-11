@@ -429,12 +429,14 @@
     const needed = requiredPositives(targetSensitivity);
     const warnings = [];
     if (nPos < needed) {
-      const consecutive = Math.ceil(needed / (sitePrevalence || prevalence) / 10) * 10;
+      const how = sitePrevalence == null
+        ? `about ${Math.ceil(needed / prevalence / 10) * 10} consecutive X-rays at this prevalence, or collect ` +
+          "cases separately and give the site prevalence"
+        : `${needed - nPos} more`; // the cases were already collected separately
       warnings.push(
         `Only ${nPos} pneumonia cases: the sensitivity this threshold reaches at the site is very ` +
           `uncertain. Label at least ${needed} pneumonia cases to pin it down to about +/-10 percentage points ` +
-          `(about ${consecutive} consecutive X-rays at this prevalence, or collect cases separately and ` +
-          "give the site prevalence).",
+          `(${how}).`,
       );
     }
     if (nNeg < MIN_PER_CLASS) {

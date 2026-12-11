@@ -86,6 +86,10 @@ def test_few_positives_warn_with_the_number_needed():
     assert "about 1170 consecutive X-rays" in r["warnings"][0]  # 35 / 0.03, rounded up to tens
     lo, hi = r["local"]["sensitivity_ci95"]
     assert hi - lo > 0.3  # 12 cases cannot pin the sensitivity down
+    # Collected separately already (an enriched sample): ask for the missing cases instead.
+    r = calibrate_site(probs, y, "few", 0.5, 0.9, n_boot=0, site_prevalence=0.01).report
+    asked = "at least 35 pneumonia cases to pin it down to about +/-10 percentage points (23 more)."
+    assert r["warnings"][0].endswith(asked)
     y = np.r_[np.ones(40, int), np.zeros(20, int)]  # enough cases, too few controls
     probs = sigmoid(rng.normal(0, 1, y.size) + 1.5 * y)
     r = calibrate_site(probs, y, "controls", model_threshold=0.5, n_boot=0).report

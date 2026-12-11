@@ -83,3 +83,24 @@ def test_strongest_region_uses_radiological_convention():
     heat[80, 10] = 1.0  # image left, bottom -> patient's right lower zone
     region = strongest_region(heat)
     assert (region["side"], region["zone"]) == ("right", "lower")
+
+
+def test_every_ui_string_exists_in_english_and_turkish():
+    """Each text the page shows comes from app.js's I18N table, in both languages."""
+    import re
+    from pathlib import Path
+
+    static = Path(__file__).resolve().parents[1] / "app" / "static"
+    js = (static / "app.js").read_text(encoding="utf-8")
+    table = js[js.index("const I18N = {") : js.index("\n};", js.index("const I18N = {"))]
+    key = re.compile(r"^    (\w+):", re.M)
+    en = set(key.findall(table[table.index("\n  en: {") : table.index("\n  tr: {")]))
+    tr = set(key.findall(table[table.index("\n  tr: {") :]))
+    assert len(en) > 200
+    # Turkish keeps nouns singular after a number, so it needs no "_one" variants.
+    assert {k for k in en - tr if not k.endswith("_one")} == set()
+    assert tr <= en
+    html = (static / "index.html").read_text(encoding="utf-8")
+    used = set(re.findall(r'data-i18n(?:-aria|-ph)?="(\w+)"', html))
+    used |= set(re.findall(r'\bt\("(\w+)"\)', js)) | set(re.findall(r'\btn\("(\w+)",', js))  # literal keys
+    assert used - en == set()

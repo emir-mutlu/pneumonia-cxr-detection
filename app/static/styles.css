@@ -240,7 +240,7 @@ button { cursor: pointer; }
 .kv { margin: 0; display: flex; flex-direction: column; }
 .kv > div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--border); }
 .kv > div:first-child { border-top: 0; }
-.kv dt { color: var(--muted); }
+.kv dt { color: var(--muted); flex-shrink: 0; max-width: 60%; }
 .kv dd { margin: 0; text-align: right; font-weight: 550; overflow-wrap: anywhere; }
 .study .kv { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 4px 12px; }
 .kv.compact > div { padding: 5px 0; }
@@ -377,6 +377,15 @@ button { cursor: pointer; }
   font-weight: 650; color: var(--good); overflow-wrap: anywhere;
 }
 .site-removed { margin-bottom: 8px; color: var(--warning-ink); }
+.site-saved { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 10px; }
+.site-saved .field { flex: 1; min-width: 0; }
+.site-card .site-saved .btn { width: auto; flex: none; }
+.site-switch { margin: 2px 0 6px; }
+.site-switch select { min-width: 0; max-width: 70%; }
+.site-add { margin-top: 10px; }
+/* a CI or a note under a value: second line, quieter */
+.ci { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.kv dd .ci { margin-top: 1px; white-space: nowrap; }
 .site-note {
   display: flex; gap: 8px; align-items: flex-start;
   font-size: 12.5px; color: var(--ink-2);
@@ -421,6 +430,10 @@ button { cursor: pointer; }
 }
 .field.inline { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
 .field.inline select { padding: 5px 8px; font-size: 13px; }
+.field input[aria-invalid="true"] { border-color: var(--critical); box-shadow: 0 0 0 1px var(--critical) inset; }
+.field .optional { font-weight: 500; }
+.prev-hint { align-self: end; padding-bottom: 2px; }
+.calib-need.ok { color: var(--good); }
 .calib-error {
   padding: 8px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
   background: var(--critical-bg); color: var(--critical);
@@ -475,6 +488,9 @@ button { cursor: pointer; }
 .roc .axis-title { fill: var(--muted); font-size: 11px; font-weight: 600; }
 .roc .area { fill: var(--accent-strong); opacity: 0.1; }
 .roc .curve { fill: none; stroke: var(--accent-strong); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.roc .ci { stroke-width: 1.5; stroke-linecap: round; opacity: 0.75; }
+.roc .ci.released { stroke: var(--series-2); }
+.roc .ci.local { stroke: var(--accent-strong); }
 .roc .pt { stroke: var(--surface); stroke-width: 2; }
 .roc .pt.released { fill: var(--series-2); }
 .roc .pt.local { fill: var(--accent-strong); }
@@ -497,6 +513,10 @@ button { cursor: pointer; }
 .key-dot { width: 9px; height: 9px; border-radius: 50%; margin: 0 3.5px; }
 .key-dot.released { background: var(--series-2); }
 .key-dot.local { background: var(--accent-strong); }
+.key-ci { position: relative; width: 16px; height: 9px; }
+.key-ci::before, .key-ci::after { content: ""; position: absolute; background: var(--ink-2); opacity: 0.75; border-radius: 1px; }
+.key-ci::before { left: 0; right: 0; top: 4px; height: 1.5px; }
+.key-ci::after { left: 7.25px; top: 0; bottom: 0; width: 1.5px; }
 
 @media (max-width: 680px) {
   .calib-classes, .calib-options, .calib-grid { grid-template-columns: 1fr; }

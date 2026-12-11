@@ -240,12 +240,18 @@ def calibrate_site(
     needed = required_positives(target_sensitivity)
     warnings = []
     if n_pos < needed:
-        consecutive = math.ceil(needed / (site_prevalence or prevalence) / 10) * 10
+        if site_prevalence is None:
+            consecutive = math.ceil(needed / prevalence / 10) * 10
+            how = (
+                f"about {consecutive} consecutive X-rays at this prevalence, or collect cases separately and "
+                "give the site prevalence"
+            )
+        else:  # the cases were already collected separately
+            how = f"{needed - n_pos} more"
         warnings.append(
             f"Only {n_pos} pneumonia cases: the sensitivity this threshold reaches at the site is very "
             f"uncertain. Label at least {needed} pneumonia cases to pin it down to about +/-10 percentage points "
-            f"(about {consecutive} consecutive X-rays at this prevalence, or collect cases separately and "
-            "give the site prevalence)."
+            f"({how})."
         )
     if n_neg < MIN_PER_CLASS:
         warnings.append(

@@ -89,6 +89,11 @@ Challenge 2018 (NIH Clinical Center, USA; adults). Patient-level splits; see
   that `pneumo predict --site-profile` and the API (`SITE_PROFILE`) apply. The live demo runs the
   same steps in the browser ("Your hospital"), without installing anything or uploading an
   image. A profile records the model it was fitted on and is refused by any other model.
+  The local sensitivity / specificity come with Wilson 95 % CIs, and the tool warns when there
+  are fewer pneumonia cases than a usable estimate needs (35 for a 0.90 target): at 3 %
+  prevalence, 200 consecutive X-rays hold about six. Cases collected separately are corrected
+  to the site's prevalence (`--site-prevalence`); X-ray machines can differ, so fit one profile
+  per machine.
   Simulated at both unseen hospitals, 500 local X-rays bring sensitivity back to about 90 %, at
   a specificity of about 0.30 (Vietnam) and 0.38 (Stanford). In the PadChest test the same
   simulation gives a median sensitivity of 0.88 at a specificity of 0.41.

@@ -36,6 +36,7 @@
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4.3l2 2.2H19a1.5 1.5 0 0 1 1.5 1.5v8.3A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   </svg>
 
@@ -192,13 +193,18 @@
 
       <h2 class="panel-title" data-i18n="site_title">Your hospital</h2>
       <div class="card site-card">
+        <p class="hint small site-removed no-print" id="site-removed" role="status" hidden></p>
         <div id="site-off" class="no-print">
           <p class="model-desc" data-i18n="site_off_text">The threshold was set at the training hospitals.</p>
-          <p class="hint small site-removed" id="site-removed" hidden data-i18n="site_removed">A saved profile belonged to another model and was removed.</p>
+          <div class="site-saved" id="site-saved" hidden>
+            <label class="field"><span data-i18n="site_saved">Saved profiles</span><select id="site-saved-select"></select></label>
+            <button type="button" class="btn" id="site-use" data-i18n="site_use">Use</button>
+          </div>
           <button type="button" class="btn primary" id="site-open"><svg class="icon"><use href="#i-target"/></svg><span data-i18n="site_open">Calibrate on your X-rays</span></button>
         </div>
         <div id="site-on" hidden>
           <p class="site-badge"><svg class="icon"><use href="#i-check"/></svg><span id="site-badge-text"></span></p>
+          <label class="field inline site-switch no-print" id="site-switch" hidden><span data-i18n="site_switch">Profile</span><select id="site-switch-select"></select></label>
           <dl class="kv compact">
             <div><dt data-i18n="site_threshold">Local threshold</dt><dd id="site-thr">–</dd></div>
             <div><dt data-i18n="site_expected">Expected sensitivity / specificity</dt><dd id="site-expected">–</dd></div>
@@ -207,7 +213,9 @@
           <div class="actions no-print">
             <button type="button" class="btn" id="site-details" data-i18n="site_details">Details</button>
             <button type="button" class="btn" id="site-turn-off" data-i18n="site_turn_off">Turn off</button>
+            <button type="button" class="btn" id="site-delete" data-i18n="site_delete">Delete</button>
           </div>
+          <button type="button" class="link-btn site-add no-print" id="site-add"><svg class="icon"><use href="#i-plus"/></svg><span data-i18n="site_add">Add a profile for another X-ray machine</span></button>
         </div>
       </div>
 
@@ -274,7 +282,7 @@
         <input type="file" id="calib-folder-input" webkitdirectory multiple hidden>
         <p class="hint" id="calib-skipped" hidden></p>
         <div class="calib-options">
-          <label class="field"><span data-i18n="calib_site">Hospital name</span><input type="text" id="calib-site" maxlength="40" autocomplete="off" spellcheck="false"></label>
+          <label class="field"><span data-i18n="calib_site">Profile name (hospital, X-ray machine)</span><input type="text" id="calib-site" maxlength="40" autocomplete="off" spellcheck="false" data-i18n-ph="calib_site_ph"></label>
           <label class="field"><span data-i18n="calib_target">Operating point</span>
             <select id="calib-target">
               <option value="0.95" data-i18n="target_95">Sensitivity 95 %</option>
@@ -284,8 +292,10 @@
               <option value="youden" data-i18n="target_youden">Balanced (Youden's J)</option>
             </select>
           </label>
+          <label class="field"><span><span data-i18n="calib_prev">Pneumonia share at your hospital (%)</span> <span class="optional" data-i18n="calib_optional">optional</span></span><input type="text" id="calib-prev" inputmode="decimal" maxlength="8" autocomplete="off" data-i18n-ph="calib_prev_ph" aria-describedby="calib-prev-hint"></label>
+          <p class="hint small prev-hint" id="calib-prev-hint" data-i18n="calib_prev_hint">Only if you collected the pneumonia cases separately (an enriched sample).</p>
         </div>
-        <p class="hint" id="calib-need" data-i18n="calib_need">Add at least 2 X-rays to each group.</p>
+        <p class="hint calib-need" id="calib-need" aria-live="polite"></p>
         <p class="calib-error" id="calib-error" role="alert" hidden></p>
         <p class="privacy-note"><svg class="icon"><use href="#i-lock"/></svg><span data-i18n="calib_privacy">Runs entirely in this browser.</span></p>
         <div class="calib-actions">
@@ -314,7 +324,8 @@
             <figcaption class="roc-legend">
               <span class="key"><span class="key-line"></span><span data-i18n="roc_curve">ROC curve on your X-rays</span></span>
               <span class="key"><span class="key-dot released"></span><span data-i18n="col_released">Released threshold</span></span>
-              <span class="key"><span class="key-dot local"></span><span data-i18n="roc_local">Local threshold (estimate)</span></span>
+              <span class="key"><span class="key-dot local"></span><span data-i18n="roc_local">Local threshold</span></span>
+              <span class="key"><span class="key-ci"></span><span data-i18n="roc_ci">Bars: 95 % CI</span></span>
             </figcaption>
           </figure>
           <div class="calib-table">
@@ -322,7 +333,7 @@
               <thead><tr><th></th><th id="res-col-released"></th><th id="res-col-local"></th></tr></thead>
               <tbody id="res-table"></tbody>
             </table>
-            <p class="hint small" data-i18n="res_heldout">Local column: fitted on one half of your X-rays and measured on the other, so it is not optimistic.</p>
+            <p class="hint small" id="res-local-note"></p>
             <label class="field inline" id="res-target-field"><span data-i18n="calib_target">Operating point</span>
               <select id="res-target">
                 <option value="0.95" data-i18n="target_95">Sensitivity 95 %</option>

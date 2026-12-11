@@ -99,14 +99,17 @@ A reading-room style viewer built for clinicians rather than ML engineers:
   two groups (pneumonia / no pneumonia). The page scores them on the device and reports the local
   AUROC with a bootstrap 95 % CI, a ROC curve, and the sensitivity, specificity, PPV, NPV and
   calibration error of the released threshold next to a local threshold for the chosen
-  sensitivity. The local numbers are estimated on held-out halves. "Use in this browser" applies
-  the resulting site profile to every later study: recalibrated probability, local threshold and
-  a note in the report. The profile JSON also works with `pneumo predict --site-profile` and the
-  API (`SITE_PROFILE`). It is a JavaScript port of `pneumo calibrate`, and the test suite checks
-  it against the Python implementation. On 400 RSNA test X-rays, the browser and the command
-  line gave the same AUROC (0.912) and the same Platt parameters and local threshold to six
-  decimals. Their held-out estimates differ slightly (sensitivity 0.89 vs 0.91) because each
-  draws its own random halves.
+  sensitivity. Sensitivity and specificity come with Wilson 95 % CIs, drawn as bars on the ROC
+  curve. The page says how many pneumonia cases the chosen operating point needs (at least 35 at a
+  90 % target, for about ±10 points) and warns, with the numbers, when there are fewer. Cases
+  collected separately (an enriched sample) are corrected to the hospital's real pneumonia share.
+  "Use in this browser" saves the site profile and applies it to every later study: recalibrated
+  probability, local threshold and a note in the report. Profiles are kept per hospital or X-ray
+  machine, with a switch between them. The profile JSON also works with
+  `pneumo predict --site-profile` and the API (`SITE_PROFILE`). It is a JavaScript port of
+  `pneumo calibrate`, and the test suite checks it against the Python implementation. On 400 RSNA
+  test X-rays, the browser and the command line gave the same AUROC (0.912) and the same Platt
+  parameters and local threshold to six decimals.
 * **Workflow**: PNG / JPEG / DICOM upload, drag & drop or paste, sample studies with reference
   labels, copy-to-clipboard report, a print layout, English / Turkish and light / dark themes.
 
@@ -511,12 +514,31 @@ runs the same steps in the browser (**Your hospital → Calibrate on your X-rays
 saves the same profile file. A profile records the model it was fitted on, and the predictor
 refuses to apply it to another model.
 
-`calibrate` reports the local AUROC with a 95 % CI, the sensitivity / specificity of the released
-threshold at that site, and those of a locally fitted operating point (Platt recalibration +
-threshold for the target sensitivity), estimated on held-out halves so the numbers are not
-optimistic. It warns when fewer than 30 cases of either class are available. Simulated at the
-two hospitals the model never saw, with local samples drawn from their own training and
-validation splits and results measured on their test splits:
+`calibrate` reports the local AUROC with a 95 % CI, and the sensitivity / specificity of the
+released threshold and of a locally fitted operating point (Platt recalibration + threshold for
+the target sensitivity), each counted on the labelled X-rays with a Wilson 95 % CI. A threshold
+set for a target sensitivity depends only on the pneumonia cases, so given that threshold the
+counts are binomial. In simulation (`scripts/site_calibration_coverage.py`) these CIs covered the
+sensitivity and specificity the threshold then reached on the rest of the hospital's X-rays
+93–98 % of the time (89–96 % for Youden's J). CIs on two-fold held-out estimates, the method used
+before, covered the specificity only 34–41 % of the time on consecutive samples.
+
+How many cases? Pneumonia is rare: in the PadChest test (a Spanish hospital) about 3 % of the
+X-rays show it, so 200 consecutive X-rays hold about six cases. In the simulation, a threshold
+fitted on such a sample reached a sensitivity anywhere from 0.44 to 0.99 on the rest of the
+hospital's X-rays (middle 95 % of samples, released model). `calibrate` therefore warns when there
+are fewer pneumonia cases than needed to pin the sensitivity down to about ±10 points (Buderer's
+formula: 35 at a 0.90 target, 97 for Youden's J, never below 30), with the number of consecutive
+X-rays that would take, and when there are fewer than 30 X-rays without pneumonia. A hospital can
+instead collect cases separately (an enriched sample, e.g. 50 cases and 150 controls) and give its
+real prevalence: `--site-prevalence 0.03` moves the Platt intercept and the threshold by the
+prior-odds shift, so every decision stays the same, and reports PPV, NPV and the calibration error
+at that prevalence. X-ray machines differ: in the PadChest test the released model reached AUROC
+0.72 on Imaging Dynamics X-rays (only 47 cases, 1.4 % of them pneumonia) and 0.77 on Philips
+X-rays (3.7 %). So fit one profile per machine; the demo keeps several and switches between them.
+
+Simulated at the two hospitals the model never saw, with local samples drawn from their own
+training and validation splits and results measured on their test splits:
 
 | Unseen hospital | Sensitivity, released threshold | After recalibration on 500 local X-rays (median, 10–90 % of samples) |
 |---|---|---|
