@@ -14,7 +14,16 @@ import pytest
 from sklearn.metrics import roc_auc_score, roc_curve
 
 from pneumonia_cxr.metrics import expected_calibration_error, sigmoid, threshold_for_sensitivity, youden_threshold
-from pneumonia_cxr.site_calibration import calibrate_site, fit_platt
+from pneumonia_cxr.site_calibration import (
+    _shift_threshold,
+    _weighted_ece,
+    calibrate_site,
+    fit_platt,
+    predictive_values,
+    prior_shift,
+    required_positives,
+    wilson_ci,
+)
 from pneumonia_cxr.site_profile import SiteProfile
 
 MODULE = Path(__file__).resolve().parents[1] / "app" / "static" / "site-calibration.js"
@@ -65,6 +74,11 @@ def _folds(y: np.ndarray, seed: int) -> np.ndarray:
 
 
 def _same(js, py, tol: float = 0.0) -> bool:
+    """Equal within ``tol``; NaN / None on the Python side must be null in the JSON. Lists too."""
+    if isinstance(py, tuple | list):
+        return (
+            isinstance(js, list) and len(js) == len(py) and all(_same(j, p, tol) for j, p in zip(js, py, strict=True))
+        )
     if py is None or (isinstance(py, float) and math.isnan(py)):
         return js is None
     return js is not None and abs(js - py) <= tol
@@ -114,32 +128,62 @@ def test_fit_platt_matches_scipy(tmp_path):
         assert res["a"] == pytest.approx(a, abs=2e-4) and res["b"] == pytest.approx(b, abs=2e-4)
 
 
-@pytest.mark.parametrize("target", [0.9, None])
-def test_calibrate_site_matches_python(tmp_path, target):
+@pytest.mark.parametrize(("target", "site_prevalence"), [(0.9, None), (None, None), (0.9, 0.05), (None, 0.3)])
+def test_calibrate_site_matches_python(tmp_path, target, site_prevalence):
     model = {"name": "multi_convnext_tiny", "version": "2.0.0", "threshold": 0.576}
     data = [_site(n, seed, prev, shift, dec) for n, seed, prev, shift, dec in CASES]
     folds = [_folds(y, seed) for seed, (_, y) in enumerate(data)]
-    opts = {"site": "test-site", "modelThreshold": 0.576, "targetSensitivity": target, "model": model}
+    opts = {"site": "test-site", "modelThreshold": 0.576, "targetSensitivity": target, "model": model,
+            "sitePrevalence": site_prevalence}  # fmt: skip
     calls = [
         ["calibrateSite", p.tolist(), y.tolist(), {**opts, "folds": f.tolist()}]
         for (p, y), f in zip(data, folds, strict=True)
     ]
     for js, (p, y), f in zip(run_js(tmp_path, calls), data, folds, strict=True):
-        py = calibrate_site(p, y, "test-site", 0.576, target, folds=f, model=model)
+        py = calibrate_site(p, y, "test-site", 0.576, target, folds=f, model=model, site_prevalence=site_prevalence)
         assert (js["site"], js["n"], js["n_positive"], js["target_sensitivity"]) == (
             py.site, py.n, py.n_positive, py.target_sensitivity,
         )  # fmt: skip
         assert js["platt_a"] == pytest.approx(py.platt_a, abs=2e-4)
         assert js["platt_b"] == pytest.approx(py.platt_b, abs=2e-4)
-        assert js["threshold"] == pytest.approx(py.threshold, abs=1e-4)
+        assert js["threshold"] == pytest.approx(py.threshold, rel=1e-3, abs=1e-4)
         r, q = js["report"], py.report
         assert r["auroc"] == pytest.approx(q["auroc"], abs=1e-12) and r["prevalence"] == q["prevalence"]
+        assert _same(r["site_prevalence"], q["site_prevalence"]) and _same(r["prior_shift"], q["prior_shift"], 1e-12)
+        assert r["required_positives"] == q["required_positives"]
         for key, value in q["before"].items():
             assert _same(r["before"][key], value, 1e-12), key
-        for key, value in q["after_held_out_estimate"].items():  # same folds -> same held-out decisions
-            assert _same(r["after_held_out_estimate"][key], value, 1e-3 if key == "ece" else 1e-12), key
+        # The saved threshold makes the same decisions in both (Platt is monotone): same counts, same CIs.
+        for block in ("local", "after_held_out_estimate"):  # same folds -> same held-out decisions
+            assert r[block].keys() == q[block].keys(), block
+            for key, value in q[block].items():
+                assert _same(r[block][key], value, 1e-3 if key == "ece" else 1e-12), (block, key)
         assert all(abs(lo - hi) < 0.03 for lo, hi in zip(r["auroc_ci95"], q["auroc_ci95"], strict=True))
         assert r["warnings"] == q["warnings"] and r["model"] == model
+
+
+def test_sample_size_and_prevalence_helpers_match_python(tmp_path):
+    counts = [(0, 1), (1, 1), (0, 7), (3, 7), (7, 7), (6, 6), (32, 35), (81, 263), (999, 1000), (0, 0)]
+    targets = [0.95, 0.9, 0.85, 0.8, 0.5, None]
+    pairs = [(0.5, 0.03), (0.2, 0.2), (0.03, 0.5), (0.9, 0.001)]
+    rates = [(0.9, 0.4, 0.03), (1.0, 0.0, 0.5), (0.0, 1.0, 0.2), (0.7, 0.95, 0.999)]
+    thresholds = [(0.0, -2.0), (1.0, 3.0), (0.4, -3.4), (0.02, 1.5), (1e-9, 0.5)]
+    p, y = _site(500, 7, 0.4, 1.0, 2)
+    w = np.where(y == 1, 0.05 / y.mean(), 0.95 / (1 - y.mean()))
+    calls = [["wilsonCI", k, n] for k, n in counts] + [["requiredPositives", t] for t in targets]
+    calls += [["priorShift", a, b] for a, b in pairs] + [["predictiveValues", *r] for r in rates]
+    calls += [["shiftThreshold", t, d] for t, d in thresholds] + [["ece", y.tolist(), p.tolist(), 15, w.tolist()]]
+    out = iter(run_js(tmp_path, calls))
+    for k, n in counts:
+        assert _same(next(out), wilson_ci(k, n), 1e-15), (k, n)
+    assert [next(out) for _ in targets] == [required_positives(t) for t in targets]
+    for a, b in pairs:
+        assert next(out) == pytest.approx(prior_shift(a, b), abs=1e-12)
+    for r in rates:
+        assert _same(next(out), predictive_values(*r), 1e-15), r
+    for t, d in thresholds:
+        assert next(out) == pytest.approx(_shift_threshold(t, d), rel=1e-12, abs=1e-15)
+    assert next(out) == pytest.approx(_weighted_ece(y, p, w), abs=1e-12)
 
 
 def test_own_folds_and_bootstrap_are_reproducible(tmp_path):

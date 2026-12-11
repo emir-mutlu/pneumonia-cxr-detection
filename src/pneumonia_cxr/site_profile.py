@@ -30,6 +30,13 @@ def model_id(meta: dict) -> dict:
 
 @dataclass
 class SiteProfile:
+    """Platt recalibration and local threshold for one site: a hospital, or one X-ray machine of it.
+
+    For an enriched labelled sample (``report["site_prevalence"]`` set), ``platt_b`` and
+    ``threshold`` already include the correction to the site's real prevalence, so applying a
+    profile never needs the report.
+    """
+
     site: str
     platt_a: float
     platt_b: float

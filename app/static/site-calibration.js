@@ -9,8 +9,12 @@
  *   2. Platt scaling, sigmoid(a * logit + b), lightly L2-regularised towards (1, 0);
  *   3. a local threshold for a target sensitivity (or Youden's J), read off the ROC curve built
  *      exactly as scikit-learn builds it;
- *   4. an honest estimate from two-fold stratified cross-fitting;
- *   5. a profile with the same fields as SiteProfile, so `pneumo predict --site-profile` and the
+ *   4. the sensitivity / specificity that threshold reaches on the labelled X-rays, with Wilson
+ *      95 % CIs, the number of pneumonia cases a usable estimate needs, and a calibration error
+ *      from two-fold stratified cross-fitting;
+ *   5. for an enriched sample (cases collected separately), a correction of the probabilities,
+ *      threshold, PPV / NPV and calibration error to the hospital's real prevalence;
+ *   6. a profile with the same fields as SiteProfile, so `pneumo predict --site-profile` and the
  *      REST API (SITE_PROFILE) load it unchanged.
  * tests/test_site_calibration_js.py checks the results against the Python implementation.
  *
@@ -21,6 +25,8 @@
   else root.SiteCalibration = factory();
 })(typeof self !== "undefined" ? self : this, function () {
   const MIN_PER_CLASS = 30; // below this, CIs are too wide to act on
+  const MARGIN = 0.1; // half-width of the 95 % CI a local sensitivity estimate should reach
+  const Z95 = 1.959963984540054; // standard normal 97.5 % quantile
   const EPS = 1e-6;
 
   const clip = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -34,6 +40,46 @@
 
   function sigmoid(z) {
     return 1 / (1 + Math.exp(-clip(z, -60, 60)));
+  }
+
+  /* Wilson score 95 % CI of the proportion k / n (sound for small n and near 0 or 1). */
+  function wilsonCI(k, n, z = Z95) {
+    if (!(n > 0)) return [NaN, NaN];
+    const p = k / n;
+    const zz = z * z;
+    const denom = 1 + zz / n;
+    const center = (p + zz / (2 * n)) / denom;
+    const half = (z * Math.sqrt((p * (1 - p)) / n + zz / (4 * n * n))) / denom;
+    return [k === 0 ? 0 : Math.max(0, center - half), k === n ? 1 : Math.min(1, center + half)];
+  }
+
+  /* Pneumonia cases needed for a 95 % CI of about +/-margin around the target sensitivity:
+   * Buderer's n = z^2 s (1 - s) / margin^2 (35 at s = 0.90), at least MIN_PER_CLASS. Youden's J
+   * fixes no sensitivity in advance, so it takes the worst case s = 0.5. */
+  function requiredPositives(targetSensitivity, margin = MARGIN) {
+    const s = targetSensitivity == null ? 0.5 : Number(targetSensitivity);
+    return Math.max(MIN_PER_CLASS, Math.ceil((Z95 * Z95 * s * (1 - s)) / (margin * margin)));
+  }
+
+  /* Logit offset that moves probabilities calibrated at the sample prevalence to the site's
+   * prevalence when only the class mix differs (Saerens et al., 2002). */
+  function priorShift(samplePrevalence, sitePrevalence) {
+    return logit(sitePrevalence) - logit(samplePrevalence);
+  }
+
+  /* [PPV, NPV] at a prevalence from sensitivity and specificity (Bayes' rule). */
+  function predictiveValues(sensitivity, specificity, prevalence) {
+    const tp = sensitivity * prevalence;
+    const fp = (1 - specificity) * (1 - prevalence);
+    const tn = specificity * (1 - prevalence);
+    const fn = (1 - sensitivity) * prevalence;
+    return [safeDiv(tp, tp + fp), safeDiv(tn, tn + fn)];
+  }
+
+  /* The threshold on prior-shifted probabilities that makes the same decisions. */
+  function shiftThreshold(threshold, delta) {
+    if (threshold <= 0 || threshold >= 1) return threshold; // "everyone" / "no one" at any prevalence
+    return sigmoid(Math.log(threshold / (1 - threshold)) + delta);
   }
 
   /* Seeded PRNG (mulberry32): reproducible folds and bootstrap samples. */
@@ -192,22 +238,28 @@
     return weightedAuroc(y, tieGroups(p), null);
   }
 
-  /* ECE with 15 equal-width bins, as numpy.digitize(p, linspace(0, 1, 16)[1:-1]) assigns them. */
-  function ece(y, p, nBins = 15) {
+  /* ECE with 15 equal-width bins, as numpy.digitize(p, linspace(0, 1, 16)[1:-1]) assigns them.
+   * With `weights`, each image counts with its weight (an enriched sample reweighted to the
+   * site's prevalence). */
+  function ece(y, p, nBins = 15, weights = null) {
     const step = 1 / nBins;
     const count = new Float64Array(nBins), sumY = new Float64Array(nBins), sumP = new Float64Array(nBins);
+    let total = 0;
     for (let i = 0; i < p.length; i++) {
       let b = 0;
       while (b < nBins - 1 && p[i] >= (b + 1) * step) b++;
-      count[b] += 1;
-      sumY[b] += y[i];
-      sumP[b] += p[i];
+      const w = weights ? weights[i] : 1;
+      count[b] += w;
+      sumY[b] += w * y[i];
+      sumP[b] += w * p[i];
+      total += w;
     }
     let e = 0;
     for (let b = 0; b < nBins; b++) {
-      if (count[b]) e += Math.abs(sumY[b] / count[b] - sumP[b] / count[b]) * (count[b] / p.length);
+      if (!count[b]) continue;
+      e += weights ? Math.abs(sumY[b] - sumP[b]) : Math.abs(sumY[b] / count[b] - sumP[b] / count[b]) * (count[b] / p.length);
     }
-    return e;
+    return weights ? e / total : e;
   }
 
   function binaryMetrics(y, p, threshold) {
@@ -287,7 +339,8 @@
    * Fit a site profile on local, labelled outputs of the released model (calibrate_site).
    * probs: released-model probabilities (temperature-scaled); labels: 1 = pneumonia.
    * options: site, modelThreshold, targetSensitivity (null = Youden's J), seed, nBoot, folds,
-   * model ({name, version, threshold}: stored so the profile is never applied to another model).
+   * model ({name, version, threshold}: stored so the profile is never applied to another model),
+   * sitePrevalence (the hospital's real prevalence, for an enriched sample; null = the sample's).
    */
   function calibrateSite(probs, labels, options = {}) {
     const {
@@ -298,6 +351,7 @@
       nBoot = 1000,
       folds = null,
       model = null,
+      sitePrevalence = null,
     } = options;
     if (!isNum(modelThreshold)) throw new Error("modelThreshold is required.");
     if (probs.length !== labels.length) throw new Error("probs and labels differ in length.");
@@ -309,9 +363,16 @@
     for (let i = 0; i < n; i++) nPos += y[i];
     const nNeg = n - nPos;
     if (Math.min(nPos, nNeg) < 2) throw new Error("Need both pneumonia and non-pneumonia cases to calibrate a site.");
+    if (sitePrevalence != null && !(isNum(sitePrevalence) && sitePrevalence > 0 && sitePrevalence < 1)) {
+      throw new Error("sitePrevalence must be between 0 and 1 (exclusive).");
+    }
     const z = Float64Array.from(p, logit);
+    const prevalence = nPos / n;
+    // Importance weights that turn the sample's class mix into the site's.
+    const weights = sitePrevalence == null ? null
+      : Float64Array.from(y, (v) => (v ? sitePrevalence / prevalence : (1 - sitePrevalence) / (1 - prevalence)));
 
-    // Honest estimate: two-fold stratified cross-fitting of Platt scaling + threshold.
+    // Two-fold stratified cross-fitting: Platt + threshold fitted on one half, scored on the other.
     let fold;
     if (folds == null) {
       fold = stratifiedFolds(y, seed);
@@ -333,33 +394,65 @@
       }
       const { a, b } = fitPlatt(fit.map((i) => z[i]), fitY);
       const thr = chooseThreshold(fitY, fit.map((i) => sigmoid(a * z[i] + b)), targetSensitivity);
-      for (const i of held) {
-        oofProb[i] = sigmoid(a * z[i] + b);
-        oofPred[i] = oofProb[i] >= thr ? 1 : 0;
-      }
+      for (const i of held) oofPred[i] = sigmoid(a * z[i] + b) >= thr ? 1 : 0;
+      // This half's Platt fit absorbed its own class mix.
+      const bSite = sitePrevalence == null ? b : b + priorShift(fitPos / fit.length, sitePrevalence);
+      for (const i of held) oofProb[i] = sigmoid(a * z[i] + bSite);
     }
     const heldOut = binaryMetrics(y, oofPred, 0.5);
 
-    const { a, b } = fitPlatt(z, y);
-    const threshold = chooseThreshold(y, Float64Array.from(z, (v) => sigmoid(a * v + b)), targetSensitivity);
+    const { a, b: bSample } = fitPlatt(z, y);
+    const pLocal = Float64Array.from(z, (v) => sigmoid(a * v + bSample));
+    const thrSample = chooseThreshold(y, pLocal, targetSensitivity);
+    const local = binaryMetrics(y, pLocal, thrSample); // the saved threshold, measured on the sample
+    // An enriched sample: same decisions, probabilities for the site's real class mix.
+    const shift = sitePrevalence == null ? null : priorShift(prevalence, sitePrevalence);
+    const b = shift == null ? bSample : bSample + shift;
+    const threshold = shift == null ? thrSample : shiftThreshold(thrSample, shift);
     const before = binaryMetrics(y, p, modelThreshold);
     const ci = nBoot ? bootstrapAurocCI(y, p, { nBoot }) : [NaN, NaN];
 
-    const keys = ["sensitivity", "specificity", "ppv", "npv"];
-    const pick = (m) => Object.fromEntries(keys.map((k) => [k, m[k]]));
+    const summary = (m, probsForEce, withCi = true) => {
+      const out = { sensitivity: m.sensitivity, specificity: m.specificity, ppv: m.ppv, npv: m.npv };
+      if (sitePrevalence == null) {
+        out.ece = ece(y, probsForEce);
+      } else {
+        [out.ppv, out.npv] = predictiveValues(m.sensitivity, m.specificity, sitePrevalence);
+        out.ece = ece(y, probsForEce, 15, weights);
+      }
+      if (withCi) {
+        out.sensitivity_ci95 = wilsonCI(m.tp, m.tp + m.fn);
+        out.specificity_ci95 = wilsonCI(m.tn, m.tn + m.fp);
+      }
+      return out;
+    };
+    const needed = requiredPositives(targetSensitivity);
     const warnings = [];
-    if (Math.min(nPos, nNeg) < MIN_PER_CLASS) {
+    if (nPos < needed) {
+      const consecutive = Math.ceil(needed / (sitePrevalence || prevalence) / 10) * 10;
       warnings.push(
-        `Only ${nPos} pneumonia and ${nNeg} other cases: estimates are very uncertain. ` +
-          `Collect at least ${MIN_PER_CLASS} of each, ideally several hundred images.`,
+        `Only ${nPos} pneumonia cases: the sensitivity this threshold reaches at the site is very ` +
+          `uncertain. Label at least ${needed} pneumonia cases to pin it down to about +/-10 percentage points ` +
+          `(about ${consecutive} consecutive X-rays at this prevalence, or collect cases separately and ` +
+          "give the site prevalence).",
+      );
+    }
+    if (nNeg < MIN_PER_CLASS) {
+      warnings.push(
+        `Only ${nNeg} cases without pneumonia: the specificity is very uncertain. ` +
+          `Label at least ${MIN_PER_CLASS}, ideally several hundred.`,
       );
     }
     const report = {
       auroc: before.auroc,
       auroc_ci95: ci,
       prevalence: before.prevalence,
-      before: { threshold: modelThreshold, ...pick(before), ece: before.ece },
-      after_held_out_estimate: { ...pick(heldOut), ece: ece(y, oofProb) },
+      site_prevalence: sitePrevalence == null ? null : sitePrevalence,
+      prior_shift: shift,
+      before: { threshold: modelThreshold, ...summary(before, p) },
+      local: summary(local, oofProb), // ECE of the cross-fitted (out-of-half) probabilities
+      after_held_out_estimate: summary(heldOut, oofProb, false),
+      required_positives: needed,
       warnings,
     };
     if (model) report.model = model;
@@ -389,6 +482,11 @@
     } catch (e) {
       throw Object.assign(new Error("The file is not valid JSON."), { code: "json" });
     }
+    return profileFrom(data);
+  }
+
+  /* A site profile with the fields SiteProfile has, from parsed JSON (or a stored object). */
+  function profileFrom(data) {
     const ok =
       data && typeof data === "object" && isNum(data.platt_a) && isNum(data.platt_b) &&
       isNum(data.threshold) && data.threshold >= 0 && data.threshold <= 1;
@@ -423,8 +521,15 @@
 
   return {
     MIN_PER_CLASS,
+    MARGIN,
+    Z95,
     logit,
     sigmoid,
+    wilsonCI,
+    requiredPositives,
+    priorShift,
+    predictiveValues,
+    shiftThreshold,
     fitPlatt,
     rocCurve,
     youdenThreshold,
@@ -437,6 +542,7 @@
     calibrateSite,
     applyProfile,
     parseProfile,
+    profileFrom,
     fitsModel,
   };
 });

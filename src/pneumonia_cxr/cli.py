@@ -240,9 +240,18 @@ def calibrate(
     images_dir: Path = typer.Option(Path("."), exists=True, file_okay=False, help="Folder the `file` paths are in."),
     model_dir: Path = typer.Option(MODELS),
     target_sensitivity: float = typer.Option(0.90, help="Local threshold for this sensitivity; 0 = Youden's J."),
+    site_prevalence: float | None = typer.Option(
+        None,
+        help="Real pneumonia prevalence at the site (e.g. 0.03), if the labelled X-rays are an enriched "
+        "sample (pneumonia cases collected separately). Probabilities, PPV and NPV are then corrected to it.",
+    ),
     out: Path | None = typer.Option(None, help="Default: site_profiles/<site>.json"),
 ) -> None:
-    """Validate and recalibrate the released model on a new hospital's own labelled X-rays."""
+    """Validate and recalibrate the released model on a new hospital's own labelled X-rays.
+
+    When a hospital has several X-ray machines, fit one profile per machine (one --site each):
+    the machine matters even inside one hospital (README, section 6).
+    """
     import pandas as pd
     from tqdm import tqdm
 
@@ -250,6 +259,8 @@ def calibrate(
     from .site_calibration import calibrate_site, format_report
     from .site_profile import model_id
 
+    if site_prevalence is not None and not 0 < site_prevalence < 1:
+        raise typer.BadParameter("--site-prevalence must be between 0 and 1, e.g. 0.03 for 3 %")
     table = pd.read_csv(labels_csv)
     missing = {"file", "label"} - set(table.columns)
     if missing:
@@ -266,6 +277,7 @@ def calibrate(
         predictor.model_threshold,
         target_sensitivity or None,
         model=model_id(predictor.meta),
+        site_prevalence=site_prevalence,
     )
     path = profile.save(out or Path("site_profiles") / f"{site}.json")
     typer.echo(f"{format_report(profile)}\nSaved {path}. Use it with: pneumo predict IMAGE --site-profile {path}")
