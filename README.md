@@ -10,42 +10,59 @@
 ![ONNX](https://img.shields.io/badge/ONNX_Runtime-served-005CED)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-* **One model, two hospitals**: AUROC **0.990** on pediatric X-rays (Guangzhou) and **0.890** on
-  adult X-rays (NIH), with patient-level splits and patient-clustered bootstrap 95 % CIs.
-* **External validation exposes domain shift**: models trained on children alone drop to AUROC
-  0.77–0.84 on adults and their specificity collapses to 0.20–0.46. Multi-source training fixes it
-  without losing pediatric performance.
-* **A third hospital keeps it honest**: on 1,397 children from Vietnam (VinDr-PCXR, never used for
-  training or tuning) the released model drops to AUROC **0.746**, and its threshold catches only
-  7 % of pneumonia cases. Models trained on Chinese children transfer *worse* to Vietnamese
-  children (0.59–0.66) than models trained on US adults (0.71–0.73). Even inside that hospital,
-  X-rays from its minority imaging systems drop the released model to chance (AUROC 0.48 vs
-  0.75 on the main system). A new site needs its own data, operating point and per-device check.
-* **A fourth hospital, US adults**: on 1,615 Stanford patients (CheXpert, never used for training
-  or tuning) the released model reaches AUROC **0.763**, and **0.935** against X-rays with no
-  finding: most errors are other lung findings (edema, effusion, consolidation) that the reports
-  did not call pneumonia. Adult training data is what transfers: every ConvNeXt trained with
-  adults scores 0.75–0.77 there, every one without them 0.61–0.62, and adding Vietnamese
-  children does not help.
-* **Local data and a per-site threshold close most of that gap, at both hospitals**: adding a
-  hospital's own training split raises its AUROC from 0.746 to **0.833** in Vietnam (sensitivity
-  7 % → **74 %**) and from 0.763 to **0.842** at Stanford (sensitivity 40 % → **71 %**), while the
-  other hospitals stay within their CIs. At Stanford the gain comes from telling pneumonia apart
-  from look-alikes such as edema (0.60 → 0.79): the model learns that hospital's own definition.
-  The cost: Grad-CAM localisation drops from 77 % to 69–72 %.
-* **Training tricks did not replace data** (negative result, leave-one-hospital-out over four
-  hospitals): hospital-balanced sampling plus strong exposure / noise / marker augmentation moved
-  unseen-hospital AUROC by −0.023 to +0.027 (mean +0.002); a two-model ensemble by +0.008. What
-  works without retraining is **local recalibration**: `pneumo calibrate` takes a new hospital's
-  labelled X-rays and sets its own operating point. Simulated at both unseen hospitals, it lifts
-  sensitivity from 0.07 to ≈0.89 in Vietnam and from 0.40 to ≈0.91 at Stanford. The live demo
-  runs the same steps in the browser, so a hospital can check the model on its own X-rays
-  without installing anything or uploading an image.
+Trained on public X-rays from two hospitals (children in Guangzhou, adults at the NIH) and
+**tested at four hospitals it never saw**: in Vietnam, at Stanford, in Spain and in Turkey. The
+last two were **pre-registered tests, opened once**: models frozen, and questions and decision
+rules committed before any of their images were downloaded. AUROC on each test set (1.0 = perfect
+ranking, 0.5 = chance):
+
+| Test set | Released demo model (ConvNeXt-T, public data) | RAD-DINO 448, public data (demo candidate) | RAD-DINO 448, four hospitals (not published) |
+|---|---:|---:|---:|
+| Guangzhou children | 0.990 | 0.995 | 0.993 |
+| NIH adults | 0.890 | 0.899 | 0.898 |
+| Vietnam children | 0.746 † | 0.808 † | 0.844 |
+| Stanford adults | 0.763 † | 0.802 † | 0.875 |
+| Spain adults, pre-registered | 0.779 † | not tested | 0.833 † |
+| Turkey children, pre-registered | 0.829 † | 0.905 † | 0.909 † |
+| Turkey adults, pre-registered | 0.941 † | 0.967 † | 0.968 † |
+
+† A hospital the model never saw in training; the other values are held-out test X-rays from a
+hospital it trained on. The public-data RAD-DINO was trained after the Spanish test had been
+opened. RAD-DINO's label-free pre-training saw the NIH, Stanford and Spanish images but never their
+labels; no model had seen the Turkish images in any form. 95 % CIs and details: [Results](#results).
+
+* **A stronger public model, confirmed at a new hospital.** RAD-DINO 448, a chest X-ray foundation
+  model fine-tuned here on the same public data as the released model, beats it on all six test
+  sets it was scored on. The pre-registered Turkish test confirmed it on images no model had seen
+  in any form:
+  +0.076 AUROC for children (95 % CI +0.063 to +0.090) and +0.026 for adults (+0.016 to +0.038).
+  It is the demo candidate; the demo keeps the released model until RAD-DINO runs fast enough in
+  the browser (today 7 s per X-ray, against 0.4 s).
+* **Local models trained on more hospitals are stronger at those hospitals (weights not
+  published).** Models trained on children alone do poorly on adults (AUROC 0.77–0.84); training
+  on both fixed that without losing children. Adding a hospital's own training data lifts that
+  hospital again: Vietnam 0.746 → 0.833 (sensitivity 7 % → 74 %) and Stanford 0.763 → 0.842
+  (40 % → 71 %) with ConvNeXt, 0.844 and 0.875 with RAD-DINO 448. The strongest local model,
+  RAD-DINO 448 on four hospitals, also reached 0.833 in Spain (released model: 0.779) and
+  0.909 / 0.968 in Turkey, two hospitals it never saw. Its weights stay unpublished, because the
+  terms of the restricted data (PhysioNet, Stanford) do not clearly allow sharing models trained
+  on them. Little is lost at a new hospital: in Turkey the public-data RAD-DINO came within 0.004
+  AUROC of it (95 % CIs include zero).
+* **A weakness found, measured and fixed: the threshold does not travel.** At every new hospital
+  the released model still ranks cases well above chance (AUROC 0.75–0.94), but its one threshold,
+  chosen on the training hospitals, catches only 7–50 % of pneumonia cases there. **Local
+  recalibration** fixes this without retraining: `pneumo calibrate`, and the same steps in the
+  live demo's "Your hospital" panel, set a hospital's own operating point from its labelled
+  X-rays. Simulated with 500 local X-rays, the released model's median sensitivity returns to
+  0.88–0.91 at all four unseen hospitals, at a specificity of 0.30–0.86. The panel runs on the
+  device, never uploads an image, and warns when there are too few pneumonia cases (about 35 are
+  needed for ±10 points).
 * **Explainability measured, not just shown**: Grad-CAM peaks land inside radiologist boxes in
   **77 %** of cases (random point: 12 %). The 2020-style CNN reaches 90 % accuracy but scores
   **8 %**, worse than random. It was right for the wrong reasons.
 * **Leakage found and fixed**: RSNA's 29,684 "patients" are really images of only **12,233
-  patients**; splits use the true NIH patient id.
+  patients**; splits use the true NIH patient id, and every 95 % CI comes from a
+  patient-clustered bootstrap.
 * **Runs in the browser, privately**: Grad-CAM is derived in closed form and compiled into the
   ONNX graph, so the [live demo](https://huggingface.co/spaces/emir-mutlu/pneumonia-cxr-detection)
   computes the probability and the heatmap with ONNX Runtime Web on the visitor's device. No
@@ -53,6 +70,13 @@
 * **Deployable**: 57 MB ONNX model (fp16-stored weights, fp32 compute, identical AUROC),
   ~30 ms per image on CPU, torch-free FastAPI + Docker service, and a clinical-style web viewer
   (English / Turkish).
+* **What did not help is reported too**: hospital-balanced sampling with strong augmentation
+  (mean +0.002 AUROC at unseen hospitals), two-model ensembles (+0.008), about 10,000 extra
+  look-alike negatives (Stanford −0.016) and an adaptation to Vietnamese children (no gain for
+  children in Turkey). The remaining errors are explained: at Stanford the released model
+  separates pneumonia from X-rays with no finding at AUROC 0.935, so most of its mistakes are
+  look-alike findings (edema, effusion, consolidation), and in Vietnam X-rays from the hospital's
+  minority imaging systems drop it to chance (0.48, against 0.75 on the main system).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="reports/figures/demo_dark.png">
