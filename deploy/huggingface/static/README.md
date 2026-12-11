@@ -38,6 +38,9 @@ Upload a PNG or JPEG image, or pick one of the sample studies, to get:
   share. Profiles are saved per hospital or X-ray machine, apply to every later study and can be
   downloaded for the API. The X-rays stay in your browser.
 
+The model in this demo on test sets from six hospitals (AUROC: 1.0 = perfect ranking, 0.5 =
+chance):
+
 | Held-out test set | AUROC (95 % CI) | Sensitivity | Specificity |
 |---|---|---:|---:|
 | Kermany, pediatric (Guangzhou) | 0.990 (0.982–0.995) | 0.995 | 0.838 |
@@ -48,11 +51,19 @@ Upload a PNG or JPEG image, or pick one of the sample studies, to get:
 | FORA, pediatric (Turkey), never seen in training, pre-registered and tested once | 0.829 (0.810–0.848) | 0.341 | 0.944 |
 | FORA, adult (Turkey), never seen in training, pre-registered and tested once | 0.941 (0.927–0.954) | 0.496 | 0.983 |
 
-At hospitals it never saw, the AUROC drops and the threshold misses most pneumonia cases: any
-new site needs its own validation and threshold (**Your hospital** above, or `pneumo calibrate`
-in the repository). A research
-variant trained with these two hospitals' own data reaches 0.817 (Vietnam) and 0.842 (Stanford);
-it is not deployed here because it was trained on restricted data.
+At the four hospitals it never saw, the model still ranks cases well above chance (AUROC
+0.75–0.94), but its stored threshold, chosen on the training hospitals, catches only 7–50 % of
+pneumonia cases there. That is what **Your hospital** above is for (or `pneumo calibrate` in the
+repository): simulated at all four of those hospitals, 500 local labelled X-rays bring
+sensitivity back to about 90 %, at a specificity that depends on the hospital (0.30–0.86).
+
+**A stronger model is ready, but not yet fast enough for the browser.** RAD-DINO 448, trained on
+the same public data, beat this model on all six test sets it was scored on, including the
+pre-registered Turkish test: AUROC 0.905 for children and 0.967 for adults (this model: 0.829 and
+0.941). In the browser it is still about 18 times slower, so the demo keeps this model for now. A
+research model also trained with restricted data from Vietnam and Stanford reaches 0.844 and
+0.875 at those hospitals, 0.833 in Spain and 0.909 / 0.968 in Turkey. It is not deployed here,
+because that data's terms do not clearly allow sharing models trained on it.
 
 Model: [emir-mutlu/pneumonia-cxr-convnext](https://huggingface.co/emir-mutlu/pneumonia-cxr-convnext),
 ConvNeXt-Tiny fine-tuned on 24,928 chest X-rays with patient-level splits. The first visit
