@@ -1,0 +1,3666 @@
+{
+  "name": "fora",
+  "plan": "configs/lockbox/fora.yaml",
+  "plan_sha256": "536b010018a2389ea3c4d3bde31d4258043500bc364ede8b42955a200e01a10f",
+  "registered": "2026-12-11",
+  "opened_utc": "2026-12-11T17:40:02+00:00",
+  "git": {
+    "commit": "2b761238a9434db9e5f5dea16fa2ca8951164020",
+    "dirty": []
+  },
+  "resumed": false,
+  "model_sha256": {
+    "released": "98681809892a241add7a4aa88240439c9c12ec63ced307a58763b726b9a79f1a",
+    "raddino_public": "a6416cbdf2e9c7abffc311d7a3431ac3f46b9ecad4b24f10980ed1f1363fe252",
+    "convnext_4site": "6babac6249bf6deca082b05005e19479b3ffa2582e67c2b1edd5b57f2758fedc",
+    "raddino_448": "4b0e46813082b67aa27a3caf397dffd28ce2c94698baffc14a9d64baf765d01b",
+    "best": "c09843bb08868b7cccaad0416ddf0c885cc71d3e8737fb86626869bc515df6fe"
+  },
+  "data": {
+    "images": 8797,
+    "pneumonia": 797,
+    "no_finding": 2778,
+    "other_finding": 5222
+  },
+  "groups": {
+    "children": {
+      "data": {
+        "images": 4458,
+        "pneumonia": 458,
+        "no_finding": 1288,
+        "other_finding": 2712
+      },
+      "models": {
+        "released": {
+          "n": 4458,
+          "prevalence": 0.10273665320771647,
+          "auroc": 0.8292066048034934,
+          "auprc": 0.35374070993966056,
+          "threshold": 0.5758316516876221,
+          "sensitivity": 0.3406113537117904,
+          "specificity": 0.944,
+          "ppv": 0.4105263157894737,
+          "npv": 0.9259440902403139,
+          "ece_uncalibrated": 0.05310854242735728,
+          "ece": 0.05064894504436967,
+          "ece_oracle_temperature": 0.07246149296455248,
+          "in_distribution": false,
+          "seen_in_pretraining": false,
+          "auroc_vs_no_finding_only": 0.882806354932328,
+          "population_prevalence": 0.011588189155681501,
+          "ppv_at_population_prevalence": 0.06656312402928773,
+          "npv_at_population_prevalence": 0.9918772135937789,
+          "run": "multi_convnext_tiny",
+          "auroc_ci95": [
+            0.8102025937547812,
+            0.8477940282795933
+          ],
+          "subgroups": {
+            "sex=F": {
+              "n": 2023,
+              "prevalence": 0.10578348986653485,
+              "auroc": 0.8423368619002599,
+              "sensitivity": 0.3691588785046729,
+              "specificity": 0.9447208402432283,
+              "n_positive": 214
+            },
+            "sex=M": {
+              "n": 2434,
+              "prevalence": 0.10024650780608052,
+              "auroc": 0.8176622501684258,
+              "sensitivity": 0.3155737704918033,
+              "specificity": 0.94337899543379,
+              "n_positive": 244
+            },
+            "age=2-5y": {
+              "n": 1534,
+              "prevalence": 0.12059973924380704,
+              "auroc": 0.8406827880512091,
+              "sensitivity": 0.2594594594594595,
+              "specificity": 0.9696071163825055,
+              "n_positive": 185
+            },
+            "age=6-17y": {
+              "n": 1311,
+              "prevalence": 0.08543096872616324,
+              "auroc": 0.9232693911592994,
+              "sensitivity": 0.42857142857142855,
+              "specificity": 0.9883236030025021,
+              "n_positive": 112
+            },
+            "age=<2y": {
+              "n": 1613,
+              "prevalence": 0.09981401115933045,
+              "auroc": 0.747275122769194,
+              "sensitivity": 0.37267080745341613,
+              "specificity": 0.8836088154269972,
+              "n_positive": 161
+            },
+            "manufacturer=FUJIFILM Corporation": {
+              "n": 929,
+              "prevalence": 0.18514531754574812,
+              "auroc": 0.7340097078430771,
+              "sensitivity": 0.4011627906976744,
+              "specificity": 0.8388375165125496,
+              "n_positive": 172
+            },
+            "manufacturer=KONICA MINOLTA": {
+              "n": 199,
+              "prevalence": 0.20100502512562815,
+              "auroc": 0.7297169811320754,
+              "sensitivity": 0.15,
+              "specificity": 0.9874213836477987,
+              "n_positive": 40
+            },
+            "manufacturer=Philips Medical Systems": {
+              "n": 416,
+              "prevalence": 0.07451923076923077,
+              "auroc": 0.8449518223711772,
+              "sensitivity": 0.3548387096774194,
+              "specificity": 0.9272727272727272,
+              "n_positive": 31
+            },
+            "manufacturer=SIEMENS": {
+              "n": 2914,
+              "prevalence": 0.07378174330816746,
+              "auroc": 0.8432485761306945,
+              "sensitivity": 0.32558139534883723,
+              "specificity": 0.9733234531307892,
+              "n_positive": 215
+            },
+            "age_group=children": {
+              "n": 4458,
+              "prevalence": 0.10273665320771647,
+              "auroc": 0.8292066048034934,
+              "sensitivity": 0.3406113537117904,
+              "specificity": 0.944,
+              "n_positive": 458
+            },
+            "view=AP": {
+              "n": 972,
+              "prevalence": 0.09259259259259259,
+              "auroc": 0.8516187956664147,
+              "sensitivity": 0.34444444444444444,
+              "specificity": 0.9546485260770975,
+              "n_positive": 90
+            },
+            "view=PA": {
+              "n": 1918,
+              "prevalence": 0.10583941605839416,
+              "auroc": 0.8359376122018124,
+              "sensitivity": 0.23645320197044334,
+              "specificity": 0.9690962099125364,
+              "n_positive": 203
+            },
+            "view=frontal-?": {
+              "n": 1568,
+              "prevalence": 0.10522959183673469,
+              "auroc": 0.812585585001836,
+              "sensitivity": 0.4666666666666667,
+              "specificity": 0.9066286528866714,
+              "n_positive": 165
+            },
+            "anatomy=chest": {
+              "n": 4191,
+              "prevalence": 0.10808876163206872,
+              "auroc": 0.8240181679239645,
+              "sensitivity": 0.33995584988962474,
+              "specificity": 0.9424826110219369,
+              "n_positive": 453
+            },
+            "modality=CR": {
+              "n": 4014,
+              "prevalence": 0.10139511709018435,
+              "auroc": 0.8383708581934254,
+              "sensitivity": 0.3488943488943489,
+              "specificity": 0.9398392015525368,
+              "n_positive": 407
+            },
+            "modality=DX": {
+              "n": 444,
+              "prevalence": 0.11486486486486487,
+              "auroc": 0.8058673851219877,
+              "sensitivity": 0.27450980392156865,
+              "specificity": 0.9821882951653944,
+              "n_positive": 51
+            },
+            "processing_state=DERIVED": {
+              "n": 203,
+              "prevalence": 0.1477832512315271,
+              "auroc": 0.7973988439306359,
+              "sensitivity": 0.26666666666666666,
+              "specificity": 0.9710982658959537,
+              "n_positive": 30
+            },
+            "processing_state=ORIGINAL": {
+              "n": 3326,
+              "prevalence": 0.07696933253156946,
+              "auroc": 0.8521859731270358,
+              "sensitivity": 0.30859375,
+              "specificity": 0.9684039087947883,
+              "n_positive": 256
+            },
+            "processing_state=POST_PROCESSED": {
+              "n": 929,
+              "prevalence": 0.18514531754574812,
+              "auroc": 0.7340097078430771,
+              "sensitivity": 0.4011627906976744,
+              "specificity": 0.8388375165125496,
+              "n_positive": 172
+            },
+            "black_area=large": {
+              "n": 682,
+              "prevalence": 0.20087976539589442,
+              "auroc": 0.7668385455032478,
+              "sensitivity": 0.19708029197080293,
+              "specificity": 0.963302752293578,
+              "n_positive": 137
+            },
+            "black_area=small": {
+              "n": 3776,
+              "prevalence": 0.08501059322033898,
+              "auroc": 0.8328293006207987,
+              "sensitivity": 0.40186915887850466,
+              "specificity": 0.9409551374819103,
+              "n_positive": 321
+            },
+            "pneumonia_vs_no_finding_only": {
+              "n": 1746,
+              "prevalence": 0.2623138602520046,
+              "auroc": 0.882806354932328,
+              "sensitivity": 0.3406113537117904,
+              "specificity": 0.9767080745341615,
+              "n_positive": 458
+            }
+          },
+          "hard_negatives": {
+            "Consolidation": {
+              "n": 55,
+              "auroc": 0.5513497419610957,
+              "flagged": 0.2727272727272727
+            },
+            "Nasogastric / orogastric (NG/OG) tube, normal position": {
+              "n": 69,
+              "auroc": 0.5909436111638504,
+              "flagged": 0.26086956521739135
+            },
+            "Lung Opacity (airspace opacity, NOS)": {
+              "n": 115,
+              "auroc": 0.6593316878678566,
+              "flagged": 0.15652173913043477
+            },
+            "Reticular pattern (interstitial)": {
+              "n": 60,
+              "auroc": 0.6620815138282388,
+              "flagged": 0.15000000000000002
+            },
+            "Mediastinal widening": {
+              "n": 144,
+              "auroc": 0.7021166909267347,
+              "flagged": 0.1527777777777778
+            },
+            "Hilar enlargement": {
+              "n": 84,
+              "auroc": 0.7109846121854855,
+              "flagged": 0.11904761904761907
+            },
+            "Chronic bronchitis changes": {
+              "n": 939,
+              "auroc": 0.771287628295455,
+              "flagged": 0.07561235356762508
+            },
+            "Bronchial wall thickening": {
+              "n": 309,
+              "auroc": 0.7756002600302427,
+              "flagged": 0.07766990291262132
+            },
+            "Gastric distension / dilated gastric bubble": {
+              "n": 53,
+              "auroc": 0.7934415423910358,
+              "flagged": 0.09433962264150941
+            },
+            "Pneumonia denied in the report": {
+              "n": 71,
+              "auroc": 0.8760993911064642,
+              "flagged": 0.014084507042253502
+            },
+            "No Finding": {
+              "n": 1288,
+              "auroc": 0.882806354932328,
+              "flagged": 0.02329192546583847
+            },
+            "Scoliosis": {
+              "n": 51,
+              "auroc": 0.8934626252247623,
+              "flagged": 0.019607843137254943
+            }
+          },
+          "local_calibration": [
+            {
+              "n_local": 200,
+              "repeats": 200,
+              "skipped": 0,
+              "target_sensitivity": 0.9,
+              "local_positives": {
+                "median": 20.0,
+                "p2_5": 11.975000000000001,
+                "p97_5": 28.0
+              },
+              "sens_before": {
+                "median": 0.3402062667296489,
+                "p2_5": 0.3317989829804899,
+                "p97_5": 0.3494425155843131
+              },
+              "spec_before": {
+                "median": 0.9439937189217482,
+                "p2_5": 0.9426697817745112,
+                "p97_5": 0.9458281766988077
+              },
+              "ece_before": {
+                "median": 0.05078453685519023,
+                "p2_5": 0.048798278469832666,
+                "p97_5": 0.05241888750503876
+              },
+              "sens_after": {
+                "median": 0.8824223942450544,
+                "p2_5": 0.6649580901447562,
+                "p97_5": 0.9841652845280959
+              },
+              "spec_after": {
+                "median": 0.5964133985953666,
+                "p2_5": 0.17472025710195993,
+                "p97_5": 0.8260315884452375
+              },
+              "ece_after": {
+                "median": 0.03499444738383164,
+                "p2_5": 0.025446141080354538,
+                "p97_5": 0.05239589841262635
+              },
+              "share_reaching_target": 0.4
+            },
+            {
+              "n_local": 500,
+              "repeats": 200,
+              "skipped": 0,
+              "target_sensitivity": 0.9,
+              "local_positives": {
+                "median": 51.0,
+                "p2_5": 38.0,
+                "p97_5": 66.0
+              },
+              "sens_before": {
+                "median": 0.34134615384615385,
+                "p2_5": 0.32248628048780487,
+                "p97_5": 0.3561060130403284
+              },
+              "spec_before": {
+                "median": 0.9441553131379905,
+                "p2_5": 0.9410749088248022,
+                "p97_5": 0.9469182464436294
+              },
+              "ece_before": {
+                "median": 0.0509435453804573,
+                "p2_5": 0.04799678658690942,
+                "p97_5": 0.05317935100961977
+              },
+              "sens_after": {
+                "median": 0.9063269704433498,
+                "p2_5": 0.8103194103194103,
+                "p97_5": 0.9657997007736098
+              },
+              "spec_after": {
+                "median": 0.5331171723464235,
+                "p2_5": 0.33262566360836926,
+                "p97_5": 0.6969797240214025
+              },
+              "ece_after": {
+                "median": 0.03206216502232677,
+                "p2_5": 0.025822489696263808,
+                "p97_5": 0.04361515269114522
+              },
+              "share_reaching_target": 0.555
+            }
+          ]
+        },
+        "raddino_public": {
+          "n": 4458,
+          "prevalence": 0.10273665320771647,
+          "auroc": 0.9050876091703058,
+          "auprc": 0.5806436576976133,
+          "threshold": 0.3134472072124481,
+          "sensitivity": 0.62882096069869,
+          "specificity": 0.939,
+          "ppv": 0.5413533834586466,
+          "npv": 0.956698930208864,
+          "ece_uncalibrated": 0.02248424829434678,
+          "ece": 0.020510625312987894,
+          "ece_oracle_temperature": 0.018425117986937346,
+          "in_distribution": false,
+          "seen_in_pretraining": false,
+          "auroc_vs_no_finding_only": 0.9387078236458813,
+          "population_prevalence": 0.011588189155681501,
+          "ppv_at_population_prevalence": 0.10782619764766657,
+          "npv_at_population_prevalence": 0.9953869575994921,
+          "run": "multi_rad_dino_448",
+          "auroc_ci95": [
+            0.8908600972071217,
+            0.9196317134590619
+          ],
+          "subgroups": {
+            "sex=F": {
+              "n": 2023,
+              "prevalence": 0.10578348986653485,
+              "auroc": 0.9051717012032258,
+              "sensitivity": 0.6728971962616822,
+              "specificity": 0.9253731343283582,
+              "n_positive": 214
+            },
+            "sex=M": {
+              "n": 2434,
+              "prevalence": 0.10024650780608052,
+              "auroc": 0.9056853057863613,
+              "sensitivity": 0.5901639344262295,
+              "specificity": 0.9502283105022831,
+              "n_positive": 244
+            },
+            "age=2-5y": {
+              "n": 1534,
+              "prevalence": 0.12059973924380704,
+              "auroc": 0.8900346603089375,
+              "sensitivity": 0.6432432432432432,
+              "specificity": 0.9325426241660489,
+              "n_positive": 185
+            },
+            "age=6-17y": {
+              "n": 1311,
+              "prevalence": 0.08543096872616324,
+              "auroc": 0.9726111044918385,
+              "sensitivity": 0.7589285714285714,
+              "specificity": 0.9599666388657214,
+              "n_positive": 112
+            },
+            "age=<2y": {
+              "n": 1613,
+              "prevalence": 0.09981401115933045,
+              "auroc": 0.8509316770186336,
+              "sensitivity": 0.5217391304347826,
+              "specificity": 0.9276859504132231,
+              "n_positive": 161
+            },
+            "manufacturer=FUJIFILM Corporation": {
+              "n": 929,
+              "prevalence": 0.18514531754574812,
+              "auroc": 0.8713173174403244,
+              "sensitivity": 0.622093023255814,
+              "specificity": 0.904887714663144,
+              "n_positive": 172
+            },
+            "manufacturer=KONICA MINOLTA": {
+              "n": 199,
+              "prevalence": 0.20100502512562815,
+              "auroc": 0.8816823899371069,
+              "sensitivity": 0.525,
+              "specificity": 0.9748427672955975,
+              "n_positive": 40
+            },
+            "manufacturer=Philips Medical Systems": {
+              "n": 416,
+              "prevalence": 0.07451923076923077,
+              "auroc": 0.9103896103896105,
+              "sensitivity": 0.6774193548387096,
+              "specificity": 0.8987012987012987,
+              "n_positive": 31
+            },
+            "manufacturer=SIEMENS": {
+              "n": 2914,
+              "prevalence": 0.07378174330816746,
+              "auroc": 0.9082511179851279,
+              "sensitivity": 0.6465116279069767,
+              "specificity": 0.952204520192664,
+              "n_positive": 215
+            },
+            "age_group=children": {
+              "n": 4458,
+              "prevalence": 0.10273665320771647,
+              "auroc": 0.9050876091703058,
+              "sensitivity": 0.62882096069869,
+              "specificity": 0.939,
+              "n_positive": 458
+            },
+            "view=AP": {
+              "n": 972,
+              "prevalence": 0.09259259259259259,
+              "auroc": 0.925403124212648,
+              "sensitivity": 0.7222222222222222,
+              "specificity": 0.9365079365079365,
+              "n_positive": 90
+            },
+            "view=PA": {
+              "n": 1918,
+              "prevalence": 0.10583941605839416,
+              "auroc": 0.9012178833532005,
+              "sensitivity": 0.5320197044334976,
+              "specificity": 0.9498542274052478,
+              "n_positive": 203
+            },
+            "view=frontal-?": {
+              "n": 1568,
+              "prevalence": 0.10522959183673469,
+              "auroc": 0.8991900473012375,
+              "sensitivity": 0.696969696969697,
+              "specificity": 0.9272986457590877,
+              "n_positive": 165
+            },
+            "anatomy=chest": {
+              "n": 4191,
+              "prevalence": 0.10808876163206872,
+              "auroc": 0.9028670996637362,
+              "sensitivity": 0.6247240618101545,
+              "specificity": 0.9395398608881755,
+              "n_positive": 453
+            },
+            "modality=CR": {
+              "n": 4014,
+              "prevalence": 0.10139511709018435,
+              "auroc": 0.9100983686511827,
+              "sensitivity": 0.628992628992629,
+              "specificity": 0.9367895758247852,
+              "n_positive": 407
+            },
+            "modality=DX": {
+              "n": 444,
+              "prevalence": 0.11486486486486487,
+              "auroc": 0.8866686623758918,
+              "sensitivity": 0.6274509803921569,
+              "specificity": 0.9592875318066157,
+              "n_positive": 51
+            },
+            "processing_state=DERIVED": {
+              "n": 203,
+              "prevalence": 0.1477832512315271,
+              "auroc": 0.8605009633911368,
+              "sensitivity": 0.5333333333333333,
+              "specificity": 0.9595375722543352,
+              "n_positive": 30
+            },
+            "processing_state=ORIGINAL": {
+              "n": 3326,
+              "prevalence": 0.07696933253156946,
+              "auroc": 0.9164246997149837,
+              "sensitivity": 0.64453125,
+              "specificity": 0.9462540716612378,
+              "n_positive": 256
+            },
+            "processing_state=POST_PROCESSED": {
+              "n": 929,
+              "prevalence": 0.18514531754574812,
+              "auroc": 0.8713173174403244,
+              "sensitivity": 0.622093023255814,
+              "specificity": 0.904887714663144,
+              "n_positive": 172
+            },
+            "black_area=large": {
+              "n": 682,
+              "prevalence": 0.20087976539589442,
+              "auroc": 0.8374740507600617,
+              "sensitivity": 0.5109489051094891,
+              "specificity": 0.9394495412844037,
+              "n_positive": 137
+            },
+            "black_area=small": {
+              "n": 3776,
+              "prevalence": 0.08501059322033898,
+              "auroc": 0.9117090676296487,
+              "sensitivity": 0.6791277258566978,
+              "specificity": 0.9389290882778581,
+              "n_positive": 321
+            },
+            "pneumonia_vs_no_finding_only": {
+              "n": 1746,
+              "prevalence": 0.2623138602520046,
+              "auroc": 0.9387078236458813,
+              "sensitivity": 0.62882096069869,
+              "specificity": 0.9666149068322981,
+              "n_positive": 458
+            }
+          },
+          "hard_negatives": {
+            "Consolidation": {
+              "n": 55,
+              "auroc": 0.5990472409686383,
+              "flagged": 0.4727272727272728
+            },
+            "Lung Opacity (airspace opacity, NOS)": {
+              "n": 115,
+              "auroc": 0.7038921587241314,
+              "flagged": 0.30434782608695654
+            },
+            "Reticular pattern (interstitial)": {
+              "n": 60,
+              "auroc": 0.7574235807860262,
+              "flagged": 0.16666666666666663
+            },
+            "Hilar enlargement": {
+              "n": 84,
+              "auroc": 0.7803077562902889,
+              "flagged": 0.22619047619047616
+            },
+            "Mediastinal widening": {
+              "n": 144,
+              "auroc": 0.8662967006307618,
+              "flagged": 0.04861111111111116
+            },
+            "Bronchial wall thickening": {
+              "n": 309,
+              "auroc": 0.8691122228346123,
+              "flagged": 0.09708737864077666
+            },
+            "Nasogastric / orogastric (NG/OG) tube, normal position": {
+              "n": 69,
+              "auroc": 0.8706569204480729,
+              "flagged": 0.04347826086956519
+            },
+            "Chronic bronchitis changes": {
+              "n": 939,
+              "auroc": 0.8801358873836796,
+              "flagged": 0.059637912673056404
+            },
+            "Pneumonia denied in the report": {
+              "n": 71,
+              "auroc": 0.9210898579248417,
+              "flagged": 0.04225352112676062
+            },
+            "Scoliosis": {
+              "n": 51,
+              "auroc": 0.9291891429060707,
+              "flagged": 0.05882352941176472
+            },
+            "Gastric distension / dilated gastric bubble": {
+              "n": 53,
+              "auroc": 0.9297602372909286,
+              "flagged": 0.037735849056603765
+            },
+            "No Finding": {
+              "n": 1288,
+              "auroc": 0.9387078236458813,
+              "flagged": 0.033385093167701885
+            }
+          },
+          "local_calibration": [
+            {
+              "n_local": 200,
+              "repeats": 200,
+              "skipped": 0,
+              "target_sensitivity": 0.9,
+              "local_positives": {
+                "median": 20.0,
+                "p2_5": 11.975000000000001,
+                "p97_5": 28.0
+              },
+              "sens_before": {
+                "median": 0.628175519630485,
+                "p2_5": 0.6204304207973002,
+                "p97_5": 0.6376354103247748
+              },
+              "spec_before": {
+                "median": 0.9389972499036918,
+                "p2_5": 0.9374505197235997,
+                "p97_5": 0.9408740401109383
+              },
+              "ece_before": {
+                "median": 0.020508782755049325,
+                "p2_5": 0.018993114557271616,
+                "p97_5": 0.021928970010184942
+              },
+              "sens_after": {
+                "median": 0.8822804121125996,
+                "p2_5": 0.7230102354933047,
+                "p97_5": 0.9750476327944573
+              },
+              "spec_after": {
+                "median": 0.7683281650005129,
+                "p2_5": 0.40990759457266407,
+                "p97_5": 0.9063247854886082
+              },
+              "ece_after": {
+                "median": 0.024913178028625277,
+                "p2_5": 0.013900980997300826,
+                "p97_5": 0.041154243188621216
+              },
+              "share_reaching_target": 0.39
+            },
+            {
+              "n_local": 500,
+              "repeats": 200,
+              "skipped": 0,
+              "target_sensitivity": 0.9,
+              "local_positives": {
+                "median": 51.0,
+                "p2_5": 38.0,
+                "p97_5": 66.0
+              },
+              "sens_before": {
+                "median": 0.6285348521899137,
+                "p2_5": 0.615360696517413,
+                "p97_5": 0.6446474382136147
+              },
+              "spec_before": {
+                "median": 0.9389162549476018,
+                "p2_5": 0.9365464319392812,
+                "p97_5": 0.9416737109044802
+              },
+              "ece_before": {
+                "median": 0.020489497189300158,
+                "p2_5": 0.018166225087175983,
+                "p97_5": 0.022860784932967414
+              },
+              "sens_after": {
+                "median": 0.8943482565439969,
+                "p2_5": 0.7820949162223915,
+                "p97_5": 0.965462962962963
+              },
+              "spec_after": {
+                "median": 0.7369239190755673,
+                "p2_5": 0.5429916607088973,
+                "p97_5": 0.878232768002715
+              },
+              "ece_after": {
+                "median": 0.02018711973725537,
+                "p2_5": 0.01371655347914997,
+                "p97_5": 0.03127487318102886
+              },
+              "share_reaching_target": 0.48
+            }
+          ]
+        },
+        "convnext_4site": {
+          "n": 4458,
+          "prevalence": 0.10273665320771647,
+          "auroc": 0.8186018013100437,
+          "auprc": 0.3567681047022163,
+          "threshold": 0.2998802065849304,
+          "sensitivity": 0.6855895196506551,
+          "specificity": 0.7775,
+          "ppv": 0.260797342192691,
+          "npv": 0.9557467732022127,
+          "ece_uncalibrated": 0.10963634047782059,
+          "ece": 0.13241776977431585,
+          "ece_oracle_temperature": 0.13940034353876712,
+          "in_distribution": false,
+          "seen_in_pretraining": false,
+          "auroc_vs_no_finding_only": 0.8794176679595325,
+          "population_prevalence": 0.011588189155681501,
+          "ppv_at_population_prevalence": 0.03486579030281327,
+          "npv_at_population_prevalence": 0.9952813244077181,
+          "run": "multi4_convnext_tiny",
+          "auroc_ci95": [
+            0.801024403414715,
+            0.8360756306824654
+          ],
+          "subgroups": {
+            "sex=F": {
+              "n": 2023,
+              "prevalence": 0.10578348986653485,
+              "auroc": 0.8248619312575234,
+              "sensitivity": 0.7009345794392523,
+              "specificity": 0.7694859038142621,
+              "n_positive": 214
+            },
+            "sex=M": {
+              "n": 2434,
+              "prevalence": 0.10024650780608052,
+              "auroc": 0.8131175611947,
+              "sensitivity": 0.6721311475409836,
+              "specificity": 0.7840182648401827,
+              "n_positive": 244
+            },
+            "age=2-5y": {
+              "n": 1534,
+              "prevalence": 0.12059973924380704,
+              "auroc": 0.8345881834391842,
+              "sensitivity": 0.6108108108108108,
+              "specificity": 0.8591549295774648,
+              "n_positive": 185
+            },
+            "age=6-17y": {
+              "n": 1311,
+              "prevalence": 0.08543096872616324,
+              "auroc": 0.9433977719528178,
+              "sensitivity": 0.7053571428571429,
+              "specificity": 0.9499582985821518,
+              "n_positive": 112
+            },
+            "age=<2y": {
+              "n": 1613,
+              "prevalence": 0.09981401115933045,
+              "auroc": 0.7247767055079308,
+              "sensitivity": 0.7577639751552795,
+              "specificity": 0.559228650137741,
+              "n_positive": 161
+            },
+            "manufacturer=FUJIFILM Corporation": {
+              "n": 929,
+              "prevalence": 0.18514531754574812,
+              "auroc": 0.6648989278363183,
+              "sensitivity": 0.7906976744186046,
+              "specificity": 0.4108322324966975,
+              "n_positive": 172
+            },
+            "manufacturer=KONICA MINOLTA": {
+              "n": 199,
+              "prevalence": 0.20100502512562815,
+              "auroc": 0.6418238993710692,
+              "sensitivity": 0.475,
+              "specificity": 0.6729559748427673,
+              "n_positive": 40
+            },
+            "manufacturer=Philips Medical Systems": {
+              "n": 416,
+              "prevalence": 0.07451923076923077,
+              "auroc": 0.8422706325932132,
+              "sensitivity": 0.7419354838709677,
+              "specificity": 0.7636363636363637,
+              "n_positive": 31
+            },
+            "manufacturer=SIEMENS": {
+              "n": 2914,
+              "prevalence": 0.07378174330816746,
+              "auroc": 0.8611466779255021,
+              "sensitivity": 0.6325581395348837,
+              "specificity": 0.8884772137828826,
+              "n_positive": 215
+            },
+            "age_group=children": {
+              "n": 4458,
+              "prevalence": 0.10273665320771647,
+              "auroc": 0.8186018013100437,
+              "sensitivity": 0.6855895196506551,
+              "specificity": 0.7775,
+              "n_positive": 458
+            },
+            "view=AP": {
+              "n": 972,
+              "prevalence": 0.09259259259259259,
+              "auroc": 0.8274817334341145,
+              "sensitivity": 0.7333333333333333,
+              "specificity": 0.7902494331065759,
+              "n_positive": 90
+            },
+            "view=PA": {
+              "n": 1918,
+              "prevalence": 0.10583941605839416,
+              "auroc": 0.8180355886196843,
+              "sensitivity": 0.6305418719211823,
+              "specificity": 0.7871720116618076,
+              "n_positive": 203
+            },
+            "view=frontal-?": {
+              "n": 1568,
+              "prevalence": 0.10522959183673469,
+              "auroc": 0.8174237024557766,
+              "sensitivity": 0.7272727272727273,
+              "specificity": 0.7576621525302922,
+              "n_positive": 165
+            },
+            "anatomy=chest": {
+              "n": 4191,
+              "prevalence": 0.10808876163206872,
+              "auroc": 0.8140979759217722,
+              "sensitivity": 0.6865342163355408,
+              "specificity": 0.770733012306046,
+              "n_positive": 453
+            },
+            "modality=CR": {
+              "n": 4014,
+              "prevalence": 0.10139511709018435,
+              "auroc": 0.81082205021767,
+              "sensitivity": 0.6904176904176904,
+              "specificity": 0.7629609093429442,
+              "n_positive": 407
+            },
+            "modality=DX": {
+              "n": 444,
+              "prevalence": 0.11486486486486487,
+              "auroc": 0.896722047597665,
+              "sensitivity": 0.6470588235294118,
+              "specificity": 0.910941475826972,
+              "n_positive": 51
+            },
+            "processing_state=DERIVED": {
+              "n": 203,
+              "prevalence": 0.1477832512315271,
+              "auroc": 0.8827552986512525,
+              "sensitivity": 0.6,
+              "specificity": 0.9248554913294798,
+              "n_positive": 30
+            },
+            "processing_state=ORIGINAL": {
+              "n": 3326,
+              "prevalence": 0.07696933253156946,
+              "auroc": 0.8459461522801304,
+              "sensitivity": 0.625,
+              "specificity": 0.8596091205211727,
+              "n_positive": 256
+            },
+            "processing_state=POST_PROCESSED": {
+              "n": 929,
+              "prevalence": 0.18514531754574812,
+              "auroc": 0.6648989278363183,
+              "sensitivity": 0.7906976744186046,
+              "specificity": 0.4108322324966975,
+              "n_positive": 172
+            },
+            "black_area=large": {
+              "n": 682,
+              "prevalence": 0.20087976539589442,
+              "auroc": 0.627429183687136,
+              "sensitivity": 0.6496350364963503,
+              "specificity": 0.5027522935779817,
+              "n_positive": 137
+            },
+            "black_area=small": {
+              "n": 3776,
+              "prevalence": 0.08501059322033898,
+              "auroc": 0.8440474097317086,
+              "sensitivity": 0.7009345794392523,
+              "specificity": 0.8208393632416787,
+              "n_positive": 321
+            },
+            "pneumonia_vs_no_finding_only": {
+              "n": 1746,
+              "prevalence": 0.2623138602520046,
+              "auroc": 0.8794176679595325,
+              "sensitivity": 0.6855895196506551,
+              "specificity": 0.8703416149068323,
+              "n_positive": 458
+            }
+          },
+          "hard_negatives": {
+            "Consolidation": {
+              "n": 55,
+              "auroc": 0.5631202858277095,
+              "flagged": 0.6181818181818182
+            },
+            "Nasogastric / orogastric (NG/OG) tube, normal position": {
+              "n": 69,
+              "auroc": 0.5730491741029049,
+              "flagged": 0.5797101449275363
+            },
+            "Reticular pattern (interstitial)": {
+              "n": 60,
+              "auroc": 0.5984534206695779,
+              "flagged": 0.6166666666666667
+            },
+            "Lung Opacity (airspace opacity, NOS)": {
+              "n": 115,
+              "auroc": 0.6218245680653124,
+              "flagged": 0.5391304347826087
+            },
+            "Mediastinal widening": {
+              "n": 144,
+              "auroc": 0.634635795730228,
+              "flagged": 0.48611111111111116
+            },
+            "Chronic bronchitis changes": {
+              "n": 939,
+              "auroc": 0.7417163106714846,
+              "flagged": 0.3429179978700746
+            },
+            "Hilar enlargement": {
+              "n": 84,
+              "auroc": 0.7450093574547723,
+              "flagged": 0.38095238095238093
+            },
+            "Bronchial wall thickening": {
+              "n": 309,
+              "auroc": 0.7655134890688374,
+              "flagged": 0.31715210355987056
+            },
+            "Gastric distension / dilated gastric bubble": {
+              "n": 53,
+              "auroc": 0.7863969679492461,
+              "flagged": 0.30188679245283023
+            },
+            "Pneumonia denied in the report": {
+              "n": 71,
+              "auroc": 0.7978196691063411,
+              "flagged": 0.3098591549295775
+            },
+            "No Finding": {
+              "n": 1288,
+              "auroc": 0.8794176679595325,
+              "flagged": 0.12965838509316774
+            },
+            "Scoliosis": {
+              "n": 51,
+              "auroc": 0.9042726260810001,
+              "flagged": 0.0980392156862745
+            }
+          },
+          "local_calibration": [
+            {
+              "n_local": 200,
+              "repeats": 200,
+              "skipped": 0,
+              "target_sensitivity": 0.9,
+              "local_positives": {
+                "median": 20.0,
+                "p2_5": 11.975000000000001,
+                "p97_5": 28.0
+              },
+              "sens_before": {
+                "median": 0.6852265211640212,
+                "p2_5": 0.6751710937790355,
+                "p97_5": 0.694954128440367
+              },
+              "spec_before": {
+                "median": 0.777588919680623,
+                "p2_5": 0.774463436043182,
+                "p97_5": 0.7807445002589055
+              },
+              "ece_before": {
+                "median": 0.13228974456732034,
+                "p2_5": 0.13020768546456377,
+                "p97_5": 0.13453791456817463
+              },
+              "sens_after": {
+                "median": 0.8946161274746499,
+                "p2_5": 0.6823983352785797,
+                "p97_5": 0.981859410430839
+              },
+              "spec_after": {
+                "median": 0.5430515689789006,
+                "p2_5": 0.307822291000374,
+                "p97_5": 0.7740205221318186
+              },
+              "ece_after": {
+                "median": 0.023609589790959437,
+                "p2_5": 0.016329280408557113,
+                "p97_5": 0.046805191670912974
+              },
+              "share_reaching_target": 0.45
+            },
+            {
+              "n_local": 500,
+              "repeats": 200,
+              "skipped": 0,
+              "target_sensitivity": 0.9,
+              "local_positives": {
+                "median": 51.0,
+                "p2_5": 38.0,
+                "p97_5": 66.0
+              },
+              "sens_before": {
+                "median": 0.6858169512603435,
+                "p2_5": 0.6707913189967646,
+                "p97_5": 0.6987661758143685
+              },
+              "spec_before": {
+                "median": 0.7776522105612689,
+                "p2_5": 0.7726783852677668,
+                "p97_5": 0.7823950239008963
+              },
+              "ece_before": {
+                "median": 0.13244131851061142,
+                "p2_5": 0.1291130068203373,
+                "p97_5": 0.13537841245861545
+              },
+              "sens_after": {
+                "median": 0.9075212895377129,
+                "p2_5": 0.7970398618156163,
+                "p97_5": 0.9700218446601941
+              },
+              "spec_after": {
+                "median": 0.5325277468781554,
+                "p2_5": 0.3653386991643414,
+                "p97_5": 0.6701063208445098
+              },
+              "ece_after": {
+                "median": 0.01994661372798639,
+                "p2_5": 0.015096047274297909,
+                "p97_5": 0.03419923562792393
+              },
+              "share_reaching_target": 0.55
+            }
+          ]
+        },
+        "raddino_448": {
+          "n": 4458,
+          "prevalence": 0.10273665320771647,
+          "auroc": 0.9086749454148471,
+          "auprc": 0.5981869532358722,
+          "threshold": 0.4380737543106079,
+          "sensitivity": 0.7510917030567685,
+          "specificity": 0.8955,
+          "ppv": 0.45144356955380577,
+          "npv": 0.9691558441558441,
+          "ece_uncalibrated": 0.11303439783996763,
+          "ece": 0.11228814015659487,
+          "ece_oracle_temperature": 0.08944946858546288,
+          "in_distribution": false,
+          "seen_in_pretraining": false,
+          "auroc_vs_no_finding_only": 0.9457267623206489,
+          "population_prevalence": 0.011588189155681501,
+          "ppv_at_population_prevalence": 0.07771741248460191,
+          "npv_at_population_prevalence": 0.9967518320628794,
+          "run": "multi4_rad_dino_448",
+          "auroc_ci95": [
+            0.8957464291458712,
+            0.9223522282997254
+          ],
+          "subgroups": {
+            "sex=F": {
+              "n": 2023,
+              "prevalence": 0.10578348986653485,
+              "auroc": 0.9058213604872832,
+              "sensitivity": 0.780373831775701,
+              "specificity": 0.8844665561083471,
+              "n_positive": 214
+            },
+            "sex=M": {
+              "n": 2434,
+              "prevalence": 0.10024650780608052,
+              "auroc": 0.9113547046934651,
+              "sensitivity": 0.7254098360655737,
+              "specificity": 0.9045662100456621,
+              "n_positive": 244
+            },
+            "age=2-5y": {
+              "n": 1534,
+              "prevalence": 0.12059973924380704,
+              "auroc": 0.8956804840422334,
+              "sensitivity": 0.7351351351351352,
+              "specificity": 0.8947368421052632,
+              "n_positive": 185
+            },
+            "age=6-17y": {
+              "n": 1311,
+              "prevalence": 0.08543096872616324,
+              "auroc": 0.9725924877874419,
+              "sensitivity": 0.8839285714285714,
+              "specificity": 0.9399499582985822,
+              "n_positive": 112
+            },
+            "age=<2y": {
+              "n": 1613,
+              "prevalence": 0.09981401115933045,
+              "auroc": 0.8511220334342864,
+              "sensitivity": 0.6770186335403726,
+              "specificity": 0.859504132231405,
+              "n_positive": 161
+            },
+            "manufacturer=FUJIFILM Corporation": {
+              "n": 929,
+              "prevalence": 0.18514531754574812,
+              "auroc": 0.8650732696384136,
+              "sensitivity": 0.75,
+              "specificity": 0.8243064729194187,
+              "n_positive": 172
+            },
+            "manufacturer=KONICA MINOLTA": {
+              "n": 199,
+              "prevalence": 0.20100502512562815,
+              "auroc": 0.9086477987421384,
+              "sensitivity": 0.675,
+              "specificity": 0.9371069182389937,
+              "n_positive": 40
+            },
+            "manufacturer=Philips Medical Systems": {
+              "n": 416,
+              "prevalence": 0.07451923076923077,
+              "auroc": 0.901340594888982,
+              "sensitivity": 0.7741935483870968,
+              "specificity": 0.8701298701298701,
+              "n_positive": 31
+            },
+            "manufacturer=SIEMENS": {
+              "n": 2914,
+              "prevalence": 0.07378174330816746,
+              "auroc": 0.9164806948309883,
+              "sensitivity": 0.7627906976744186,
+              "specificity": 0.9166357910337162,
+              "n_positive": 215
+            },
+            "age_group=children": {
+              "n": 4458,
+              "prevalence": 0.10273665320771647,
+              "auroc": 0.9086749454148471,
+              "sensitivity": 0.7510917030567685,
+              "specificity": 0.8955,
+              "n_positive": 458
+            },
+            "view=AP": {
+              "n": 972,
+              "prevalence": 0.09259259259259259,
+              "auroc": 0.9237654320987655,
+              "sensitivity": 0.8444444444444444,
+              "specificity": 0.8934240362811792,
+              "n_positive": 90
+            },
+            "view=PA": {
+              "n": 1918,
+              "prevalence": 0.10583941605839416,
+              "auroc": 0.9040098234930848,
+              "sensitivity": 0.6650246305418719,
+              "specificity": 0.9154518950437318,
+              "n_positive": 203
+            },
+            "view=frontal-?": {
+              "n": 1568,
+              "prevalence": 0.10522959183673469,
+              "auroc": 0.9085531004989309,
+              "sensitivity": 0.806060606060606,
+              "specificity": 0.872416250890948,
+              "n_positive": 165
+            },
+            "anatomy=chest": {
+              "n": 4191,
+              "prevalence": 0.10808876163206872,
+              "auroc": 0.9065944059991237,
+              "sensitivity": 0.7483443708609272,
+              "specificity": 0.8945960406634564,
+              "n_positive": 453
+            },
+            "modality=CR": {
+              "n": 4014,
+              "prevalence": 0.10139511709018435,
+              "auroc": 0.9092942401786317,
+              "sensitivity": 0.7518427518427518,
+              "specificity": 0.89381757693374,
+              "n_positive": 407
+            },
+            "modality=DX": {
+              "n": 444,
+              "prevalence": 0.11486486486486487,
+              "auroc": 0.916030534351145,
+              "sensitivity": 0.7450980392156863,
+              "specificity": 0.910941475826972,
+              "n_positive": 51
+            },
+            "processing_state=DERIVED": {
+              "n": 203,
+              "prevalence": 0.1477832512315271,
+              "auroc": 0.8920038535645473,
+              "sensitivity": 0.6333333333333333,
+              "specificity": 0.9132947976878613,
+              "n_positive": 30
+            },
+            "processing_state=ORIGINAL": {
+              "n": 3326,
+              "prevalence": 0.07696933253156946,
+              "auroc": 0.9188950529315961,
+              "sensitivity": 0.765625,
+              "specificity": 0.9120521172638436,
+              "n_positive": 256
+            },
+            "processing_state=POST_PROCESSED": {
+              "n": 929,
+              "prevalence": 0.18514531754574812,
+              "auroc": 0.8650732696384136,
+              "sensitivity": 0.75,
+              "specificity": 0.8243064729194187,
+              "n_positive": 172
+            },
+            "black_area=large": {
+              "n": 682,
+              "prevalence": 0.20087976539589442,
+              "auroc": 0.8550391749815844,
+              "sensitivity": 0.6423357664233577,
+              "specificity": 0.8917431192660551,
+              "n_positive": 137
+            },
+            "black_area=small": {
+              "n": 3776,
+              "prevalence": 0.08501059322033898,
+              "auroc": 0.9186541695407351,
+              "sensitivity": 0.7975077881619937,
+              "specificity": 0.8960926193921852,
+              "n_positive": 321
+            },
+            "pneumonia_vs_no_finding_only": {
+              "n": 1746,
+              "prevalence": 0.2623138602520046,
+              "auroc": 0.9457267623206489,
+              "sensitivity": 0.7510917030567685,
+              "specificity": 0.9456521739130435,
+              "n_positive": 458
+            }
+          },
+          "hard_negatives": {
+            "Consolidation": {
+              "n": 55,
+              "auroc": 0.6011115522032553,
+              "flagged": 0.6727272727272727
+            },
+            "Lung Opacity (airspace opacity, NOS)": {
+              "n": 115,
+              "auroc": 0.6968577938105183,
+              "flagged": 0.4695652173913043
+            },
+            "Hilar enlargement": {
+              "n": 84,
+              "auroc": 0.7892103347889373,
+              "flagged": 0.34523809523809523
+            },
+            "Reticular pattern (interstitial)": {
+              "n": 60,
+              "auroc": 0.7966521106259097,
+              "flagged": 0.2666666666666667
+            },
+            "Mediastinal widening": {
+              "n": 144,
+              "auroc": 0.8564562105773896,
+              "flagged": 0.1597222222222222
+            },
+            "Bronchial wall thickening": {
+              "n": 309,
+              "auroc": 0.8680487839346532,
+              "flagged": 0.14239482200647247
+            },
+            "Nasogastric / orogastric (NG/OG) tube, normal position": {
+              "n": 69,
+              "auroc": 0.8771438516549585,
+              "flagged": 0.10144927536231885
+            },
+            "Chronic bronchitis changes": {
+              "n": 939,
+              "auroc": 0.8785698341169412,
+              "flagged": 0.14057507987220452
+            },
+            "Gastric distension / dilated gastric bubble": {
+              "n": 53,
+              "auroc": 0.9162684353629399,
+              "flagged": 0.07547169811320753
+            },
+            "Pneumonia denied in the report": {
+              "n": 71,
+              "auroc": 0.9350667322713574,
+              "flagged": 0.05633802816901412
+            },
+            "Scoliosis": {
+              "n": 51,
+              "auroc": 0.9408553814538917,
+              "flagged": 0.07843137254901966
+            },
+            "No Finding": {
+              "n": 1288,
+              "auroc": 0.9457267623206489,
+              "flagged": 0.05434782608695654
+            }
+          },
+          "local_calibration": [
+            {
+              "n_local": 200,
+              "repeats": 200,
+              "skipped": 0,
+              "target_sensitivity": 0.9,
+              "local_positives": {
+                "median": 20.0,
+                "p2_5": 11.975000000000001,
+                "p97_5": 28.0
+              },
+              "sens_before": {
+                "median": 0.7511415525114156,
+                "p2_5": 0.7431192660550459,
+                "p97_5": 0.7608200455580866
+              },
+              "spec_before": {
+                "median": 0.8956043956043956,
+                "p2_5": 0.893715885623075,
+                "p97_5": 0.8979110932396723
+              },
+              "ece_before": {
+                "median": 0.11213040495445044,
+                "p2_5": 0.11040140674753228,
+                "p97_5": 0.11385802277830201
+              },
+              "sens_after": {
+                "median": 0.89359551738584,
+                "p2_5": 0.6964720271443225,
+                "p97_5": 0.9703767123287672
+              },
+              "spec_after": {
+                "median": 0.7590314160882148,
+                "p2_5": 0.4750261780104712,
+                "p97_5": 0.9132727831033466
+              },
+              "ece_after": {
+                "median": 0.021290249490426103,
+                "p2_5": 0.009950347449133798,
+                "p97_5": 0.04038166111777569
+              },
+              "share_reaching_target": 0.45
+            },
+            {
+              "n_local": 500,
+              "repeats": 200,
+              "skipped": 0,
+              "target_sensitivity": 0.9,
+              "local_positives": {
+                "median": 51.0,
+                "p2_5": 38.0,
+                "p97_5": 66.0
+              },
+              "sens_before": {
+                "median": 0.7506082869101393,
+                "p2_5": 0.7383672444261541,
+                "p97_5": 0.7647058823529411
+              },
+              "spec_before": {
+                "median": 0.8954698841118968,
+                "p2_5": 0.892573433233816,
+                "p97_5": 0.8991846238614413
+              },
+              "ece_before": {
+                "median": 0.11242914555994188,
+                "p2_5": 0.10953048097584761,
+                "p97_5": 0.11479825510032403
+              },
+              "sens_after": {
+                "median": 0.8995061363482416,
+                "p2_5": 0.781135850235509,
+                "p97_5": 0.9543402274817044
+              },
+              "spec_after": {
+                "median": 0.7391113796196411,
+                "p2_5": 0.580263507994764,
+                "p97_5": 0.8694697832934604
+              },
+              "ece_after": {
+                "median": 0.015489153861472083,
+                "p2_5": 0.00978135684984752,
+                "p97_5": 0.027416129119791764
+              },
+              "share_reaching_target": 0.495
+            }
+          ]
+        },
+        "best": {
+          "n": 4458,
+          "prevalence": 0.10273665320771647,
+          "auroc": 0.9080433951965066,
+          "auprc": 0.5955871425369843,
+          "threshold": 0.3800565302371979,
+          "sensitivity": 0.8144104803493449,
+          "specificity": 0.847,
+          "ppv": 0.3786802030456853,
+          "npv": 0.9755254822919666,
+          "ece_uncalibrated": 0.11494605912575505,
+          "ece": 0.12390618923912067,
+          "ece_oracle_temperature": 0.10344363624552494,
+          "in_distribution": false,
+          "seen_in_pretraining": false,
+          "auroc_vs_no_finding_only": 0.9475185792942582,
+          "population_prevalence": 0.011588189155681501,
+          "ppv_at_population_prevalence": 0.05874066625773922,
+          "npv_at_population_prevalence": 0.9974376794660607,
+          "run": "vindr_from_multi4_rad_dino_448",
+          "auroc_ci95": [
+            0.8951314508233127,
+            0.9215821839811239
+          ],
+          "subgroups": {
+            "sex=F": {
+              "n": 2023,
+              "prevalence": 0.10578348986653485,
+              "auroc": 0.9072575853856366,
+              "sensitivity": 0.8177570093457944,
+              "specificity": 0.8336097291321172,
+              "n_positive": 214
+            },
+            "sex=M": {
+              "n": 2434,
+              "prevalence": 0.10024650780608052,
+              "auroc": 0.9089340519499962,
+              "sensitivity": 0.8114754098360656,
+              "specificity": 0.8579908675799087,
+              "n_positive": 244
+            },
+            "age=2-5y": {
+              "n": 1534,
+              "prevalence": 0.12059973924380704,
+              "auroc": 0.89949512151143,
+              "sensitivity": 0.7945945945945946,
+              "specificity": 0.8732394366197183,
+              "n_positive": 185
+            },
+            "age=6-17y": {
+              "n": 1311,
+              "prevalence": 0.08543096872616324,
+              "auroc": 0.9730392886929584,
+              "sensitivity": 0.8839285714285714,
+              "specificity": 0.9357798165137615,
+              "n_positive": 112
+            },
+            "age=<2y": {
+              "n": 1613,
+              "prevalence": 0.09981401115933045,
+              "auroc": 0.8510001197748234,
+              "sensitivity": 0.7888198757763976,
+              "specificity": 0.7493112947658402,
+              "n_positive": 161
+            },
+            "manufacturer=FUJIFILM Corporation": {
+              "n": 929,
+              "prevalence": 0.18514531754574812,
+              "auroc": 0.8657990537925102,
+              "sensitivity": 0.877906976744186,
+              "specificity": 0.6538969616908851,
+              "n_positive": 172
+            },
+            "manufacturer=KONICA MINOLTA": {
+              "n": 199,
+              "prevalence": 0.20100502512562815,
+              "auroc": 0.9167452830188679,
+              "sensitivity": 0.775,
+              "specificity": 0.8427672955974843,
+              "n_positive": 40
+            },
+            "manufacturer=Philips Medical Systems": {
+              "n": 416,
+              "prevalence": 0.07451923076923077,
+              "auroc": 0.9033933808127357,
+              "sensitivity": 0.8387096774193549,
+              "specificity": 0.8545454545454545,
+              "n_positive": 31
+            },
+            "manufacturer=SIEMENS": {
+              "n": 2914,
+              "prevalence": 0.07378174330816746,
+              "auroc": 0.9142464478661347,
+              "sensitivity": 0.7674418604651163,
+              "specificity": 0.9003334568358652,
+              "n_positive": 215
+            },
+            "age_group=children": {
+              "n": 4458,
+              "prevalence": 0.10273665320771647,
+              "auroc": 0.9080433951965066,
+              "sensitivity": 0.8144104803493449,
+              "specificity": 0.847,
+              "n_positive": 458
+            },
+            "view=AP": {
+              "n": 972,
+              "prevalence": 0.09259259259259259,
+              "auroc": 0.9215230536659107,
+              "sensitivity": 0.8444444444444444,
+              "specificity": 0.8696145124716553,
+              "n_positive": 90
+            },
+            "view=PA": {
+              "n": 1918,
+              "prevalence": 0.10583941605839416,
+              "auroc": 0.9029369946430366,
+              "sensitivity": 0.7881773399014779,
+              "specificity": 0.8553935860058309,
+              "n_positive": 203
+            },
+            "view=frontal-?": {
+              "n": 1568,
+              "prevalence": 0.10522959183673469,
+              "auroc": 0.9079807339251388,
+              "sensitivity": 0.8303030303030303,
+              "specificity": 0.8225231646471846,
+              "n_positive": 165
+            },
+            "anatomy=chest": {
+              "n": 4191,
+              "prevalence": 0.10808876163206872,
+              "auroc": 0.9057230377827148,
+              "sensitivity": 0.8123620309050773,
+              "specificity": 0.8426966292134831,
+              "n_positive": 453
+            },
+            "modality=CR": {
+              "n": 4014,
+              "prevalence": 0.10139511709018435,
+              "auroc": 0.909146424949031,
+              "sensitivity": 0.8206388206388207,
+              "specificity": 0.8411422234543943,
+              "n_positive": 407
+            },
+            "modality=DX": {
+              "n": 444,
+              "prevalence": 0.11486486486486487,
+              "auroc": 0.9152821433917078,
+              "sensitivity": 0.7647058823529411,
+              "specificity": 0.9007633587786259,
+              "n_positive": 51
+            },
+            "processing_state=DERIVED": {
+              "n": 203,
+              "prevalence": 0.1477832512315271,
+              "auroc": 0.8915221579961465,
+              "sensitivity": 0.6333333333333333,
+              "specificity": 0.9075144508670521,
+              "n_positive": 30
+            },
+            "processing_state=ORIGINAL": {
+              "n": 3326,
+              "prevalence": 0.07696933253156946,
+              "auroc": 0.9189440401058633,
+              "sensitivity": 0.79296875,
+              "specificity": 0.8912052117263843,
+              "n_positive": 256
+            },
+            "processing_state=POST_PROCESSED": {
+              "n": 929,
+              "prevalence": 0.18514531754574812,
+              "auroc": 0.8657990537925102,
+              "sensitivity": 0.877906976744186,
+              "specificity": 0.6538969616908851,
+              "n_positive": 172
+            },
+            "black_area=large": {
+              "n": 682,
+              "prevalence": 0.20087976539589442,
+              "auroc": 0.8535391414986941,
+              "sensitivity": 0.8102189781021898,
+              "specificity": 0.728440366972477,
+              "n_positive": 137
+            },
+            "black_area=small": {
+              "n": 3776,
+              "prevalence": 0.08501059322033898,
+              "auroc": 0.9161777369021374,
+              "sensitivity": 0.8161993769470405,
+              "specificity": 0.8657018813314038,
+              "n_positive": 321
+            },
+            "pneumonia_vs_no_finding_only": {
+              "n": 1746,
+              "prevalence": 0.2623138602520046,
+              "auroc": 0.9475185792942582,
+              "sensitivity": 0.8144104803493449,
+              "specificity": 0.9239130434782609,
+              "n_positive": 458
+            }
+          },
+          "hard_negatives": {
+            "Consolidation": {
+              "n": 55,
+              "auroc": 0.5998015085351329,
+              "flagged": 0.7272727272727273
+            },
+            "Lung Opacity (airspace opacity, NOS)": {
+              "n": 115,
+              "auroc": 0.701594835769888,
+              "flagged": 0.6086956521739131
+            },
+            "Reticular pattern (interstitial)": {
+              "n": 60,
+              "auroc": 0.7847161572052401,
+              "flagged": 0.43333333333333335
+            },
+            "Hilar enlargement": {
+              "n": 84,
+              "auroc": 0.7917316489914743,
+              "flagged": 0.3928571428571429
+            },
+            "Mediastinal widening": {
+              "n": 144,
+              "auroc": 0.8450615599223678,
+              "flagged": 0.2777777777777778
+            },
+            "Nasogastric / orogastric (NG/OG) tube, normal position": {
+              "n": 69,
+              "auroc": 0.8639484842731473,
+              "flagged": 0.2753623188405797
+            },
+            "Bronchial wall thickening": {
+              "n": 309,
+              "auroc": 0.8667486327214143,
+              "flagged": 0.22330097087378642
+            },
+            "Chronic bronchitis changes": {
+              "n": 939,
+              "auroc": 0.8740449051532105,
+              "flagged": 0.21725239616613423
+            },
+            "Gastric distension / dilated gastric bubble": {
+              "n": 53,
+              "auroc": 0.9079673724973222,
+              "flagged": 0.2075471698113207
+            },
+            "Pneumonia denied in the report": {
+              "n": 71,
+              "auroc": 0.9330217110523402,
+              "flagged": 0.09859154929577463
+            },
+            "Scoliosis": {
+              "n": 51,
+              "auroc": 0.9431458172788766,
+              "flagged": 0.07843137254901966
+            },
+            "No Finding": {
+              "n": 1288,
+              "auroc": 0.9475185792942582,
+              "flagged": 0.07608695652173914
+            }
+          },
+          "local_calibration": [
+            {
+              "n_local": 200,
+              "repeats": 200,
+              "skipped": 0,
+              "target_sensitivity": 0.9,
+              "local_positives": {
+                "median": 20.0,
+                "p2_5": 11.975000000000001,
+                "p97_5": 28.0
+              },
+              "sens_before": {
+                "median": 0.8141395702011691,
+                "p2_5": 0.8068090175953079,
+                "p97_5": 0.823139255702281
+              },
+              "spec_before": {
+                "median": 0.8470819645829739,
+                "p2_5": 0.84468263494217,
+                "p97_5": 0.8500896196174804
+              },
+              "ece_before": {
+                "median": 0.12372605441830672,
+                "p2_5": 0.12197268360332902,
+                "p97_5": 0.1254296933507368
+              },
+              "sens_after": {
+                "median": 0.8924485125858124,
+                "p2_5": 0.690705329153605,
+                "p97_5": 0.9705751321029551
+              },
+              "spec_after": {
+                "median": 0.7636648839433808,
+                "p2_5": 0.4593862451459043,
+                "p97_5": 0.9140939561450662
+              },
+              "ece_after": {
+                "median": 0.021107546794305945,
+                "p2_5": 0.011089062978174791,
+                "p97_5": 0.04056495796720292
+              },
+              "share_reaching_target": 0.46
+            },
+            {
+              "n_local": 500,
+              "repeats": 200,
+              "skipped": 0,
+              "target_sensitivity": 0.9,
+              "local_positives": {
+                "median": 51.0,
+                "p2_5": 38.0,
+                "p97_5": 66.0
+              },
+              "sens_before": {
+                "median": 0.8146341463414634,
+                "p2_5": 0.8034804738443704,
+                "p97_5": 0.8267518564356435
+              },
+              "spec_before": {
+                "median": 0.8469128841274316,
+                "p2_5": 0.8432725613303206,
+                "p97_5": 0.8505519840645447
+              },
+              "ece_before": {
+                "median": 0.12396308546313796,
+                "p2_5": 0.12103622035146791,
+                "p97_5": 0.1262846896893867
+              },
+              "sens_after": {
+                "median": 0.9019601953587284,
+                "p2_5": 0.7791572398190045,
+                "p97_5": 0.9575259146341464
+              },
+              "spec_after": {
+                "median": 0.7510204626593946,
+                "p2_5": 0.561979876663421,
+                "p97_5": 0.8709893273913079
+              },
+              "ece_after": {
+                "median": 0.015632423914412306,
+                "p2_5": 0.011151176021495453,
+                "p97_5": 0.029147513042866894
+              },
+              "share_reaching_target": 0.505
+            }
+          ]
+        }
+      },
+      "comparisons": {
+        "primary": {
+          "a": "raddino_public",
+          "b": "released",
+          "question": "Is the public-data RAD-DINO 448 better than the released model at a new hospital it never saw?",
+          "auroc_difference": 0.07588100436681244,
+          "ci95": [
+            0.06278696797713859,
+            0.09003011591760597
+          ],
+          "verdict": "better"
+        },
+        "pediatric_adaptation": {
+          "a": "best",
+          "b": "raddino_448",
+          "question": "Does the adaptation to a children's hospital help children, or hurt adults, at a new hospital?",
+          "auroc_difference": -0.0006315502183404931,
+          "ci95": [
+            -0.0026806980893551158,
+            0.0013998428188313448
+          ],
+          "verdict": "no detectable difference"
+        },
+        "raddino_vs_convnext": {
+          "a": "raddino_448",
+          "b": "convnext_4site",
+          "question": "Does RAD-DINO's advantage over ConvNeXt (same four hospitals) hold without pre-training overlap?",
+          "auroc_difference": 0.09007314410480338,
+          "ci95": [
+            0.0761127286659348,
+            0.10425064345727092
+          ],
+          "verdict": "better"
+        },
+        "restricted_hospitals": {
+          "a": "raddino_448",
+          "b": "raddino_public",
+          "question": "(Descriptive) Do the two restricted hospitals help RAD-DINO at a new hospital?",
+          "auroc_difference": 0.003587336244541217,
+          "ci95": [
+            -0.0022523518948374373,
+            0.009542446430293583
+          ],
+          "verdict": "no detectable difference"
+        },
+        "convnext_4site_vs_released": {
+          "a": "convnext_4site",
+          "b": "released",
+          "question": "(Descriptive) Do the two added hospitals help ConvNeXt at a new hospital?",
+          "auroc_difference": -0.010604803493449722,
+          "ci95": [
+            -0.026397284553489005,
+            0.0044164574568832425
+          ],
+          "verdict": "no detectable difference"
+        },
+        "best_vs_released": {
+          "a": "best",
+          "b": "released",
+          "question": "(Descriptive; PadChest's primary question) Is the best model better than the released model?",
+          "auroc_difference": 0.07883679039301317,
+          "ci95": [
+            0.0651953244794011,
+            0.09369786535369441
+          ],
+          "verdict": "better"
+        }
+      }
+    },
+    "adults": {
+      "data": {
+        "images": 4339,
+        "pneumonia": 339,
+        "no_finding": 1490,
+        "other_finding": 2510
+      },
+      "models": {
+        "released": {
+          "n": 4339,
+          "prevalence": 0.07812860106015211,
+          "auroc": 0.9407529498525072,
+          "auprc": 0.644756084084126,
+          "threshold": 0.5758316516876221,
+          "sensitivity": 0.49557522123893805,
+          "specificity": 0.983,
+          "ppv": 0.711864406779661,
+          "npv": 0.9583231781623203,
+          "ece_uncalibrated": 0.011260320019519845,
+          "ece": 0.012106557131159257,
+          "ece_oracle_temperature": 0.01132113130667949,
+          "in_distribution": false,
+          "seen_in_pretraining": false,
+          "auroc_vs_no_finding_only": 0.9696214685910001,
+          "population_prevalence": 0.0023688734224980084,
+          "ppv_at_population_prevalence": 0.06473891143832515,
+          "npv_at_population_prevalence": 0.9987830130917686,
+          "run": "multi_convnext_tiny",
+          "auroc_ci95": [
+            0.9267882151157724,
+            0.9536834835355051
+          ],
+          "subgroups": {
+            "sex=F": {
+              "n": 2179,
+              "prevalence": 0.07205139972464433,
+              "auroc": 0.9462441802591872,
+              "sensitivity": 0.49044585987261147,
+              "specificity": 0.9851632047477745,
+              "n_positive": 157
+            },
+            "sex=M": {
+              "n": 2160,
+              "prevalence": 0.08425925925925926,
+              "auroc": 0.9353103923376926,
+              "sensitivity": 0.5,
+              "specificity": 0.980788675429727,
+              "n_positive": 182
+            },
+            "age=18-39": {
+              "n": 2150,
+              "prevalence": 0.030697674418604652,
+              "auroc": 0.938674169720235,
+              "sensitivity": 0.3484848484848485,
+              "specificity": 0.994721689059501,
+              "n_positive": 66
+            },
+            "age=40-64": {
+              "n": 1655,
+              "prevalence": 0.08459214501510574,
+              "auroc": 0.9384512022630835,
+              "sensitivity": 0.4357142857142857,
+              "specificity": 0.9887788778877887,
+              "n_positive": 140
+            },
+            "age=65+": {
+              "n": 534,
+              "prevalence": 0.24906367041198502,
+              "auroc": 0.8699210620066375,
+              "sensitivity": 0.631578947368421,
+              "specificity": 0.9002493765586035,
+              "n_positive": 133
+            },
+            "manufacturer=FUJIFILM Corporation": {
+              "n": 563,
+              "prevalence": 0.25932504440497334,
+              "auroc": 0.9058013862882297,
+              "sensitivity": 0.6712328767123288,
+              "specificity": 0.9184652278177458,
+              "n_positive": 146
+            },
+            "manufacturer=KONICA MINOLTA": {
+              "n": 27,
+              "prevalence": 0.48148148148148145,
+              "auroc": 0.989010989010989,
+              "sensitivity": 0.5384615384615384,
+              "specificity": 1.0,
+              "n_positive": 13
+            },
+            "manufacturer=Philips Medical Systems": {
+              "n": 1075,
+              "prevalence": 0.04930232558139535,
+              "auroc": 0.9770151017243289,
+              "sensitivity": 0.37735849056603776,
+              "specificity": 0.9921722113502935,
+              "n_positive": 53
+            },
+            "manufacturer=SIEMENS": {
+              "n": 2674,
+              "prevalence": 0.047494390426327596,
+              "auroc": 0.9077392269429219,
+              "sensitivity": 0.33858267716535434,
+              "specificity": 0.9897919120533961,
+              "n_positive": 127
+            },
+            "age_group=adults": {
+              "n": 4339,
+              "prevalence": 0.07812860106015211,
+              "auroc": 0.9407529498525072,
+              "sensitivity": 0.49557522123893805,
+              "specificity": 0.983,
+              "n_positive": 339
+            },
+            "view=AP": {
+              "n": 167,
+              "prevalence": 0.38922155688622756,
+              "auroc": 0.833107088989442,
+              "sensitivity": 0.676923076923077,
+              "specificity": 0.7941176470588235,
+              "n_positive": 65
+            },
+            "view=PA": {
+              "n": 4162,
+              "prevalence": 0.0655934646804421,
+              "auroc": 0.9385775791021356,
+              "sensitivity": 0.4542124542124542,
+              "specificity": 0.9886860375417845,
+              "n_positive": 273
+            },
+            "anatomy=chest": {
+              "n": 3321,
+              "prevalence": 0.08069858476362542,
+              "auroc": 0.9503015140478414,
+              "sensitivity": 0.5410447761194029,
+              "specificity": 0.980019652800524,
+              "n_positive": 268
+            },
+            "anatomy=chest-abdomen": {
+              "n": 1018,
+              "prevalence": 0.06974459724950884,
+              "auroc": 0.9120573493760875,
+              "sensitivity": 0.323943661971831,
+              "specificity": 0.9926082365364308,
+              "n_positive": 71
+            },
+            "modality=CR": {
+              "n": 3788,
+              "prevalence": 0.08262935586061246,
+              "auroc": 0.9454276323350266,
+              "sensitivity": 0.5175718849840255,
+              "specificity": 0.9810071942446044,
+              "n_positive": 313
+            },
+            "modality=DX": {
+              "n": 551,
+              "prevalence": 0.047186932849364795,
+              "auroc": 0.9193040293040293,
+              "sensitivity": 0.23076923076923078,
+              "specificity": 0.9961904761904762,
+              "n_positive": 26
+            },
+            "processing_state=DERIVED": {
+              "n": 233,
+              "prevalence": 0.07296137339055794,
+              "auroc": 0.9330065359477124,
+              "sensitivity": 0.23529411764705882,
+              "specificity": 1.0,
+              "n_positive": 17
+            },
+            "processing_state=ORIGINAL": {
+              "n": 3543,
+              "prevalence": 0.049675416313858314,
+              "auroc": 0.9360242797742798,
+              "sensitivity": 0.375,
+              "specificity": 0.9899019899019899,
+              "n_positive": 176
+            },
+            "processing_state=POST_PROCESSED": {
+              "n": 563,
+              "prevalence": 0.25932504440497334,
+              "auroc": 0.9058013862882297,
+              "sensitivity": 0.6712328767123288,
+              "specificity": 0.9184652278177458,
+              "n_positive": 146
+            },
+            "black_area=small": {
+              "n": 4332,
+              "prevalence": 0.07779316712834719,
+              "auroc": 0.940767205297423,
+              "sensitivity": 0.49258160237388726,
+              "specificity": 0.983479349186483,
+              "n_positive": 337
+            },
+            "pneumonia_vs_no_finding_only": {
+              "n": 1829,
+              "prevalence": 0.18534718425369054,
+              "auroc": 0.9696214685910001,
+              "sensitivity": 0.49557522123893805,
+              "specificity": 0.9979865771812081,
+              "n_positive": 339
+            }
+          },
+          "hard_negatives": {
+            "Lung Opacity (airspace opacity, NOS)": {
+              "n": 93,
+              "auroc": 0.6806546769435722,
+              "flagged": 0.23655913978494625
+            },
+            "Blunting of the costophrenic angle": {
+              "n": 144,
+              "auroc": 0.7102794165847262,
+              "flagged": 0.2152777777777778
+            },
+            "Aortic calcification": {
+              "n": 52,
+              "auroc": 0.7420297254368051,
+              "flagged": 0.13461538461538458
+            },
+            "Cardiomegaly": {
+              "n": 186,
+              "auroc": 0.7434659181019444,
+              "flagged": 0.13978494623655913
+            },
+            "Hilar enlargement": {
+              "n": 120,
+              "auroc": 0.7954400196656835,
+              "flagged": 0.125
+            },
+            "Unfolded aorta (aortic tortuosity/elongation)": {
+              "n": 72,
+              "auroc": 0.8139544411668306,
+              "flagged": 0.09722222222222221
+            },
+            "Aortic enlargement (thoracic aortic aneurysm)": {
+              "n": 203,
+              "auroc": 0.8620689655172413,
+              "flagged": 0.06896551724137934
+            },
+            "Bronchial wall thickening": {
+              "n": 100,
+              "auroc": 0.8909587020648967,
+              "flagged": 0.050000000000000044
+            },
+            "Chronic bronchitis changes": {
+              "n": 568,
+              "auroc": 0.9044829448668412,
+              "flagged": 0.021126760563380254
+            },
+            "Scoliosis": {
+              "n": 141,
+              "auroc": 0.9463900918429256,
+              "flagged": 0.014184397163120588
+            },
+            "Pneumonia denied in the report": {
+              "n": 180,
+              "auroc": 0.9616109472304162,
+              "flagged": 0.005555555555555536
+            },
+            "No Finding": {
+              "n": 1490,
+              "auroc": 0.9696214685910001,
+              "flagged": 0.00201342281879191
+            }
+          },
+          "local_calibration": [
+            {
+              "n_local": 200,
+              "repeats": 200,
+              "skipped": 0,
+              "target_sensitivity": 0.9,
+              "local_positives": {
+                "median": 16.0,
+                "p2_5": 9.0,
+                "p97_5": 23.0
+              },
+              "sens_before": {
+                "median": 0.4954128440366973,
+                "p2_5": 0.48286604361370716,
+                "p97_5": 0.5077837814006348
+              },
+              "spec_before": {
+                "median": 0.9829709195703432,
+                "p2_5": 0.9824238091507904,
+                "p97_5": 0.984018862981399
+              },
+              "ece_before": {
+                "median": 0.012113747380454218,
+                "p2_5": 0.011058359599548805,
+                "p97_5": 0.013303982112388259
+              },
+              "sens_after": {
+                "median": 0.9012345679012346,
+                "p2_5": 0.6913523615358478,
+                "p97_5": 0.9843786280959752
+              },
+              "spec_after": {
+                "median": 0.8576671035386632,
+                "p2_5": 0.4662944599685122,
+                "p97_5": 0.9531181481160925
+              },
+              "ece_after": {
+                "median": 0.016406856085987555,
+                "p2_5": 0.00848732314589863,
+                "p97_5": 0.033874600992943496
+              },
+              "share_reaching_target": 0.51
+            },
+            {
+              "n_local": 500,
+              "repeats": 200,
+              "skipped": 0,
+              "target_sensitivity": 0.9,
+              "local_positives": {
+                "median": 40.0,
+                "p2_5": 27.0,
+                "p97_5": 51.0
+              },
+              "sens_before": {
+                "median": 0.49506573608180493,
+                "p2_5": 0.48131527714154837,
+                "p97_5": 0.5167813576999819
+              },
+              "spec_before": {
+                "median": 0.9828096375338592,
+                "p2_5": 0.9816639276894076,
+                "p97_5": 0.9845090768672479
+              },
+              "ece_before": {
+                "median": 0.012203501894594945,
+                "p2_5": 0.01007054713990102,
+                "p97_5": 0.014430683965731312
+              },
+              "sens_after": {
+                "median": 0.8928472222222222,
+                "p2_5": 0.7854785478547854,
+                "p97_5": 0.9734850041670948
+              },
+              "spec_after": {
+                "median": 0.8612480670989888,
+                "p2_5": 0.5909441188398802,
+                "p97_5": 0.9400585488864476
+              },
+              "ece_after": {
+                "median": 0.014240028293600437,
+                "p2_5": 0.008021300175790409,
+                "p97_5": 0.024184904093097658
+              },
+              "share_reaching_target": 0.435
+            }
+          ]
+        },
+        "raddino_public": {
+          "n": 4339,
+          "prevalence": 0.07812860106015211,
+          "auroc": 0.9671161504424778,
+          "auprc": 0.7189478853276586,
+          "threshold": 0.3134472072124481,
+          "sensitivity": 0.7168141592920354,
+          "specificity": 0.9725,
+          "ppv": 0.6883852691218131,
+          "npv": 0.9759157049673859,
+          "ece_uncalibrated": 0.018906371483644786,
+          "ece": 0.016581904541299836,
+          "ece_oracle_temperature": 0.01678009817873538,
+          "in_distribution": false,
+          "seen_in_pretraining": false,
+          "auroc_vs_no_finding_only": 0.9896379006553028,
+          "population_prevalence": 0.0023688734224980084,
+          "ppv_at_population_prevalence": 0.05828606585246076,
+          "npv_at_population_prevalence": 0.9993090388887488,
+          "run": "multi_rad_dino_448",
+          "auroc_ci95": [
+            0.9591623931305834,
+            0.9746105728528003
+          ],
+          "subgroups": {
+            "sex=F": {
+              "n": 2179,
+              "prevalence": 0.07205139972464433,
+              "auroc": 0.9665211337705619,
+              "sensitivity": 0.7452229299363057,
+              "specificity": 0.9752720079129574,
+              "n_positive": 157
+            },
+            "sex=M": {
+              "n": 2160,
+              "prevalence": 0.08425925925925926,
+              "auroc": 0.9675676951966133,
+              "sensitivity": 0.6923076923076923,
+              "specificity": 0.9696663296258847,
+              "n_positive": 182
+            },
+            "age=18-39": {
+              "n": 2150,
+              "prevalence": 0.030697674418604652,
+              "auroc": 0.9893488629093236,
+              "sensitivity": 0.696969696969697,
+              "specificity": 0.9889635316698656,
+              "n_positive": 66
+            },
+            "age=40-64": {
+              "n": 1655,
+              "prevalence": 0.08459214501510574,
+              "auroc": 0.9593847241867044,
+              "sensitivity": 0.6642857142857143,
+              "specificity": 0.9801980198019802,
+              "n_positive": 140
+            },
+            "age=65+": {
+              "n": 534,
+              "prevalence": 0.24906367041198502,
+              "auroc": 0.8854086588041176,
+              "sensitivity": 0.7819548872180451,
+              "specificity": 0.85785536159601,
+              "n_positive": 133
+            },
+            "manufacturer=FUJIFILM Corporation": {
+              "n": 563,
+              "prevalence": 0.25932504440497334,
+              "auroc": 0.9159439571630368,
+              "sensitivity": 0.821917808219178,
+              "specificity": 0.8752997601918465,
+              "n_positive": 146
+            },
+            "manufacturer=KONICA MINOLTA": {
+              "n": 27,
+              "prevalence": 0.48148148148148145,
+              "auroc": 0.9835164835164835,
+              "sensitivity": 0.7692307692307693,
+              "specificity": 1.0,
+              "n_positive": 13
+            },
+            "manufacturer=Philips Medical Systems": {
+              "n": 1075,
+              "prevalence": 0.04930232558139535,
+              "auroc": 0.9778366502972344,
+              "sensitivity": 0.6792452830188679,
+              "specificity": 0.9794520547945206,
+              "n_positive": 53
+            },
+            "manufacturer=SIEMENS": {
+              "n": 2674,
+              "prevalence": 0.047494390426327596,
+              "auroc": 0.9631943091919164,
+              "sensitivity": 0.6062992125984252,
+              "specificity": 0.9854731056144483,
+              "n_positive": 127
+            },
+            "age_group=adults": {
+              "n": 4339,
+              "prevalence": 0.07812860106015211,
+              "auroc": 0.9671161504424778,
+              "sensitivity": 0.7168141592920354,
+              "specificity": 0.9725,
+              "n_positive": 339
+            },
+            "view=AP": {
+              "n": 167,
+              "prevalence": 0.38922155688622756,
+              "auroc": 0.8276772247360483,
+              "sensitivity": 0.7538461538461538,
+              "specificity": 0.7254901960784313,
+              "n_positive": 65
+            },
+            "view=PA": {
+              "n": 4162,
+              "prevalence": 0.0655934646804421,
+              "auroc": 0.9690867545071711,
+              "sensitivity": 0.7106227106227107,
+              "specificity": 0.9791720236564669,
+              "n_positive": 273
+            },
+            "anatomy=chest": {
+              "n": 3321,
+              "prevalence": 0.08069858476362542,
+              "auroc": 0.966355578804308,
+              "sensitivity": 0.75,
+              "specificity": 0.969210612512283,
+              "n_positive": 268
+            },
+            "anatomy=chest-abdomen": {
+              "n": 1018,
+              "prevalence": 0.06974459724950884,
+              "auroc": 0.9714442940642801,
+              "sensitivity": 0.5915492957746479,
+              "specificity": 0.9831045406546991,
+              "n_positive": 71
+            },
+            "modality=CR": {
+              "n": 3788,
+              "prevalence": 0.08262935586061246,
+              "auroc": 0.9685089755671501,
+              "sensitivity": 0.731629392971246,
+              "specificity": 0.9692086330935252,
+              "n_positive": 313
+            },
+            "modality=DX": {
+              "n": 551,
+              "prevalence": 0.047186932849364795,
+              "auroc": 0.9532600732600732,
+              "sensitivity": 0.5384615384615384,
+              "specificity": 0.9942857142857143,
+              "n_positive": 26
+            },
+            "processing_state=DERIVED": {
+              "n": 233,
+              "prevalence": 0.07296137339055794,
+              "auroc": 0.9685457516339869,
+              "sensitivity": 0.5882352941176471,
+              "specificity": 1.0,
+              "n_positive": 17
+            },
+            "processing_state=ORIGINAL": {
+              "n": 3543,
+              "prevalence": 0.049675416313858314,
+              "auroc": 0.9702510327510327,
+              "sensitivity": 0.6420454545454546,
+              "specificity": 0.9827739827739828,
+              "n_positive": 176
+            },
+            "processing_state=POST_PROCESSED": {
+              "n": 563,
+              "prevalence": 0.25932504440497334,
+              "auroc": 0.9159439571630368,
+              "sensitivity": 0.821917808219178,
+              "specificity": 0.8752997601918465,
+              "n_positive": 146
+            },
+            "black_area=small": {
+              "n": 4332,
+              "prevalence": 0.07779316712834719,
+              "auroc": 0.9671514467268061,
+              "sensitivity": 0.7151335311572701,
+              "specificity": 0.9729662077596997,
+              "n_positive": 337
+            },
+            "pneumonia_vs_no_finding_only": {
+              "n": 1829,
+              "prevalence": 0.18534718425369054,
+              "auroc": 0.9896379006553028,
+              "sensitivity": 0.7168141592920354,
+              "specificity": 0.9953020134228188,
+              "n_positive": 339
+            }
+          },
+          "hard_negatives": {
+            "Lung Opacity (airspace opacity, NOS)": {
+              "n": 93,
+              "auroc": 0.7067275668474641,
+              "flagged": 0.3763440860215054
+            },
+            "Blunting of the costophrenic angle": {
+              "n": 144,
+              "auroc": 0.7752068993772533,
+              "flagged": 0.2777777777777778
+            },
+            "Cardiomegaly": {
+              "n": 186,
+              "auroc": 0.8153883972468043,
+              "flagged": 0.18817204301075274
+            },
+            "Aortic calcification": {
+              "n": 52,
+              "auroc": 0.8190946221919673,
+              "flagged": 0.17307692307692313
+            },
+            "Hilar enlargement": {
+              "n": 120,
+              "auroc": 0.841740412979351,
+              "flagged": 0.16666666666666663
+            },
+            "Unfolded aorta (aortic tortuosity/elongation)": {
+              "n": 72,
+              "auroc": 0.8628523434939364,
+              "flagged": 0.13888888888888884
+            },
+            "Aortic enlargement (thoracic aortic aneurysm)": {
+              "n": 203,
+              "auroc": 0.8997486086286819,
+              "flagged": 0.08374384236453203
+            },
+            "Bronchial wall thickening": {
+              "n": 100,
+              "auroc": 0.9251179941002949,
+              "flagged": 0.06999999999999995
+            },
+            "Chronic bronchitis changes": {
+              "n": 568,
+              "auroc": 0.9472558062237734,
+              "flagged": 0.033450704225352124
+            },
+            "Scoliosis": {
+              "n": 141,
+              "auroc": 0.977081110483483,
+              "flagged": 0.007092198581560294
+            },
+            "Pneumonia denied in the report": {
+              "n": 180,
+              "auroc": 0.9811373320222878,
+              "flagged": 0.011111111111111072
+            },
+            "No Finding": {
+              "n": 1490,
+              "auroc": 0.9896379006553028,
+              "flagged": 0.004697986577181235
+            }
+          },
+          "local_calibration": [
+            {
+              "n_local": 200,
+              "repeats": 200,
+              "skipped": 0,
+              "target_sensitivity": 0.9,
+              "local_positives": {
+                "median": 16.0,
+                "p2_5": 9.0,
+                "p97_5": 23.0
+              },
+              "sens_before": {
+                "median": 0.7171241524433014,
+                "p2_5": 0.7071465317671268,
+                "p97_5": 0.7278550237341772
+              },
+              "spec_before": {
+                "median": 0.9724842767295597,
+                "p2_5": 0.9714283841486253,
+                "p97_5": 0.9737947209026814
+              },
+              "ece_before": {
+                "median": 0.01663637848777482,
+                "p2_5": 0.015439951072034304,
+                "p97_5": 0.017910670813039375
+              },
+              "sens_after": {
+                "median": 0.8976741726438859,
+                "p2_5": 0.6421405778107016,
+                "p97_5": 0.9875776397515528
+              },
+              "spec_after": {
+                "median": 0.9342070728058054,
+                "p2_5": 0.7188629813990044,
+                "p97_5": 0.9793155554306259
+              },
+              "ece_after": {
+                "median": 0.01864877787672458,
+                "p2_5": 0.01224687237781778,
+                "p97_5": 0.03180516124839928
+              },
+              "share_reaching_target": 0.485
+            },
+            {
+              "n_local": 500,
+              "repeats": 200,
+              "skipped": 0,
+              "target_sensitivity": 0.9,
+              "local_positives": {
+                "median": 40.0,
+                "p2_5": 27.0,
+                "p97_5": 51.0
+              },
+              "sens_before": {
+                "median": 0.7171384901648059,
+                "p2_5": 0.6993376614859991,
+                "p97_5": 0.7331137387387388
+              },
+              "spec_before": {
+                "median": 0.9723671219659107,
+                "p2_5": 0.9706703507630455,
+                "p97_5": 0.9742727084804947
+              },
+              "ece_before": {
+                "median": 0.016611657790322996,
+                "p2_5": 0.015086566584236771,
+                "p97_5": 0.018695426555786012
+              },
+              "sens_after": {
+                "median": 0.8952702702702703,
+                "p2_5": 0.7590532582670031,
+                "p97_5": 0.9631849846058431
+              },
+              "spec_after": {
+                "median": 0.9349363455712703,
+                "p2_5": 0.8681356194253316,
+                "p97_5": 0.9649025975638218
+              },
+              "ece_after": {
+                "median": 0.016071651228000527,
+                "p2_5": 0.01246849593520944,
+                "p97_5": 0.024562866858444145
+              },
+              "share_reaching_target": 0.445
+            }
+          ]
+        },
+        "convnext_4site": {
+          "n": 4339,
+          "prevalence": 0.07812860106015211,
+          "auroc": 0.9547581120943952,
+          "auprc": 0.6458011389369285,
+          "threshold": 0.2998802065849304,
+          "sensitivity": 0.7492625368731564,
+          "specificity": 0.95275,
+          "ppv": 0.5733634311512416,
+          "npv": 0.9781827515400411,
+          "ece_uncalibrated": 0.017765458868775574,
+          "ece": 0.024747128382046565,
+          "ece_oracle_temperature": 0.013087049062692816,
+          "in_distribution": false,
+          "seen_in_pretraining": false,
+          "auroc_vs_no_finding_only": 0.9804893983488744,
+          "population_prevalence": 0.0023688734224980084,
+          "ppv_at_population_prevalence": 0.03628705820283414,
+          "npv_at_population_prevalence": 0.999375487942521,
+          "run": "multi4_convnext_tiny",
+          "auroc_ci95": [
+            0.9444899093810739,
+            0.9646360624190521
+          ],
+          "subgroups": {
+            "sex=F": {
+              "n": 2179,
+              "prevalence": 0.07205139972464433,
+              "auroc": 0.9612967548054208,
+              "sensitivity": 0.7515923566878981,
+              "specificity": 0.9574678536102869,
+              "n_positive": 157
+            },
+            "sex=M": {
+              "n": 2160,
+              "prevalence": 0.08425925925925926,
+              "auroc": 0.9487355415060168,
+              "sensitivity": 0.7472527472527473,
+              "specificity": 0.9479271991911021,
+              "n_positive": 182
+            },
+            "age=18-39": {
+              "n": 2150,
+              "prevalence": 0.030697674418604652,
+              "auroc": 0.9701295585412668,
+              "sensitivity": 0.6666666666666666,
+              "specificity": 0.9803262955854126,
+              "n_positive": 66
+            },
+            "age=40-64": {
+              "n": 1655,
+              "prevalence": 0.08459214501510574,
+              "auroc": 0.9562753418198963,
+              "sensitivity": 0.7071428571428572,
+              "specificity": 0.9676567656765677,
+              "n_positive": 140
+            },
+            "age=65+": {
+              "n": 534,
+              "prevalence": 0.24906367041198502,
+              "auroc": 0.8624116400727504,
+              "sensitivity": 0.8345864661654135,
+              "specificity": 0.7531172069825436,
+              "n_positive": 133
+            },
+            "manufacturer=FUJIFILM Corporation": {
+              "n": 563,
+              "prevalence": 0.25932504440497334,
+              "auroc": 0.9077395617752373,
+              "sensitivity": 0.8561643835616438,
+              "specificity": 0.8081534772182254,
+              "n_positive": 146
+            },
+            "manufacturer=KONICA MINOLTA": {
+              "n": 27,
+              "prevalence": 0.48148148148148145,
+              "auroc": 0.9835164835164836,
+              "sensitivity": 0.7692307692307693,
+              "specificity": 0.9285714285714286,
+              "n_positive": 13
+            },
+            "manufacturer=Philips Medical Systems": {
+              "n": 1075,
+              "prevalence": 0.04930232558139535,
+              "auroc": 0.9750304619133774,
+              "sensitivity": 0.6981132075471698,
+              "specificity": 0.974559686888454,
+              "n_positive": 53
+            },
+            "manufacturer=SIEMENS": {
+              "n": 2674,
+              "prevalence": 0.047494390426327596,
+              "auroc": 0.9412710337002927,
+              "sensitivity": 0.6456692913385826,
+              "specificity": 0.9678052610914801,
+              "n_positive": 127
+            },
+            "age_group=adults": {
+              "n": 4339,
+              "prevalence": 0.07812860106015211,
+              "auroc": 0.9547581120943952,
+              "sensitivity": 0.7492625368731564,
+              "specificity": 0.95275,
+              "n_positive": 339
+            },
+            "view=AP": {
+              "n": 167,
+              "prevalence": 0.38922155688622756,
+              "auroc": 0.8248114630467571,
+              "sensitivity": 0.8615384615384616,
+              "specificity": 0.6470588235294118,
+              "n_positive": 65
+            },
+            "view=PA": {
+              "n": 4162,
+              "prevalence": 0.0655934646804421,
+              "auroc": 0.9556464791743784,
+              "sensitivity": 0.7252747252747253,
+              "specificity": 0.9614296734379018,
+              "n_positive": 273
+            },
+            "anatomy=chest": {
+              "n": 3321,
+              "prevalence": 0.08069858476362542,
+              "auroc": 0.9587621180048007,
+              "sensitivity": 0.7910447761194029,
+              "specificity": 0.9469374385849983,
+              "n_positive": 268
+            },
+            "anatomy=chest-abdomen": {
+              "n": 1018,
+              "prevalence": 0.06974459724950884,
+              "auroc": 0.9482427829915077,
+              "sensitivity": 0.5915492957746479,
+              "specificity": 0.9714889123548046,
+              "n_positive": 71
+            },
+            "modality=CR": {
+              "n": 3788,
+              "prevalence": 0.08262935586061246,
+              "auroc": 0.957144827269175,
+              "sensitivity": 0.7571884984025559,
+              "specificity": 0.9505035971223021,
+              "n_positive": 313
+            },
+            "modality=DX": {
+              "n": 551,
+              "prevalence": 0.047186932849364795,
+              "auroc": 0.9132967032967033,
+              "sensitivity": 0.6538461538461539,
+              "specificity": 0.9676190476190476,
+              "n_positive": 26
+            },
+            "processing_state=DERIVED": {
+              "n": 233,
+              "prevalence": 0.07296137339055794,
+              "auroc": 0.9121732026143792,
+              "sensitivity": 0.5882352941176471,
+              "specificity": 0.9675925925925926,
+              "n_positive": 17
+            },
+            "processing_state=ORIGINAL": {
+              "n": 3543,
+              "prevalence": 0.049675416313858314,
+              "auroc": 0.956778863028863,
+              "sensitivity": 0.6761363636363636,
+              "specificity": 0.9697059697059697,
+              "n_positive": 176
+            },
+            "processing_state=POST_PROCESSED": {
+              "n": 563,
+              "prevalence": 0.25932504440497334,
+              "auroc": 0.9077395617752373,
+              "sensitivity": 0.8561643835616438,
+              "specificity": 0.8081534772182254,
+              "n_positive": 146
+            },
+            "black_area=small": {
+              "n": 4332,
+              "prevalence": 0.07779316712834719,
+              "auroc": 0.9547695004512317,
+              "sensitivity": 0.7477744807121661,
+              "specificity": 0.9531914893617022,
+              "n_positive": 337
+            },
+            "pneumonia_vs_no_finding_only": {
+              "n": 1829,
+              "prevalence": 0.18534718425369054,
+              "auroc": 0.9804893983488744,
+              "sensitivity": 0.7492625368731564,
+              "specificity": 0.9899328859060402,
+              "n_positive": 339
+            }
+          },
+          "hard_negatives": {
+            "Lung Opacity (airspace opacity, NOS)": {
+              "n": 93,
+              "auroc": 0.6873790719066197,
+              "flagged": 0.5161290322580645
+            },
+            "Blunting of the costophrenic angle": {
+              "n": 144,
+              "auroc": 0.7449401835463783,
+              "flagged": 0.4027777777777778
+            },
+            "Cardiomegaly": {
+              "n": 186,
+              "auroc": 0.7852951438449584,
+              "flagged": 0.30645161290322576
+            },
+            "Aortic calcification": {
+              "n": 52,
+              "auroc": 0.8115781710914456,
+              "flagged": 0.3076923076923077
+            },
+            "Hilar enlargement": {
+              "n": 120,
+              "auroc": 0.8286996066863324,
+              "flagged": 0.2833333333333333
+            },
+            "Unfolded aorta (aortic tortuosity/elongation)": {
+              "n": 72,
+              "auroc": 0.8511348738118649,
+              "flagged": 0.2222222222222222
+            },
+            "Aortic enlargement (thoracic aortic aneurysm)": {
+              "n": 203,
+              "auroc": 0.8909935045119665,
+              "flagged": 0.1428571428571429
+            },
+            "Bronchial wall thickening": {
+              "n": 100,
+              "auroc": 0.9189823008849558,
+              "flagged": 0.09999999999999998
+            },
+            "Chronic bronchitis changes": {
+              "n": 568,
+              "auroc": 0.9284998338111264,
+              "flagged": 0.0880281690140845
+            },
+            "Scoliosis": {
+              "n": 141,
+              "auroc": 0.9592878512102764,
+              "flagged": 0.03546099290780147
+            },
+            "Pneumonia denied in the report": {
+              "n": 180,
+              "auroc": 0.9772041953457884,
+              "flagged": 0.005555555555555536
+            },
+            "No Finding": {
+              "n": 1490,
+              "auroc": 0.9804893983488744,
+              "flagged": 0.010067114093959773
+            }
+          },
+          "local_calibration": [
+            {
+              "n_local": 200,
+              "repeats": 200,
+              "skipped": 0,
+              "target_sensitivity": 0.9,
+              "local_positives": {
+                "median": 16.0,
+                "p2_5": 9.0,
+                "p97_5": 23.0
+              },
+              "sens_before": {
+                "median": 0.75,
+                "p2_5": 0.7414157147802007,
+                "p97_5": 0.7623456790123457
+              },
+              "spec_before": {
+                "median": 0.9526425922577866,
+                "p2_5": 0.9514941759424023,
+                "p97_5": 0.9541527759727271
+              },
+              "ece_before": {
+                "median": 0.0247944776643513,
+                "p2_5": 0.023577428294179154,
+                "p97_5": 0.025834814657715033
+              },
+              "sens_after": {
+                "median": 0.9037267080745341,
+                "p2_5": 0.708979020979021,
+                "p97_5": 0.9844779854502631
+              },
+              "spec_after": {
+                "median": 0.8945230192169885,
+                "p2_5": 0.6769129662770269,
+                "p97_5": 0.9603583483519492
+              },
+              "ece_after": {
+                "median": 0.01808562543844471,
+                "p2_5": 0.012970634969073415,
+                "p97_5": 0.03325346615957718
+              },
+              "share_reaching_target": 0.53
+            },
+            {
+              "n_local": 500,
+              "repeats": 200,
+              "skipped": 0,
+              "target_sensitivity": 0.9,
+              "local_positives": {
+                "median": 40.0,
+                "p2_5": 27.0,
+                "p97_5": 51.0
+              },
+              "sens_before": {
+                "median": 0.7475083056478405,
+                "p2_5": 0.7328990228013029,
+                "p97_5": 0.7663763578495815
+              },
+              "spec_before": {
+                "median": 0.9527848459146169,
+                "p2_5": 0.9506312055747183,
+                "p97_5": 0.9553173735576763
+              },
+              "ece_before": {
+                "median": 0.024957832410705916,
+                "p2_5": 0.02284607731922441,
+                "p97_5": 0.0272201199174681
+              },
+              "sens_after": {
+                "median": 0.8991417814465776,
+                "p2_5": 0.7767648650110913,
+                "p97_5": 0.9726144809398226
+              },
+              "spec_after": {
+                "median": 0.8978671531965763,
+                "p2_5": 0.7662167891464104,
+                "p97_5": 0.9437641402714932
+              },
+              "ece_after": {
+                "median": 0.015763861551377732,
+                "p2_5": 0.011827743917607256,
+                "p97_5": 0.024978327643949274
+              },
+              "share_reaching_target": 0.49
+            }
+          ]
+        },
+        "raddino_448": {
+          "n": 4339,
+          "prevalence": 0.07812860106015211,
+          "auroc": 0.9683196902654867,
+          "auprc": 0.725019560906961,
+          "threshold": 0.4380737543106079,
+          "sensitivity": 0.7551622418879056,
+          "specificity": 0.97025,
+          "ppv": 0.6826666666666666,
+          "npv": 0.9790615539858728,
+          "ece_uncalibrated": 0.017582026849635207,
+          "ece": 0.016471553659426135,
+          "ece_oracle_temperature": 0.013996580924077805,
+          "in_distribution": false,
+          "seen_in_pretraining": false,
+          "auroc_vs_no_finding_only": 0.9909574152164874,
+          "population_prevalence": 0.0023688734224980084,
+          "ppv_at_population_prevalence": 0.05684697056442758,
+          "npv_at_population_prevalence": 0.9994011659879012,
+          "run": "multi4_rad_dino_448",
+          "auroc_ci95": [
+            0.960318585018576,
+            0.9756677153324758
+          ],
+          "subgroups": {
+            "sex=F": {
+              "n": 2179,
+              "prevalence": 0.07205139972464433,
+              "auroc": 0.9686521511778085,
+              "sensitivity": 0.7707006369426752,
+              "specificity": 0.9708209693372898,
+              "n_positive": 157
+            },
+            "sex=M": {
+              "n": 2160,
+              "prevalence": 0.08425925925925926,
+              "auroc": 0.9681538128201423,
+              "sensitivity": 0.7417582417582418,
+              "specificity": 0.9696663296258847,
+              "n_positive": 182
+            },
+            "age=18-39": {
+              "n": 2150,
+              "prevalence": 0.030697674418604652,
+              "auroc": 0.9893961205141628,
+              "sensitivity": 0.7272727272727273,
+              "specificity": 0.988003838771593,
+              "n_positive": 66
+            },
+            "age=40-64": {
+              "n": 1655,
+              "prevalence": 0.08459214501510574,
+              "auroc": 0.9611834040546912,
+              "sensitivity": 0.7285714285714285,
+              "specificity": 0.9775577557755776,
+              "n_positive": 140
+            },
+            "age=65+": {
+              "n": 534,
+              "prevalence": 0.24906367041198502,
+              "auroc": 0.8883149269682935,
+              "sensitivity": 0.7969924812030075,
+              "specificity": 0.8503740648379052,
+              "n_positive": 133
+            },
+            "manufacturer=FUJIFILM Corporation": {
+              "n": 563,
+              "prevalence": 0.25932504440497334,
+              "auroc": 0.9162478236588811,
+              "sensitivity": 0.8356164383561644,
+              "specificity": 0.8776978417266187,
+              "n_positive": 146
+            },
+            "manufacturer=KONICA MINOLTA": {
+              "n": 27,
+              "prevalence": 0.48148148148148145,
+              "auroc": 0.9835164835164836,
+              "sensitivity": 0.7692307692307693,
+              "specificity": 1.0,
+              "n_positive": 13
+            },
+            "manufacturer=Philips Medical Systems": {
+              "n": 1075,
+              "prevalence": 0.04930232558139535,
+              "auroc": 0.9785474282760404,
+              "sensitivity": 0.6415094339622641,
+              "specificity": 0.9755381604696673,
+              "n_positive": 53
+            },
+            "manufacturer=SIEMENS": {
+              "n": 2674,
+              "prevalence": 0.047494390426327596,
+              "auroc": 0.965806615162504,
+              "sensitivity": 0.7086614173228346,
+              "specificity": 0.9831173930113859,
+              "n_positive": 127
+            },
+            "age_group=adults": {
+              "n": 4339,
+              "prevalence": 0.07812860106015211,
+              "auroc": 0.9683196902654867,
+              "sensitivity": 0.7551622418879056,
+              "specificity": 0.97025,
+              "n_positive": 339
+            },
+            "view=AP": {
+              "n": 167,
+              "prevalence": 0.38922155688622756,
+              "auroc": 0.8213423831070891,
+              "sensitivity": 0.7692307692307693,
+              "specificity": 0.7352941176470589,
+              "n_positive": 65
+            },
+            "view=PA": {
+              "n": 4162,
+              "prevalence": 0.0655934646804421,
+              "auroc": 0.9706799585945897,
+              "sensitivity": 0.7545787545787546,
+              "specificity": 0.9766006685523271,
+              "n_positive": 273
+            },
+            "anatomy=chest": {
+              "n": 3321,
+              "prevalence": 0.08069858476362542,
+              "auroc": 0.967360829328627,
+              "sensitivity": 0.7761194029850746,
+              "specificity": 0.9656075990828693,
+              "n_positive": 268
+            },
+            "anatomy=chest-abdomen": {
+              "n": 1018,
+              "prevalence": 0.06974459724950884,
+              "auroc": 0.9738759908978687,
+              "sensitivity": 0.676056338028169,
+              "specificity": 0.9852164730728616,
+              "n_positive": 71
+            },
+            "modality=CR": {
+              "n": 3788,
+              "prevalence": 0.08262935586061246,
+              "auroc": 0.9688702967338589,
+              "sensitivity": 0.7571884984025559,
+              "specificity": 0.9689208633093526,
+              "n_positive": 313
+            },
+            "modality=DX": {
+              "n": 551,
+              "prevalence": 0.047186932849364795,
+              "auroc": 0.9529304029304029,
+              "sensitivity": 0.7307692307692307,
+              "specificity": 0.979047619047619,
+              "n_positive": 26
+            },
+            "processing_state=DERIVED": {
+              "n": 233,
+              "prevalence": 0.07296137339055794,
+              "auroc": 0.9572440087145968,
+              "sensitivity": 0.7058823529411765,
+              "specificity": 0.9907407407407407,
+              "n_positive": 17
+            },
+            "processing_state=ORIGINAL": {
+              "n": 3543,
+              "prevalence": 0.049675416313858314,
+              "auroc": 0.9713740651240651,
+              "sensitivity": 0.6931818181818182,
+              "specificity": 0.9803979803979804,
+              "n_positive": 176
+            },
+            "processing_state=POST_PROCESSED": {
+              "n": 563,
+              "prevalence": 0.25932504440497334,
+              "auroc": 0.9162478236588811,
+              "sensitivity": 0.8356164383561644,
+              "specificity": 0.8776978417266187,
+              "n_positive": 146
+            },
+            "black_area=small": {
+              "n": 4332,
+              "prevalence": 0.07779316712834719,
+              "auroc": 0.9683242777507493,
+              "sensitivity": 0.7537091988130564,
+              "specificity": 0.9704630788485608,
+              "n_positive": 337
+            },
+            "pneumonia_vs_no_finding_only": {
+              "n": 1829,
+              "prevalence": 0.18534718425369054,
+              "auroc": 0.9909574152164874,
+              "sensitivity": 0.7551622418879056,
+              "specificity": 0.9953020134228188,
+              "n_positive": 339
+            }
+          },
+          "hard_negatives": {
+            "Lung Opacity (airspace opacity, NOS)": {
+              "n": 93,
+              "auroc": 0.7051416246391982,
+              "flagged": 0.4301075268817204
+            },
+            "Blunting of the costophrenic angle": {
+              "n": 144,
+              "auroc": 0.7934488692232055,
+              "flagged": 0.27083333333333337
+            },
+            "Aortic calcification": {
+              "n": 52,
+              "auroc": 0.8277172679827548,
+              "flagged": 0.1923076923076923
+            },
+            "Cardiomegaly": {
+              "n": 186,
+              "auroc": 0.8352364639832524,
+              "flagged": 0.20967741935483875
+            },
+            "Hilar enlargement": {
+              "n": 120,
+              "auroc": 0.8568952802359883,
+              "flagged": 0.17500000000000004
+            },
+            "Unfolded aorta (aortic tortuosity/elongation)": {
+              "n": 72,
+              "auroc": 0.8852630285152409,
+              "flagged": 0.11111111111111116
+            },
+            "Aortic enlargement (thoracic aortic aneurysm)": {
+              "n": 203,
+              "auroc": 0.902800180188035,
+              "flagged": 0.12315270935960587
+            },
+            "Bronchial wall thickening": {
+              "n": 100,
+              "auroc": 0.9314454277286136,
+              "flagged": 0.08999999999999997
+            },
+            "Chronic bronchitis changes": {
+              "n": 568,
+              "auroc": 0.9521194274793303,
+              "flagged": 0.035211267605633756
+            },
+            "Scoliosis": {
+              "n": 141,
+              "auroc": 0.9726458712525367,
+              "flagged": 0.03546099290780147
+            },
+            "Pneumonia denied in the report": {
+              "n": 180,
+              "auroc": 0.9822435267125533,
+              "flagged": 0.01666666666666672
+            },
+            "No Finding": {
+              "n": 1490,
+              "auroc": 0.9909574152164874,
+              "flagged": 0.004697986577181235
+            }
+          },
+          "local_calibration": [
+            {
+              "n_local": 200,
+              "repeats": 200,
+              "skipped": 0,
+              "target_sensitivity": 0.9,
+              "local_positives": {
+                "median": 16.0,
+                "p2_5": 9.0,
+                "p97_5": 23.0
+              },
+              "sens_before": {
+                "median": 0.7554179566563467,
+                "p2_5": 0.7461103205584293,
+                "p97_5": 0.7663551401869159
+              },
+              "spec_before": {
+                "median": 0.970364542355101,
+                "p2_5": 0.9692993964838625,
+                "p97_5": 0.9714287586103624
+              },
+              "ece_before": {
+                "median": 0.016623291279010632,
+                "p2_5": 0.01565378750735685,
+                "p97_5": 0.0180253303549547
+              },
+              "sens_after": {
+                "median": 0.89540410543857,
+                "p2_5": 0.6695230207271492,
+                "p97_5": 0.9877285879629629
+              },
+              "spec_after": {
+                "median": 0.9292545170590139,
+                "p2_5": 0.7689831312256834,
+                "p97_5": 0.9787738860624073
+              },
+              "ece_after": {
+                "median": 0.016535968395011952,
+                "p2_5": 0.009902483265545294,
+                "p97_5": 0.03183049346368549
+              },
+              "share_reaching_target": 0.49
+            },
+            {
+              "n_local": 500,
+              "repeats": 200,
+              "skipped": 0,
+              "target_sensitivity": 0.9,
+              "local_positives": {
+                "median": 40.0,
+                "p2_5": 27.0,
+                "p97_5": 51.0
+              },
+              "sens_before": {
+                "median": 0.7554363697630012,
+                "p2_5": 0.7371834932201826,
+                "p97_5": 0.7715257567771948
+              },
+              "spec_before": {
+                "median": 0.9700987282271443,
+                "p2_5": 0.9684055369417484,
+                "p97_5": 0.9720127405655307
+              },
+              "ece_before": {
+                "median": 0.017113515577090385,
+                "p2_5": 0.015219348389522009,
+                "p97_5": 0.01857795048218416
+              },
+              "sens_after": {
+                "median": 0.8916253235547886,
+                "p2_5": 0.755700325732899,
+                "p97_5": 0.960577783745077
+              },
+              "spec_after": {
+                "median": 0.929712959242891,
+                "p2_5": 0.8588366596638655,
+                "p97_5": 0.9680262734402587
+              },
+              "ece_after": {
+                "median": 0.013168018069344943,
+                "p2_5": 0.009096218415381928,
+                "p97_5": 0.02182536515222947
+              },
+              "share_reaching_target": 0.465
+            }
+          ]
+        },
+        "best": {
+          "n": 4339,
+          "prevalence": 0.07812860106015211,
+          "auroc": 0.9685254424778761,
+          "auprc": 0.725319807766646,
+          "threshold": 0.3800565302371979,
+          "sensitivity": 0.775811209439528,
+          "specificity": 0.966,
+          "ppv": 0.6591478696741855,
+          "npv": 0.9807106598984772,
+          "ece_uncalibrated": 0.014303983927757707,
+          "ece": 0.01810061837222862,
+          "ece_oracle_temperature": 0.01429396368521766,
+          "in_distribution": false,
+          "seen_in_pretraining": false,
+          "auroc_vs_no_finding_only": 0.9913216923046464,
+          "population_prevalence": 0.0023688734224980084,
+          "ppv_at_population_prevalence": 0.051396519654380836,
+          "npv_at_population_prevalence": 0.9994492311491499,
+          "run": "vindr_from_multi4_rad_dino_448",
+          "auroc_ci95": [
+            0.9607948997017329,
+            0.9756797927623413
+          ],
+          "subgroups": {
+            "sex=F": {
+              "n": 2179,
+              "prevalence": 0.07205139972464433,
+              "auroc": 0.9689955080106094,
+              "sensitivity": 0.7770700636942676,
+              "specificity": 0.966864490603363,
+              "n_positive": 157
+            },
+            "sex=M": {
+              "n": 2160,
+              "prevalence": 0.08425925925925926,
+              "auroc": 0.9682968699652218,
+              "sensitivity": 0.7747252747252747,
+              "specificity": 0.9651162790697675,
+              "n_positive": 182
+            },
+            "age=18-39": {
+              "n": 2150,
+              "prevalence": 0.030697674418604652,
+              "auroc": 0.989443378119002,
+              "sensitivity": 0.7575757575757576,
+              "specificity": 0.9865642994241842,
+              "n_positive": 66
+            },
+            "age=40-64": {
+              "n": 1655,
+              "prevalence": 0.08459214501510574,
+              "auroc": 0.9616336633663368,
+              "sensitivity": 0.7357142857142858,
+              "specificity": 0.9742574257425742,
+              "n_positive": 140
+            },
+            "age=65+": {
+              "n": 534,
+              "prevalence": 0.24906367041198502,
+              "auroc": 0.8879399246245289,
+              "sensitivity": 0.8270676691729323,
+              "specificity": 0.827930174563591,
+              "n_positive": 133
+            },
+            "manufacturer=FUJIFILM Corporation": {
+              "n": 563,
+              "prevalence": 0.25932504440497334,
+              "auroc": 0.9161821227949147,
+              "sensitivity": 0.8493150684931506,
+              "specificity": 0.8609112709832134,
+              "n_positive": 146
+            },
+            "manufacturer=KONICA MINOLTA": {
+              "n": 27,
+              "prevalence": 0.48148148148148145,
+              "auroc": 0.978021978021978,
+              "sensitivity": 0.8461538461538461,
+              "specificity": 1.0,
+              "n_positive": 13
+            },
+            "manufacturer=Philips Medical Systems": {
+              "n": 1075,
+              "prevalence": 0.04930232558139535,
+              "auroc": 0.978704353284348,
+              "sensitivity": 0.660377358490566,
+              "specificity": 0.9755381604696673,
+              "n_positive": 53
+            },
+            "manufacturer=SIEMENS": {
+              "n": 2674,
+              "prevalence": 0.047494390426327596,
+              "auroc": 0.9660446596118948,
+              "sensitivity": 0.7322834645669292,
+              "specificity": 0.9791912053396152,
+              "n_positive": 127
+            },
+            "age_group=adults": {
+              "n": 4339,
+              "prevalence": 0.07812860106015211,
+              "auroc": 0.9685254424778761,
+              "sensitivity": 0.775811209439528,
+              "specificity": 0.966,
+              "n_positive": 339
+            },
+            "view=AP": {
+              "n": 167,
+              "prevalence": 0.38922155688622756,
+              "auroc": 0.8202865761689291,
+              "sensitivity": 0.8,
+              "specificity": 0.7156862745098039,
+              "n_positive": 65
+            },
+            "view=PA": {
+              "n": 4162,
+              "prevalence": 0.0655934646804421,
+              "auroc": 0.9709804209675642,
+              "sensitivity": 0.7728937728937729,
+              "specificity": 0.9727436358961172,
+              "n_positive": 273
+            },
+            "anatomy=chest": {
+              "n": 3321,
+              "prevalence": 0.08069858476362542,
+              "auroc": 0.9679193697415315,
+              "sensitivity": 0.7910447761194029,
+              "specificity": 0.9626596790042581,
+              "n_positive": 268
+            },
+            "anatomy=chest-abdomen": {
+              "n": 1018,
+              "prevalence": 0.06974459724950884,
+              "auroc": 0.9729390067968529,
+              "sensitivity": 0.7183098591549296,
+              "specificity": 0.9767687434002112,
+              "n_positive": 71
+            },
+            "modality=CR": {
+              "n": 3788,
+              "prevalence": 0.08262935586061246,
+              "auroc": 0.9687493966488152,
+              "sensitivity": 0.7795527156549521,
+              "specificity": 0.9640287769784173,
+              "n_positive": 313
+            },
+            "modality=DX": {
+              "n": 551,
+              "prevalence": 0.047186932849364795,
+              "auroc": 0.9580952380952381,
+              "sensitivity": 0.7307692307692307,
+              "specificity": 0.979047619047619,
+              "n_positive": 26
+            },
+            "processing_state=DERIVED": {
+              "n": 233,
+              "prevalence": 0.07296137339055794,
+              "auroc": 0.9609204793028322,
+              "sensitivity": 0.7058823529411765,
+              "specificity": 0.9907407407407407,
+              "n_positive": 17
+            },
+            "processing_state=ORIGINAL": {
+              "n": 3543,
+              "prevalence": 0.049675416313858314,
+              "auroc": 0.9715200340200341,
+              "sensitivity": 0.7215909090909091,
+              "specificity": 0.9774279774279774,
+              "n_positive": 176
+            },
+            "processing_state=POST_PROCESSED": {
+              "n": 563,
+              "prevalence": 0.25932504440497334,
+              "auroc": 0.9161821227949147,
+              "sensitivity": 0.8493150684931506,
+              "specificity": 0.8609112709832134,
+              "n_positive": 146
+            },
+            "black_area=small": {
+              "n": 4332,
+              "prevalence": 0.07779316712834719,
+              "auroc": 0.9685281676279326,
+              "sensitivity": 0.7744807121661721,
+              "specificity": 0.9664580725907385,
+              "n_positive": 337
+            },
+            "pneumonia_vs_no_finding_only": {
+              "n": 1829,
+              "prevalence": 0.18534718425369054,
+              "auroc": 0.9913216923046464,
+              "sensitivity": 0.775811209439528,
+              "specificity": 0.9946308724832215,
+              "n_positive": 339
+            }
+          },
+          "hard_negatives": {
+            "Lung Opacity (airspace opacity, NOS)": {
+              "n": 93,
+              "auroc": 0.7059345957433311,
+              "flagged": 0.4623655913978495
+            },
+            "Blunting of the costophrenic angle": {
+              "n": 144,
+              "auroc": 0.7918203048180924,
+              "flagged": 0.32638888888888884
+            },
+            "Aortic calcification": {
+              "n": 52,
+              "auroc": 0.825561606535058,
+              "flagged": 0.23076923076923073
+            },
+            "Cardiomegaly": {
+              "n": 186,
+              "auroc": 0.8328813398039775,
+              "flagged": 0.23118279569892475
+            },
+            "Hilar enlargement": {
+              "n": 120,
+              "auroc": 0.8557030481809244,
+              "flagged": 0.19999999999999996
+            },
+            "Unfolded aorta (aortic tortuosity/elongation)": {
+              "n": 72,
+              "auroc": 0.882620452310718,
+              "flagged": 0.1527777777777778
+            },
+            "Aortic enlargement (thoracic aortic aneurysm)": {
+              "n": 203,
+              "auroc": 0.902923696179723,
+              "flagged": 0.13300492610837433
+            },
+            "Bronchial wall thickening": {
+              "n": 100,
+              "auroc": 0.9306047197640117,
+              "flagged": 0.09999999999999998
+            },
+            "Chronic bronchitis changes": {
+              "n": 568,
+              "auroc": 0.9513767709501849,
+              "flagged": 0.047535211267605626
+            },
+            "Scoliosis": {
+              "n": 141,
+              "auroc": 0.9733571832046697,
+              "flagged": 0.03546099290780147
+            },
+            "Pneumonia denied in the report": {
+              "n": 180,
+              "auroc": 0.9824483775811209,
+              "flagged": 0.01666666666666672
+            },
+            "No Finding": {
+              "n": 1490,
+              "auroc": 0.9913216923046464,
+              "flagged": 0.005369127516778538
+            }
+          },
+          "local_calibration": [
+            {
+              "n_local": 200,
+              "repeats": 200,
+              "skipped": 0,
+              "target_sensitivity": 0.9,
+              "local_positives": {
+                "median": 16.0,
+                "p2_5": 9.0,
+                "p97_5": 23.0
+              },
+              "sens_before": {
+                "median": 0.7760736196319018,
+                "p2_5": 0.7670807453416149,
+                "p97_5": 0.7863829004002114
+              },
+              "spec_before": {
+                "median": 0.966146174459759,
+                "p2_5": 0.964875491480996,
+                "p97_5": 0.9673332138814095
+              },
+              "ece_before": {
+                "median": 0.01813622078627688,
+                "p2_5": 0.01707814645488403,
+                "p97_5": 0.019384920142891397
+              },
+              "sens_after": {
+                "median": 0.9006211180124224,
+                "p2_5": 0.6574370334491993,
+                "p97_5": 0.9876913215944272
+              },
+              "spec_after": {
+                "median": 0.9277945039304741,
+                "p2_5": 0.7777550316112687,
+                "p97_5": 0.9795677576792242
+              },
+              "ece_after": {
+                "median": 0.017463967992846004,
+                "p2_5": 0.011704633556174134,
+                "p97_5": 0.031442086587800046
+              },
+              "share_reaching_target": 0.505
+            },
+            {
+              "n_local": 500,
+              "repeats": 200,
+              "skipped": 0,
+              "target_sensitivity": 0.9,
+              "local_positives": {
+                "median": 40.0,
+                "p2_5": 27.0,
+                "p97_5": 51.0
+              },
+              "sens_before": {
+                "median": 0.7752442996742671,
+                "p2_5": 0.7604096283783783,
+                "p97_5": 0.7905405405405406
+              },
+              "spec_before": {
+                "median": 0.9658288619034171,
+                "p2_5": 0.9640628755381312,
+                "p97_5": 0.9677667989946404
+              },
+              "ece_before": {
+                "median": 0.018459833416071894,
+                "p2_5": 0.016529981966369494,
+                "p97_5": 0.020055330007612653
+              },
+              "sens_after": {
+                "median": 0.8945631405245789,
+                "p2_5": 0.7563720185043714,
+                "p97_5": 0.9573158220427306
+              },
+              "spec_after": {
+                "median": 0.929157274142536,
+                "p2_5": 0.8629884220004772,
+                "p97_5": 0.9680357548268418
+              },
+              "ece_after": {
+                "median": 0.015359251941851422,
+                "p2_5": 0.01132721564592889,
+                "p97_5": 0.022290050918633165
+              },
+              "share_reaching_target": 0.455
+            }
+          ]
+        }
+      },
+      "comparisons": {
+        "primary": {
+          "a": "raddino_public",
+          "b": "released",
+          "question": "Is the public-data RAD-DINO 448 better than the released model at a new hospital it never saw?",
+          "auroc_difference": 0.026363200589970548,
+          "ci95": [
+            0.015778236524716,
+            0.037663823443979734
+          ],
+          "verdict": "better"
+        },
+        "pediatric_adaptation": {
+          "a": "best",
+          "b": "raddino_448",
+          "question": "Does the adaptation to a children's hospital help children, or hurt adults, at a new hospital?",
+          "auroc_difference": 0.00020575221238938735,
+          "ci95": [
+            -0.00027672387048766344,
+            0.0007709176972739568
+          ],
+          "verdict": "no detectable difference"
+        },
+        "raddino_vs_convnext": {
+          "a": "raddino_448",
+          "b": "convnext_4site",
+          "question": "Does RAD-DINO's advantage over ConvNeXt (same four hospitals) hold without pre-training overlap?",
+          "auroc_difference": 0.013561578171091493,
+          "ci95": [
+            0.006007220135782937,
+            0.021015912728840465
+          ],
+          "verdict": "better"
+        },
+        "restricted_hospitals": {
+          "a": "raddino_448",
+          "b": "raddino_public",
+          "question": "(Descriptive) Do the two restricted hospitals help RAD-DINO at a new hospital?",
+          "auroc_difference": 0.0012035398230089145,
+          "ci95": [
+            -0.001774492134691355,
+            0.0045026935915454865
+          ],
+          "verdict": "no detectable difference"
+        },
+        "convnext_4site_vs_released": {
+          "a": "convnext_4site",
+          "b": "released",
+          "question": "(Descriptive) Do the two added hospitals help ConvNeXt at a new hospital?",
+          "auroc_difference": 0.01400516224188797,
+          "ci95": [
+            0.005952570624683806,
+            0.022854765790007458
+          ],
+          "verdict": "better"
+        },
+        "best_vs_released": {
+          "a": "best",
+          "b": "released",
+          "question": "(Descriptive; PadChest's primary question) Is the best model better than the released model?",
+          "auroc_difference": 0.02777249262536885,
+          "ci95": [
+            0.016502930926409736,
+            0.03972829904996974
+          ],
+          "verdict": "better"
+        }
+      }
+    }
+  },
+  "called_off": [],
+  "decisions": [
+    {
+      "rule": "F1",
+      "finding": "The public-data RAD-DINO 448 is better than the released model for children and adults at a new hospital whose images it never saw, and worse for no age group.",
+      "action": "Keep it as the demo candidate: the next step is a pre-registered fix for its browser speed. Any claim of better accuracy at new hospitals is limited to children and adults."
+    },
+    {
+      "rule": "F4",
+      "finding": "The VinDr-PCXR adaptation vs the four-hospital RAD-DINO 448 for children at a new hospital: no detectable difference.",
+      "action": "Withdraw the recommendation to use the adapted model for children's hospitals: recommend multi4_rad_dino_448 for children as for adults."
+    }
+  ]
+}
