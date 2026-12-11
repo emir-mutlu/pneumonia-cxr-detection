@@ -233,4 +233,14 @@ can. `pneumo prepare fora` reads the labels only to select and store them; no mo
 
 ## Deviations
 
-None so far.
+None so far. Notes written before opening:
+
+* **Selection**, 11 December 2026, before any image was fetched (`pneumo fora-select`, tables
+  only): 8,797 patients, one image each. Children 4,458: 458 with pneumonia, 1,288 with no finding,
+  2,712 with another finding (1,641 uncertain patients left out; 4,000 negatives drawn from 39,065).
+  Adults 4,339: 339 with pneumonia, 1,490 with no finding, 2,510 with another finding (1,707
+  uncertain left out; 4,000 negatives drawn from 142,767). Neither group is called off. The
+  providers inverted 1,492 of the selected images from MONOCHROME1, so decoder check 1 compares two
+  real groups. The selected images lie in all 392 archives; the estimated download is 46.6 GB. The
+  pneumonia counts equal the expected counts above; the others differ from them by at most 11
+  patients, because the expected counts came from an earlier counting script, not from `data.fora`.
