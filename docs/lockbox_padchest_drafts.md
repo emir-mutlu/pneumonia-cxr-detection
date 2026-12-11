@@ -92,4 +92,28 @@ simulated samples). Look-alike findings that cause the most false alarms: {TOP_L
 
 ## Changes after opening
 
-None so far.
+Filled in on 11 December 2026 from `reports/lockbox_padchest.md` (section 7 of the README). Only
+rule R2 fired, so the R1, R3 and R4 blocks were dropped. Changes to the texts above, with reasons:
+
+1. R2 block: `{R2_FALLBACK}` reads "RAD-DINO 448 trained on the four hospitals
+   (`multi4_rad_dino_448`; its weights derive from restricted data and are not published)". The
+   note on publication keeps readers from looking for weights the README says are not released.
+2. Descriptive sentence: "the demo's calibration panel brings" became "the recalibration behind
+   the demo's calibration panel (Platt scaling and a local threshold) brings", because the demo
+   runs the released model, not RAD-DINO.
+3. Descriptive sentence: "(the model the decision rules leave in place)" gained "for adult
+   hospitals", because R2 keeps the adapted model for children's hospitals.
+4. Descriptive sentence: added the middle 95 % of the simulated sensitivities (0.48–1.00) and why
+   it is wide (about six pneumonia cases in 200 X-rays). This adds uncertainty, not a claim: the
+   median alone would overstate how reliable recalibration on 200 X-rays is.
+5. Descriptive sentence: `{TOP_LOOKALIKES}` is ranked by the pre-registered measure, the AUROC of
+   pneumonia against X-rays carrying each other finding (findings with at least 50 such X-rays),
+   for the model the sentence names; the measure and its values are given in parentheses. Ranking
+   by the share of such X-rays flagged at the model's own threshold gives the same three.
+6. Common part: a link to this file next to the pre-registration link, and a link to the full
+   result at the end of the section.
+7. Outside section 7, factual additions without a verdict: a PadChest row in the released model's
+   tables (README and MODEL_CARD.md), PadChest as the third test-only hospital in the comparison
+   table and the Data section, PadChest's numbers in the Limitations of both files, a Limitations
+   bullet on PadChest's report-based labels and RAD-DINO's pre-training, RAD-DINO in Method, and
+   the PadChest and RAD-DINO citations.

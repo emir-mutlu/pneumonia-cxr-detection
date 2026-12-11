@@ -1,0 +1,2322 @@
+{
+  "name": "padchest",
+  "plan": "configs/lockbox/padchest.yaml",
+  "plan_sha256": "ffdab5d3768f547e4af939771dc16d8474c485a8024a7fa1c4be03b4e837e1b1",
+  "registered": "2026-12-10",
+  "opened_utc": "2026-12-10T23:48:49+00:00",
+  "git": {
+    "commit": "1dc4122fd6a079571397cd09cc712316e1402bc8",
+    "dirty": []
+  },
+  "resumed": false,
+  "model_sha256": {
+    "released": "98681809892a241add7a4aa88240439c9c12ec63ced307a58763b726b9a79f1a",
+    "convnext_4site": "6babac6249bf6deca082b05005e19479b3ffa2582e67c2b1edd5b57f2758fedc",
+    "raddino_448": "4b0e46813082b67aa27a3caf397dffd28ce2c94698baffc14a9d64baf765d01b",
+    "best": "c09843bb08868b7cccaad0416ddf0c885cc71d3e8737fb86626869bc515df6fe"
+  },
+  "data": {
+    "images": 12976,
+    "pneumonia": 402,
+    "no_finding": 4627,
+    "other_finding": 7947
+  },
+  "models": {
+    "released": {
+      "n": 12976,
+      "prevalence": 0.030980271270036993,
+      "auroc": 0.7786105261825118,
+      "auprc": 0.12500313334986596,
+      "threshold": 0.5758316516876221,
+      "sensitivity": 0.1791044776119403,
+      "specificity": 0.9770160648958167,
+      "ppv": 0.1994459833795014,
+      "npv": 0.9738406658739596,
+      "auroc_ci95": [
+        0.7551579363382995,
+        0.8011853138134263
+      ],
+      "ece_uncalibrated": 0.040779395757132186,
+      "ece": 0.04083191805491925,
+      "in_distribution": false,
+      "seen_in_pretraining": false,
+      "ece_oracle_temperature": 0.040649531028144406,
+      "subgroups": {
+        "sex=F": {
+          "n": 6923,
+          "prevalence": 0.027011411237902645,
+          "auroc": 0.758084504045626,
+          "sensitivity": 0.10695187165775401,
+          "specificity": 0.9853028503562945,
+          "n_positive": 187
+        },
+        "sex=M": {
+          "n": 6051,
+          "prevalence": 0.03553131713766319,
+          "auroc": 0.7949993624177121,
+          "sensitivity": 0.24186046511627907,
+          "specificity": 0.9676148046607266,
+          "n_positive": 215
+        },
+        "age=40-59": {
+          "n": 4481,
+          "prevalence": 0.02432492747154653,
+          "auroc": 0.8177917019901457,
+          "sensitivity": 0.1834862385321101,
+          "specificity": 0.9858188472095151,
+          "n_positive": 109
+        },
+        "age=60+": {
+          "n": 7422,
+          "prevalence": 0.03233629749393695,
+          "auroc": 0.7680303188526872,
+          "sensitivity": 0.19166666666666668,
+          "specificity": 0.9700640490114174,
+          "n_positive": 240
+        },
+        "age=<40": {
+          "n": 1073,
+          "prevalence": 0.049394221808014914,
+          "auroc": 0.7821124676285609,
+          "sensitivity": 0.11320754716981132,
+          "specificity": 0.9882352941176471,
+          "n_positive": 53
+        },
+        "system=MONOCHROME2": {
+          "n": 12976,
+          "prevalence": 0.030980271270036993,
+          "auroc": 0.7786105261825118,
+          "sensitivity": 0.1791044776119403,
+          "specificity": 0.9770160648958167,
+          "n_positive": 402
+        },
+        "manufacturer=ImagingDynamicsCompanyLtd": {
+          "n": 3474,
+          "prevalence": 0.013529073114565342,
+          "auroc": 0.7198312524446044,
+          "sensitivity": 0.10638297872340426,
+          "specificity": 0.9950393930551503,
+          "n_positive": 47
+        },
+        "manufacturer=PhilipsMedicalSystems": {
+          "n": 9502,
+          "prevalence": 0.037360555672490005,
+          "auroc": 0.7690638198932307,
+          "sensitivity": 0.18873239436619718,
+          "specificity": 0.9702634743631792,
+          "n_positive": 355
+        },
+        "pneumonia_vs_no_finding_only": {
+          "n": 5029,
+          "prevalence": 0.07993636905945516,
+          "auroc": 0.8871667166652151,
+          "sensitivity": 0.1791044776119403,
+          "specificity": 0.9980548951804625,
+          "n_positive": 402
+        }
+      },
+      "hard_negatives": {
+        "alveolar pattern": {
+          "n": 236,
+          "auroc": 0.2591175478539506,
+          "flagged": 0.4576271186440678
+        },
+        "central venous catheter via jugular vein": {
+          "n": 92,
+          "auroc": 0.3257895306078304,
+          "flagged": 0.3152173913043478
+        },
+        "heart insufficiency": {
+          "n": 177,
+          "auroc": 0.34804086910082355,
+          "flagged": 0.22033898305084743
+        },
+        "endotracheal tube": {
+          "n": 78,
+          "auroc": 0.3531222094654931,
+          "flagged": 0.2435897435897436
+        },
+        "consolidation": {
+          "n": 56,
+          "auroc": 0.36240671641791045,
+          "flagged": 0.25
+        },
+        "pleural effusion": {
+          "n": 454,
+          "auroc": 0.3657620487869025,
+          "flagged": 0.23348017621145378
+        },
+        "pulmonary fibrosis": {
+          "n": 58,
+          "auroc": 0.4183607822954195,
+          "flagged": 0.15517241379310343
+        },
+        "hilar congestion": {
+          "n": 202,
+          "auroc": 0.42553938229643856,
+          "flagged": 0.09405940594059403
+        },
+        "pulmonary mass": {
+          "n": 67,
+          "auroc": 0.44460533155119925,
+          "flagged": 0.22388059701492535
+        },
+        "vascular redistribution": {
+          "n": 51,
+          "auroc": 0.44883426007218813,
+          "flagged": 0.1568627450980392
+        },
+        "nsg tube": {
+          "n": 154,
+          "auroc": 0.4548846675712347,
+          "flagged": 0.09090909090909094
+        },
+        "atelectasis": {
+          "n": 188,
+          "auroc": 0.4717569069545888,
+          "flagged": 0.12234042553191493
+        },
+        "interstitial pattern": {
+          "n": 499,
+          "auroc": 0.4790052742300521,
+          "flagged": 0.16633266533066138
+        },
+        "infiltrates": {
+          "n": 297,
+          "auroc": 0.5266010017253798,
+          "flagged": 0.12457912457912457
+        },
+        "hypoexpansion": {
+          "n": 61,
+          "auroc": 0.5334189707201696,
+          "flagged": 0.049180327868852514
+        },
+        "suboptimal study": {
+          "n": 194,
+          "auroc": 0.5350117966866696,
+          "flagged": 0.11340206185567014
+        },
+        "volume loss": {
+          "n": 220,
+          "auroc": 0.5740784712799639,
+          "flagged": 0.07272727272727275
+        },
+        "pleural thickening": {
+          "n": 54,
+          "auroc": 0.5797171549659113,
+          "flagged": 0.07407407407407407
+        },
+        "bronchiectasis": {
+          "n": 163,
+          "auroc": 0.5964655251350609,
+          "flagged": 0.049079754601227044
+        },
+        "single chamber device": {
+          "n": 68,
+          "auroc": 0.5972527070529704,
+          "flagged": 0.044117647058823484
+        },
+        "pacemaker": {
+          "n": 278,
+          "auroc": 0.6005986255771503,
+          "flagged": 0.03956834532374098
+        },
+        "cardiomegaly": {
+          "n": 1240,
+          "auroc": 0.6047223559621248,
+          "flagged": 0.040322580645161255
+        },
+        "costophrenic angle blunting": {
+          "n": 494,
+          "auroc": 0.6065245634177292,
+          "flagged": 0.06275303643724695
+        },
+        "rib fracture": {
+          "n": 54,
+          "auroc": 0.6105352865303115,
+          "flagged": 0.07407407407407407
+        },
+        "sternotomy": {
+          "n": 213,
+          "auroc": 0.6141534113470207,
+          "flagged": 0.06572769953051638
+        },
+        "bullas": {
+          "n": 52,
+          "auroc": 0.6372703788748565,
+          "flagged": 0.05769230769230771
+        },
+        "suture material": {
+          "n": 172,
+          "auroc": 0.6385875853291683,
+          "flagged": 0.05813953488372092
+        },
+        "increased density": {
+          "n": 203,
+          "auroc": 0.6500992574075436,
+          "flagged": 0.054187192118226646
+        },
+        "tuberculosis sequelae": {
+          "n": 64,
+          "auroc": 0.6573771766169154,
+          "flagged": 0.0625
+        },
+        "dual chamber device": {
+          "n": 81,
+          "auroc": 0.6613690805233094,
+          "flagged": 0.012345679012345734
+        },
+        "hemidiaphragm elevation": {
+          "n": 225,
+          "auroc": 0.6614759535655057,
+          "flagged": 0.022222222222222254
+        },
+        "unchanged": {
+          "n": 917,
+          "auroc": 0.66485999663623,
+          "flagged": 0.05125408942202836
+        },
+        "hiatal hernia": {
+          "n": 237,
+          "auroc": 0.6663675294414007,
+          "flagged": 0.025316455696202556
+        },
+        "aortic atheromatosis": {
+          "n": 526,
+          "auroc": 0.6728832075364621,
+          "flagged": 0.024714828897338448
+        },
+        "metal": {
+          "n": 113,
+          "auroc": 0.6765508739488398,
+          "flagged": 0.03539823008849563
+        },
+        "hilar enlargement": {
+          "n": 152,
+          "auroc": 0.6804710002618486,
+          "flagged": 0.006578947368421018
+        },
+        "osteopenia": {
+          "n": 83,
+          "auroc": 0.6982257387759996,
+          "flagged": 0.02409638554216864
+        },
+        "bronchovascular markings": {
+          "n": 71,
+          "auroc": 0.6984443977296617,
+          "flagged": 0.014084507042253502
+        },
+        "vertebral anterior compression": {
+          "n": 196,
+          "auroc": 0.7007944969032389,
+          "flagged": 0.010204081632653073
+        },
+        "chronic changes": {
+          "n": 1301,
+          "auroc": 0.7039447267888077,
+          "flagged": 0.014604150653343528
+        },
+        "mediastinic lipomatosis": {
+          "n": 61,
+          "auroc": 0.7071813065818447,
+          "flagged": 0.032786885245901676
+        },
+        "kyphosis": {
+          "n": 393,
+          "auroc": 0.7077209372982417,
+          "flagged": 0.010178117048346036
+        },
+        "supra aortic elongation": {
+          "n": 62,
+          "auroc": 0.7086743700850586,
+          "flagged": 0.0
+        },
+        "fibrotic band": {
+          "n": 457,
+          "auroc": 0.7098315860522333,
+          "flagged": 0.01094091903719907
+        },
+        "callus rib fracture": {
+          "n": 254,
+          "auroc": 0.7124809025737455,
+          "flagged": 0.023622047244094446
+        },
+        "emphysema": {
+          "n": 113,
+          "auroc": 0.7178157883150619,
+          "flagged": 0.03539823008849563
+        },
+        "laminar atelectasis": {
+          "n": 428,
+          "auroc": 0.7181905891105221,
+          "flagged": 0.016355140186915862
+        },
+        "aortic button enlargement": {
+          "n": 78,
+          "auroc": 0.7222381681336905,
+          "flagged": 0.02564102564102566
+        },
+        "vascular hilar enlargement": {
+          "n": 515,
+          "auroc": 0.7225039849297203,
+          "flagged": 0.011650485436893177
+        },
+        "tracheal shift": {
+          "n": 68,
+          "auroc": 0.7230575065847233,
+          "flagged": 0.044117647058823484
+        },
+        "aortic elongation": {
+          "n": 1100,
+          "auroc": 0.7235006784260516,
+          "flagged": 0.010909090909090868
+        },
+        "descendent aortic elongation": {
+          "n": 66,
+          "auroc": 0.7243705713854967,
+          "flagged": 0.0
+        },
+        "superior mediastinal enlargement": {
+          "n": 53,
+          "auroc": 0.7270721862386181,
+          "flagged": 0.0
+        },
+        "gynecomastia": {
+          "n": 117,
+          "auroc": 0.7319067057873028,
+          "flagged": 0.0
+        },
+        "vertebral degenerative changes": {
+          "n": 695,
+          "auroc": 0.7350227280861877,
+          "flagged": 0.008633093525179825
+        },
+        "nodule": {
+          "n": 238,
+          "auroc": 0.7374001839541787,
+          "flagged": 0.012605042016806678
+        },
+        "copd signs": {
+          "n": 1516,
+          "auroc": 0.7374760432665168,
+          "flagged": 0.0079155672823219
+        },
+        "pseudonodule": {
+          "n": 241,
+          "auroc": 0.7437088416836976,
+          "flagged": 0.008298755186721962
+        },
+        "calcified densities": {
+          "n": 95,
+          "auroc": 0.7448415815658549,
+          "flagged": 0.010526315789473717
+        },
+        "granuloma": {
+          "n": 73,
+          "auroc": 0.7537143051863967,
+          "flagged": 0.0
+        },
+        "sclerotic bone lesion": {
+          "n": 56,
+          "auroc": 0.7651474769012083,
+          "flagged": 0.0357142857142857
+        },
+        "mastectomy": {
+          "n": 51,
+          "auroc": 0.7652668032387084,
+          "flagged": 0.019607843137254943
+        },
+        "goiter": {
+          "n": 98,
+          "auroc": 0.7664991369682201,
+          "flagged": 0.020408163265306145
+        },
+        "scoliosis": {
+          "n": 944,
+          "auroc": 0.7692575259296738,
+          "flagged": 0.018008474576271194
+        },
+        "apical pleural thickening": {
+          "n": 541,
+          "auroc": 0.7739146228193599,
+          "flagged": 0.011090573012939031
+        },
+        "diaphragmatic eventration": {
+          "n": 163,
+          "auroc": 0.7774929035802582,
+          "flagged": 0.006134969325153339
+        },
+        "nipple shadow": {
+          "n": 149,
+          "auroc": 0.778139503823166,
+          "flagged": 0.0
+        },
+        "calcified granuloma": {
+          "n": 236,
+          "auroc": 0.7802354751665401,
+          "flagged": 0.004237288135593209
+        },
+        "azygos lobe": {
+          "n": 52,
+          "auroc": 0.7811662839647914,
+          "flagged": 0.0
+        },
+        "osteosynthesis material": {
+          "n": 89,
+          "auroc": 0.7884733635194812,
+          "flagged": 0.0
+        },
+        "air trapping": {
+          "n": 594,
+          "auroc": 0.7945374139403991,
+          "flagged": 0.010101010101010055
+        },
+        "mammary prosthesis": {
+          "n": 72,
+          "auroc": 0.79691818684356,
+          "flagged": 0.01388888888888884
+        },
+        "flattened diaphragm": {
+          "n": 82,
+          "auroc": 0.8309519475791773,
+          "flagged": 0.0
+        },
+        "No Finding": {
+          "n": 4627,
+          "auroc": 0.8871667166652151,
+          "flagged": 0.0019451048195374687
+        }
+      },
+      "run": "multi_convnext_tiny",
+      "auroc_paired_bootstrap_ci95": [
+        0.7529739618302408,
+        0.8030140373796587
+      ],
+      "auroc_vs_no_finding_only": 0.8871667166652151,
+      "local_calibration": [
+        {
+          "n_local": 200,
+          "repeats": 197,
+          "skipped": 3,
+          "target_sensitivity": 0.9,
+          "local_positives": {
+            "median": 6.0,
+            "p2_5": 2.0,
+            "p97_5": 11.0
+          },
+          "sens_before": {
+            "median": 0.17974683544303796,
+            "p2_5": 0.17380352644836272,
+            "p97_5": 0.18274111675126903
+          },
+          "spec_before": {
+            "median": 0.9769789983844911,
+            "p2_5": 0.9767366720516962,
+            "p97_5": 0.9773817791952499
+          },
+          "ece_before": {
+            "median": 0.04086477511929399,
+            "p2_5": 0.0405112564501268,
+            "p97_5": 0.04126745413558782
+          },
+          "sens_after": {
+            "median": 0.8838383838383839,
+            "p2_5": 0.43784461152882204,
+            "p97_5": 0.9926926633294009
+          },
+          "spec_after": {
+            "median": 0.40387722132471726,
+            "p2_5": 0.060010250341060035,
+            "p97_5": 0.8999596024884866
+          },
+          "ece_after": {
+            "median": 0.012250542578878176,
+            "p2_5": 0.0034907914539318284,
+            "p97_5": 0.02702210002095067
+          },
+          "share_reaching_target": 0.4467005076142132
+        },
+        {
+          "n_local": 500,
+          "repeats": 200,
+          "skipped": 0,
+          "target_sensitivity": 0.9,
+          "local_positives": {
+            "median": 15.0,
+            "p2_5": 8.975000000000001,
+            "p97_5": 23.025000000000006
+          },
+          "sens_before": {
+            "median": 0.17922077922077922,
+            "p2_5": 0.17053164708702948,
+            "p97_5": 0.18604651162790697
+          },
+          "spec_before": {
+            "median": 0.9770019854401059,
+            "p2_5": 0.9764363978753492,
+            "p97_5": 0.9775940307760713
+          },
+          "ece_before": {
+            "median": 0.040938007699859724,
+            "p2_5": 0.040299660371110324,
+            "p97_5": 0.041597327530644636
+          },
+          "sens_after": {
+            "median": 0.8814432989690721,
+            "p2_5": 0.6647788239006943,
+            "p97_5": 0.9818687813844453
+          },
+          "spec_after": {
+            "median": 0.4140854481343381,
+            "p2_5": 0.14415500056234973,
+            "p97_5": 0.7637969021339921
+          },
+          "ece_after": {
+            "median": 0.008835339186234156,
+            "p2_5": 0.0025819610519529244,
+            "p97_5": 0.02004643141462843
+          },
+          "share_reaching_target": 0.41
+        }
+      ]
+    },
+    "convnext_4site": {
+      "n": 12976,
+      "prevalence": 0.030980271270036993,
+      "auroc": 0.7943478092280762,
+      "auprc": 0.16056602514587504,
+      "threshold": 0.2998802065849304,
+      "sensitivity": 0.3756218905472637,
+      "specificity": 0.934388420550342,
+      "ppv": 0.15471311475409835,
+      "npv": 0.9790833333333333,
+      "auroc_ci95": [
+        0.7706464498683463,
+        0.8162624121205345
+      ],
+      "ece_uncalibrated": 0.03637891089158263,
+      "ece": 0.05037646304379487,
+      "in_distribution": false,
+      "seen_in_pretraining": false,
+      "ece_oracle_temperature": 0.036742219928459316,
+      "subgroups": {
+        "sex=F": {
+          "n": 6923,
+          "prevalence": 0.027011411237902645,
+          "auroc": 0.770465501035223,
+          "sensitivity": 0.3155080213903743,
+          "specificity": 0.9519002375296912,
+          "n_positive": 187
+        },
+        "sex=M": {
+          "n": 6051,
+          "prevalence": 0.03553131713766319,
+          "auroc": 0.8146950762707813,
+          "sensitivity": 0.42790697674418604,
+          "specificity": 0.914324880054832,
+          "n_positive": 215
+        },
+        "age=40-59": {
+          "n": 4481,
+          "prevalence": 0.02432492747154653,
+          "auroc": 0.8094168897991387,
+          "sensitivity": 0.3119266055045872,
+          "specificity": 0.9652333028362305,
+          "n_positive": 109
+        },
+        "age=60+": {
+          "n": 7422,
+          "prevalence": 0.03233629749393695,
+          "auroc": 0.7854627889167363,
+          "sensitivity": 0.4041666666666667,
+          "specificity": 0.91005291005291,
+          "n_positive": 240
+        },
+        "age=<40": {
+          "n": 1073,
+          "prevalence": 0.049394221808014914,
+          "auroc": 0.7972992970773215,
+          "sensitivity": 0.37735849056603776,
+          "specificity": 0.9735294117647059,
+          "n_positive": 53
+        },
+        "system=MONOCHROME2": {
+          "n": 12976,
+          "prevalence": 0.030980271270036993,
+          "auroc": 0.7943478092280762,
+          "sensitivity": 0.3756218905472637,
+          "specificity": 0.934388420550342,
+          "n_positive": 402
+        },
+        "manufacturer=ImagingDynamicsCompanyLtd": {
+          "n": 3474,
+          "prevalence": 0.013529073114565342,
+          "auroc": 0.7561790288634065,
+          "sensitivity": 0.1702127659574468,
+          "specificity": 0.9859935803910126,
+          "n_positive": 47
+        },
+        "manufacturer=PhilipsMedicalSystems": {
+          "n": 9502,
+          "prevalence": 0.037360555672490005,
+          "auroc": 0.7846804231973232,
+          "sensitivity": 0.4028169014084507,
+          "specificity": 0.9150541161036405,
+          "n_positive": 355
+        },
+        "pneumonia_vs_no_finding_only": {
+          "n": 5029,
+          "prevalence": 0.07993636905945516,
+          "auroc": 0.8859194410484857,
+          "sensitivity": 0.3756218905472637,
+          "specificity": 0.9924357034795764,
+          "n_positive": 402
+        }
+      },
+      "hard_negatives": {
+        "alveolar pattern": {
+          "n": 236,
+          "auroc": 0.3175489080023611,
+          "flagged": 0.673728813559322
+        },
+        "consolidation": {
+          "n": 56,
+          "auroc": 0.40336265103056146,
+          "flagged": 0.5357142857142857
+        },
+        "heart insufficiency": {
+          "n": 177,
+          "auroc": 0.4262234027602102,
+          "flagged": 0.47457627118644063
+        },
+        "pulmonary fibrosis": {
+          "n": 58,
+          "auroc": 0.4266812489277749,
+          "flagged": 0.4655172413793104
+        },
+        "pleural effusion": {
+          "n": 454,
+          "auroc": 0.42964691958708656,
+          "flagged": 0.4845814977973568
+        },
+        "endotracheal tube": {
+          "n": 78,
+          "auroc": 0.42988582727388697,
+          "flagged": 0.4358974358974359
+        },
+        "central venous catheter via jugular vein": {
+          "n": 92,
+          "auroc": 0.43347123080250916,
+          "flagged": 0.4565217391304348
+        },
+        "pulmonary mass": {
+          "n": 67,
+          "auroc": 0.47553278384198416,
+          "flagged": 0.3880597014925373
+        },
+        "hilar congestion": {
+          "n": 202,
+          "auroc": 0.511569627111965,
+          "flagged": 0.2920792079207921
+        },
+        "atelectasis": {
+          "n": 188,
+          "auroc": 0.5128876892135069,
+          "flagged": 0.37765957446808507
+        },
+        "vascular redistribution": {
+          "n": 51,
+          "auroc": 0.521729587357331,
+          "flagged": 0.2941176470588235
+        },
+        "interstitial pattern": {
+          "n": 499,
+          "auroc": 0.5334524770934905,
+          "flagged": 0.3486973947895792
+        },
+        "nsg tube": {
+          "n": 154,
+          "auroc": 0.5417070491697358,
+          "flagged": 0.2142857142857143
+        },
+        "infiltrates": {
+          "n": 297,
+          "auroc": 0.5476070824329531,
+          "flagged": 0.32996632996633
+        },
+        "hypoexpansion": {
+          "n": 61,
+          "auroc": 0.5765639018024631,
+          "flagged": 0.3114754098360656
+        },
+        "suboptimal study": {
+          "n": 194,
+          "auroc": 0.5992716828229985,
+          "flagged": 0.23711340206185572
+        },
+        "pleural thickening": {
+          "n": 54,
+          "auroc": 0.6060208218168417,
+          "flagged": 0.2592592592592593
+        },
+        "bronchiectasis": {
+          "n": 163,
+          "auroc": 0.608468394225193,
+          "flagged": 0.2024539877300614
+        },
+        "volume loss": {
+          "n": 220,
+          "auroc": 0.6194821347806422,
+          "flagged": 0.2545454545454545
+        },
+        "rib fracture": {
+          "n": 54,
+          "auroc": 0.6312419384558687,
+          "flagged": 0.2407407407407407
+        },
+        "costophrenic angle blunting": {
+          "n": 494,
+          "auroc": 0.6378582794529377,
+          "flagged": 0.18218623481781382
+        },
+        "bullas": {
+          "n": 52,
+          "auroc": 0.6525306161500192,
+          "flagged": 0.25
+        },
+        "cardiomegaly": {
+          "n": 1240,
+          "auroc": 0.6555909966297545,
+          "flagged": 0.13225806451612898
+        },
+        "single chamber device": {
+          "n": 68,
+          "auroc": 0.6564786362306116,
+          "flagged": 0.1029411764705882
+        },
+        "increased density": {
+          "n": 203,
+          "auroc": 0.6619121143053207,
+          "flagged": 0.18719211822660098
+        },
+        "sternotomy": {
+          "n": 213,
+          "auroc": 0.6639572092588699,
+          "flagged": 0.15962441314553988
+        },
+        "hiatal hernia": {
+          "n": 237,
+          "auroc": 0.6798496966643577,
+          "flagged": 0.12658227848101267
+        },
+        "suture material": {
+          "n": 172,
+          "auroc": 0.6841374522735162,
+          "flagged": 0.15116279069767447
+        },
+        "pacemaker": {
+          "n": 278,
+          "auroc": 0.6901463903504064,
+          "flagged": 0.1079136690647482
+        },
+        "emphysema": {
+          "n": 113,
+          "auroc": 0.6966825166204376,
+          "flagged": 0.19469026548672563
+        },
+        "unchanged": {
+          "n": 917,
+          "auroc": 0.7034144978488148,
+          "flagged": 0.14721919302071973
+        },
+        "bronchovascular markings": {
+          "n": 71,
+          "auroc": 0.7044355686356949,
+          "flagged": 0.12676056338028174
+        },
+        "hemidiaphragm elevation": {
+          "n": 225,
+          "auroc": 0.7058706467661693,
+          "flagged": 0.06666666666666665
+        },
+        "tuberculosis sequelae": {
+          "n": 64,
+          "auroc": 0.7072644589552237,
+          "flagged": 0.15625
+        },
+        "mediastinic lipomatosis": {
+          "n": 61,
+          "auroc": 0.7091387325666749,
+          "flagged": 0.11475409836065575
+        },
+        "aortic atheromatosis": {
+          "n": 526,
+          "auroc": 0.7120859580424871,
+          "flagged": 0.09695817490494296
+        },
+        "vertebral anterior compression": {
+          "n": 196,
+          "auroc": 0.7154343080515788,
+          "flagged": 0.09183673469387754
+        },
+        "metal": {
+          "n": 113,
+          "auroc": 0.7208316822964822,
+          "flagged": 0.11504424778761058
+        },
+        "kyphosis": {
+          "n": 393,
+          "auroc": 0.7235419594141254,
+          "flagged": 0.07124681933842236
+        },
+        "descendent aortic elongation": {
+          "n": 66,
+          "auroc": 0.7244082617216945,
+          "flagged": 0.06060606060606055
+        },
+        "callus rib fracture": {
+          "n": 254,
+          "auroc": 0.7306038704117209,
+          "flagged": 0.09842519685039375
+        },
+        "laminar atelectasis": {
+          "n": 428,
+          "auroc": 0.7321947505463338,
+          "flagged": 0.07242990654205606
+        },
+        "hilar enlargement": {
+          "n": 152,
+          "auroc": 0.734477284629484,
+          "flagged": 0.08552631578947367
+        },
+        "chronic changes": {
+          "n": 1301,
+          "auroc": 0.7349771128982299,
+          "flagged": 0.07993850883935438
+        },
+        "supra aortic elongation": {
+          "n": 62,
+          "auroc": 0.7434801797464292,
+          "flagged": 0.06451612903225812
+        },
+        "fibrotic band": {
+          "n": 457,
+          "auroc": 0.7452072242725105,
+          "flagged": 0.09190371991247259
+        },
+        "superior mediastinal enlargement": {
+          "n": 53,
+          "auroc": 0.7471838918614474,
+          "flagged": 0.037735849056603765
+        },
+        "tracheal shift": {
+          "n": 68,
+          "auroc": 0.7485367281240854,
+          "flagged": 0.11764705882352944
+        },
+        "osteopenia": {
+          "n": 83,
+          "auroc": 0.7526074447041898,
+          "flagged": 0.06024096385542166
+        },
+        "copd signs": {
+          "n": 1516,
+          "auroc": 0.7527656900195592,
+          "flagged": 0.07058047493403696
+        },
+        "nodule": {
+          "n": 238,
+          "auroc": 0.756093482168987,
+          "flagged": 0.0798319327731093
+        },
+        "aortic button enlargement": {
+          "n": 78,
+          "auroc": 0.7567929582854956,
+          "flagged": 0.0641025641025641
+        },
+        "dual chamber device": {
+          "n": 81,
+          "auroc": 0.7608101467968799,
+          "flagged": 0.012345679012345734
+        },
+        "gynecomastia": {
+          "n": 117,
+          "auroc": 0.7612365522813284,
+          "flagged": 0.042735042735042694
+        },
+        "aortic elongation": {
+          "n": 1100,
+          "auroc": 0.7627284034373588,
+          "flagged": 0.05909090909090908
+        },
+        "pseudonodule": {
+          "n": 241,
+          "auroc": 0.7639654424970583,
+          "flagged": 0.07883817427385897
+        },
+        "vertebral degenerative changes": {
+          "n": 695,
+          "auroc": 0.7643330112029779,
+          "flagged": 0.06330935251798564
+        },
+        "calcified densities": {
+          "n": 95,
+          "auroc": 0.7644147682639435,
+          "flagged": 0.06315789473684208
+        },
+        "granuloma": {
+          "n": 73,
+          "auroc": 0.7654365160498875,
+          "flagged": 0.06849315068493156
+        },
+        "vascular hilar enlargement": {
+          "n": 515,
+          "auroc": 0.765579867652031,
+          "flagged": 0.062135922330097126
+        },
+        "goiter": {
+          "n": 98,
+          "auroc": 0.7762463194232918,
+          "flagged": 0.05102040816326525
+        },
+        "sclerotic bone lesion": {
+          "n": 56,
+          "auroc": 0.7772743425728501,
+          "flagged": 0.0535714285714286
+        },
+        "diaphragmatic eventration": {
+          "n": 163,
+          "auroc": 0.7794463266489638,
+          "flagged": 0.036809815950920255
+        },
+        "scoliosis": {
+          "n": 944,
+          "auroc": 0.7868825891727801,
+          "flagged": 0.060381355932203395
+        },
+        "osteosynthesis material": {
+          "n": 89,
+          "auroc": 0.7916177539269942,
+          "flagged": 0.0561797752808989
+        },
+        "mastectomy": {
+          "n": 51,
+          "auroc": 0.7982635840405814,
+          "flagged": 0.039215686274509776
+        },
+        "mammary prosthesis": {
+          "n": 72,
+          "auroc": 0.8012368711995578,
+          "flagged": 0.05555555555555558
+        },
+        "nipple shadow": {
+          "n": 149,
+          "auroc": 0.8014541387024608,
+          "flagged": 0.04026845637583898
+        },
+        "calcified granuloma": {
+          "n": 236,
+          "auroc": 0.8029450206594148,
+          "flagged": 0.03813559322033899
+        },
+        "air trapping": {
+          "n": 594,
+          "auroc": 0.8064559358091695,
+          "flagged": 0.04882154882154888
+        },
+        "apical pleural thickening": {
+          "n": 541,
+          "auroc": 0.8079910061522334,
+          "flagged": 0.04805914972273573
+        },
+        "azygos lobe": {
+          "n": 52,
+          "auroc": 0.8109931113662456,
+          "flagged": 0.05769230769230771
+        },
+        "flattened diaphragm": {
+          "n": 82,
+          "auroc": 0.842676859604417,
+          "flagged": 0.04878048780487809
+        },
+        "No Finding": {
+          "n": 4627,
+          "auroc": 0.8859194410484857,
+          "flagged": 0.0075642965204235635
+        }
+      },
+      "run": "multi4_convnext_tiny",
+      "auroc_paired_bootstrap_ci95": [
+        0.7694929442716882,
+        0.8176318070380392
+      ],
+      "auroc_vs_no_finding_only": 0.8859194410484857,
+      "local_calibration": [
+        {
+          "n_local": 200,
+          "repeats": 197,
+          "skipped": 3,
+          "target_sensitivity": 0.9,
+          "local_positives": {
+            "median": 6.0,
+            "p2_5": 2.0,
+            "p97_5": 11.0
+          },
+          "sens_before": {
+            "median": 0.3756345177664975,
+            "p2_5": 0.3686868686868687,
+            "p97_5": 0.38140966628308404
+          },
+          "spec_before": {
+            "median": 0.9346579436232938,
+            "p2_5": 0.9341674811203141,
+            "p97_5": 0.9351543017168589
+          },
+          "ece_before": {
+            "median": 0.050348910946258624,
+            "p2_5": 0.04994944644524342,
+            "p97_5": 0.05073199675264637
+          },
+          "sens_after": {
+            "median": 0.8869346733668342,
+            "p2_5": 0.3658291457286432,
+            "p97_5": 0.9949545454545454
+          },
+          "spec_after": {
+            "median": 0.44595249636451767,
+            "p2_5": 0.02625944368539759,
+            "p97_5": 0.9388835029891742
+          },
+          "ece_after": {
+            "median": 0.011064391848632145,
+            "p2_5": 0.0028353417714718316,
+            "p97_5": 0.02689495193961088
+          },
+          "share_reaching_target": 0.49238578680203043
+        },
+        {
+          "n_local": 500,
+          "repeats": 200,
+          "skipped": 0,
+          "target_sensitivity": 0.9,
+          "local_positives": {
+            "median": 15.0,
+            "p2_5": 8.975000000000001,
+            "p97_5": 23.025000000000006
+          },
+          "sens_before": {
+            "median": 0.37532133676092544,
+            "p2_5": 0.3669142416494176,
+            "p97_5": 0.38462041884816756
+          },
+          "spec_before": {
+            "median": 0.9345075663607045,
+            "p2_5": 0.9336969529009758,
+            "p97_5": 0.9354022259077747
+          },
+          "ece_before": {
+            "median": 0.050408987043715936,
+            "p2_5": 0.04971967546615423,
+            "p97_5": 0.05097271413574803
+          },
+          "sens_after": {
+            "median": 0.8870344736668644,
+            "p2_5": 0.6549316563554002,
+            "p97_5": 0.9869160549468343
+          },
+          "spec_after": {
+            "median": 0.4454278879475066,
+            "p2_5": 0.1296428702827704,
+            "p97_5": 0.7943526982130897
+          },
+          "ece_after": {
+            "median": 0.008131441355941977,
+            "p2_5": 0.0022969192402766685,
+            "p97_5": 0.019349618399759926
+          },
+          "share_reaching_target": 0.46
+        }
+      ]
+    },
+    "raddino_448": {
+      "n": 12976,
+      "prevalence": 0.030980271270036993,
+      "auroc": 0.8333414445190938,
+      "auprc": 0.2154464765061694,
+      "threshold": 0.4380737543106079,
+      "sensitivity": 0.40049751243781095,
+      "specificity": 0.9625417528232861,
+      "ppv": 0.254746835443038,
+      "npv": 0.9804763447828905,
+      "auroc_ci95": [
+        0.8105034984122016,
+        0.8539079981286455
+      ],
+      "ece_uncalibrated": 0.04725103465991732,
+      "ece": 0.046645954805805266,
+      "in_distribution": false,
+      "seen_in_pretraining": true,
+      "ece_oracle_temperature": 0.03978241467618355,
+      "subgroups": {
+        "sex=F": {
+          "n": 6923,
+          "prevalence": 0.027011411237902645,
+          "auroc": 0.819572303656941,
+          "sensitivity": 0.37433155080213903,
+          "specificity": 0.9728325415676959,
+          "n_positive": 187
+        },
+        "sex=M": {
+          "n": 6051,
+          "prevalence": 0.03553131713766319,
+          "auroc": 0.8426430973747548,
+          "sensitivity": 0.4232558139534884,
+          "specificity": 0.9506511309115833,
+          "n_positive": 215
+        },
+        "age=40-59": {
+          "n": 4481,
+          "prevalence": 0.02432492747154653,
+          "auroc": 0.8551258215331929,
+          "sensitivity": 0.4036697247706422,
+          "specificity": 0.9796431838975297,
+          "n_positive": 109
+        },
+        "age=60+": {
+          "n": 7422,
+          "prevalence": 0.03233629749393695,
+          "auroc": 0.824356609115381,
+          "sensitivity": 0.39166666666666666,
+          "specificity": 0.949317738791423,
+          "n_positive": 240
+        },
+        "age=<40": {
+          "n": 1073,
+          "prevalence": 0.049394221808014914,
+          "auroc": 0.8813725490196078,
+          "sensitivity": 0.4339622641509434,
+          "specificity": 0.9823529411764705,
+          "n_positive": 53
+        },
+        "system=MONOCHROME2": {
+          "n": 12976,
+          "prevalence": 0.030980271270036993,
+          "auroc": 0.8333414445190938,
+          "sensitivity": 0.40049751243781095,
+          "specificity": 0.9625417528232861,
+          "n_positive": 402
+        },
+        "manufacturer=ImagingDynamicsCompanyLtd": {
+          "n": 3474,
+          "prevalence": 0.013529073114565342,
+          "auroc": 0.7887489212697665,
+          "sensitivity": 0.3191489361702128,
+          "specificity": 0.9900787861103005,
+          "n_positive": 47
+        },
+        "manufacturer=PhilipsMedicalSystems": {
+          "n": 9502,
+          "prevalence": 0.037360555672490005,
+          "auroc": 0.8306252954482114,
+          "sensitivity": 0.4112676056338028,
+          "specificity": 0.9522247731496666,
+          "n_positive": 355
+        },
+        "pneumonia_vs_no_finding_only": {
+          "n": 5029,
+          "prevalence": 0.07993636905945516,
+          "auroc": 0.9254887223704258,
+          "sensitivity": 0.40049751243781095,
+          "specificity": 0.9978387724227361,
+          "n_positive": 402
+        }
+      },
+      "hard_negatives": {
+        "alveolar pattern": {
+          "n": 236,
+          "auroc": 0.36472826545239906,
+          "flagged": 0.5593220338983051
+        },
+        "consolidation": {
+          "n": 56,
+          "auroc": 0.4070495735607676,
+          "flagged": 0.4821428571428571
+        },
+        "pulmonary mass": {
+          "n": 67,
+          "auroc": 0.45966065196406036,
+          "flagged": 0.4477611940298507
+        },
+        "pulmonary fibrosis": {
+          "n": 58,
+          "auroc": 0.4699562532166752,
+          "flagged": 0.3448275862068966
+        },
+        "heart insufficiency": {
+          "n": 177,
+          "auroc": 0.4753632965117913,
+          "flagged": 0.2994350282485876
+        },
+        "pleural effusion": {
+          "n": 454,
+          "auroc": 0.4915400968724659,
+          "flagged": 0.27753303964757714
+        },
+        "endotracheal tube": {
+          "n": 78,
+          "auroc": 0.504895394820768,
+          "flagged": 0.2564102564102564
+        },
+        "central venous catheter via jugular vein": {
+          "n": 92,
+          "auroc": 0.5198329007138222,
+          "flagged": 0.26086956521739135
+        },
+        "vascular redistribution": {
+          "n": 51,
+          "auroc": 0.5533118720124865,
+          "flagged": 0.196078431372549
+        },
+        "interstitial pattern": {
+          "n": 499,
+          "auroc": 0.5639388229194707,
+          "flagged": 0.2525050100200401
+        },
+        "atelectasis": {
+          "n": 188,
+          "auroc": 0.5714446385095797,
+          "flagged": 0.19148936170212771
+        },
+        "hilar congestion": {
+          "n": 202,
+          "auroc": 0.5764925373134329,
+          "flagged": 0.15841584158415845
+        },
+        "infiltrates": {
+          "n": 297,
+          "auroc": 0.5818759736670185,
+          "flagged": 0.23905723905723908
+        },
+        "volume loss": {
+          "n": 220,
+          "auroc": 0.6148066485753053,
+          "flagged": 0.18181818181818177
+        },
+        "nsg tube": {
+          "n": 154,
+          "auroc": 0.6182318924856238,
+          "flagged": 0.10389610389610393
+        },
+        "tuberculosis sequelae": {
+          "n": 64,
+          "auroc": 0.6379430970149254,
+          "flagged": 0.171875
+        },
+        "bullas": {
+          "n": 52,
+          "auroc": 0.6403559127439725,
+          "flagged": 0.21153846153846156
+        },
+        "bronchiectasis": {
+          "n": 163,
+          "auroc": 0.6411424472728382,
+          "flagged": 0.13496932515337423
+        },
+        "hypoexpansion": {
+          "n": 61,
+          "auroc": 0.6492945110513009,
+          "flagged": 0.09836065573770492
+        },
+        "pleural thickening": {
+          "n": 54,
+          "auroc": 0.6664593698175788,
+          "flagged": 0.11111111111111116
+        },
+        "costophrenic angle blunting": {
+          "n": 494,
+          "auroc": 0.672636312365299,
+          "flagged": 0.11133603238866396
+        },
+        "single chamber device": {
+          "n": 68,
+          "auroc": 0.67465978928885,
+          "flagged": 0.07352941176470584
+        },
+        "suboptimal study": {
+          "n": 194,
+          "auroc": 0.6799892291121712,
+          "flagged": 0.09793814432989689
+        },
+        "sternotomy": {
+          "n": 213,
+          "auroc": 0.6904094550720576,
+          "flagged": 0.09859154929577463
+        },
+        "pacemaker": {
+          "n": 278,
+          "auroc": 0.6962266008089051,
+          "flagged": 0.06834532374100721
+        },
+        "rib fracture": {
+          "n": 54,
+          "auroc": 0.6963561820526994,
+          "flagged": 0.14814814814814814
+        },
+        "cardiomegaly": {
+          "n": 1240,
+          "auroc": 0.7059541004654148,
+          "flagged": 0.0693548387096774
+        },
+        "suture material": {
+          "n": 172,
+          "auroc": 0.7150367349300011,
+          "flagged": 0.08139534883720934
+        },
+        "increased density": {
+          "n": 203,
+          "auroc": 0.7205168737592824,
+          "flagged": 0.10344827586206895
+        },
+        "dual chamber device": {
+          "n": 81,
+          "auroc": 0.7367022910140656,
+          "flagged": 0.012345679012345734
+        },
+        "hemidiaphragm elevation": {
+          "n": 225,
+          "auroc": 0.7408236594803759,
+          "flagged": 0.0444444444444444
+        },
+        "unchanged": {
+          "n": 917,
+          "auroc": 0.745438565080812,
+          "flagged": 0.07633587786259544
+        },
+        "fibrotic band": {
+          "n": 457,
+          "auroc": 0.7466632918558195,
+          "flagged": 0.05689277899343548
+        },
+        "bronchovascular markings": {
+          "n": 71,
+          "auroc": 0.7512087450073577,
+          "flagged": 0.08450704225352113
+        },
+        "hilar enlargement": {
+          "n": 152,
+          "auroc": 0.7538786331500393,
+          "flagged": 0.046052631578947345
+        },
+        "aortic atheromatosis": {
+          "n": 526,
+          "auroc": 0.7539867203904432,
+          "flagged": 0.04752851711026618
+        },
+        "laminar atelectasis": {
+          "n": 428,
+          "auroc": 0.7545217836053378,
+          "flagged": 0.030373831775700966
+        },
+        "metal": {
+          "n": 113,
+          "auroc": 0.758849557522124,
+          "flagged": 0.06194690265486724
+        },
+        "emphysema": {
+          "n": 113,
+          "auroc": 0.7594439307885353,
+          "flagged": 0.07964601769911506
+        },
+        "vertebral anterior compression": {
+          "n": 196,
+          "auroc": 0.7613082546451417,
+          "flagged": 0.04591836734693877
+        },
+        "callus rib fracture": {
+          "n": 254,
+          "auroc": 0.7637795275590552,
+          "flagged": 0.04330708661417326
+        },
+        "nodule": {
+          "n": 238,
+          "auroc": 0.764486391571554,
+          "flagged": 0.0714285714285714
+        },
+        "kyphosis": {
+          "n": 393,
+          "auroc": 0.7696030027977163,
+          "flagged": 0.040712468193384255
+        },
+        "hiatal hernia": {
+          "n": 237,
+          "auroc": 0.7719997061107964,
+          "flagged": 0.03375527426160341
+        },
+        "osteopenia": {
+          "n": 83,
+          "auroc": 0.7726577953605467,
+          "flagged": 0.02409638554216864
+        },
+        "aortic button enlargement": {
+          "n": 78,
+          "auroc": 0.7729940043372879,
+          "flagged": 0.02564102564102566
+        },
+        "chronic changes": {
+          "n": 1301,
+          "auroc": 0.7746041124125722,
+          "flagged": 0.03458877786318215
+        },
+        "tracheal shift": {
+          "n": 68,
+          "auroc": 0.7786435469710271,
+          "flagged": 0.08823529411764708
+        },
+        "mediastinic lipomatosis": {
+          "n": 61,
+          "auroc": 0.7791574912323628,
+          "flagged": 0.032786885245901676
+        },
+        "granuloma": {
+          "n": 73,
+          "auroc": 0.7809411844885163,
+          "flagged": 0.06849315068493156
+        },
+        "pseudonodule": {
+          "n": 241,
+          "auroc": 0.7851922957824984,
+          "flagged": 0.06224066390041494
+        },
+        "supra aortic elongation": {
+          "n": 62,
+          "auroc": 0.7913055689295458,
+          "flagged": 0.016129032258064502
+        },
+        "aortic elongation": {
+          "n": 1100,
+          "auroc": 0.7927973767526008,
+          "flagged": 0.024545454545454537
+        },
+        "copd signs": {
+          "n": 1516,
+          "auroc": 0.7968370548313841,
+          "flagged": 0.0316622691292876
+        },
+        "superior mediastinal enlargement": {
+          "n": 53,
+          "auroc": 0.7986482680934948,
+          "flagged": 0.037735849056603765
+        },
+        "vascular hilar enlargement": {
+          "n": 515,
+          "auroc": 0.8025262039317974,
+          "flagged": 0.031067961165048508
+        },
+        "calcified densities": {
+          "n": 95,
+          "auroc": 0.8038753600418957,
+          "flagged": 0.04210526315789476
+        },
+        "apical pleural thickening": {
+          "n": 541,
+          "auroc": 0.8061126897858213,
+          "flagged": 0.03512014787430684
+        },
+        "descendent aortic elongation": {
+          "n": 66,
+          "auroc": 0.8068370269862807,
+          "flagged": 0.0
+        },
+        "calcified granuloma": {
+          "n": 236,
+          "auroc": 0.8094854119234338,
+          "flagged": 0.012711864406779627
+        },
+        "vertebral degenerative changes": {
+          "n": 695,
+          "auroc": 0.8096084326568596,
+          "flagged": 0.031654676258992764
+        },
+        "goiter": {
+          "n": 98,
+          "auroc": 0.8214793380038582,
+          "flagged": 0.04081632653061229
+        },
+        "sclerotic bone lesion": {
+          "n": 56,
+          "auroc": 0.8217617270788911,
+          "flagged": 0.0714285714285714
+        },
+        "mastectomy": {
+          "n": 51,
+          "auroc": 0.8271144278606966,
+          "flagged": 0.05882352941176472
+        },
+        "azygos lobe": {
+          "n": 52,
+          "auroc": 0.8359404898584004,
+          "flagged": 0.019230769230769273
+        },
+        "gynecomastia": {
+          "n": 117,
+          "auroc": 0.8369264787175235,
+          "flagged": 0.017094017094017144
+        },
+        "scoliosis": {
+          "n": 944,
+          "auroc": 0.8379817016611856,
+          "flagged": 0.022245762711864403
+        },
+        "nipple shadow": {
+          "n": 149,
+          "auroc": 0.8399946575845604,
+          "flagged": 0.020134228187919434
+        },
+        "osteosynthesis material": {
+          "n": 89,
+          "auroc": 0.8450863659231931,
+          "flagged": 0.011235955056179803
+        },
+        "diaphragmatic eventration": {
+          "n": 163,
+          "auroc": 0.8464350028996124,
+          "flagged": 0.0
+        },
+        "air trapping": {
+          "n": 594,
+          "auroc": 0.8473918287351123,
+          "flagged": 0.030303030303030276
+        },
+        "flattened diaphragm": {
+          "n": 82,
+          "auroc": 0.8688721029001334,
+          "flagged": 0.012195121951219523
+        },
+        "mammary prosthesis": {
+          "n": 72,
+          "auroc": 0.8906336373687118,
+          "flagged": 0.01388888888888884
+        },
+        "No Finding": {
+          "n": 4627,
+          "auroc": 0.9254887223704258,
+          "flagged": 0.002161227577263891
+        }
+      },
+      "run": "multi4_rad_dino_448",
+      "auroc_paired_bootstrap_ci95": [
+        0.8102563584255571,
+        0.8553232403732829
+      ],
+      "auroc_vs_no_finding_only": 0.9254887223704258,
+      "local_calibration": [
+        {
+          "n_local": 200,
+          "repeats": 197,
+          "skipped": 3,
+          "target_sensitivity": 0.9,
+          "local_positives": {
+            "median": 6.0,
+            "p2_5": 2.0,
+            "p97_5": 11.0
+          },
+          "sens_before": {
+            "median": 0.40100250626566414,
+            "p2_5": 0.3939393939393939,
+            "p97_5": 0.40609137055837563
+          },
+          "spec_before": {
+            "median": 0.962607010176062,
+            "p2_5": 0.9622714676742951,
+            "p97_5": 0.9630805520616375
+          },
+          "ece_before": {
+            "median": 0.046648192661873825,
+            "p2_5": 0.04622817049715247,
+            "p97_5": 0.04698628277410535
+          },
+          "sens_after": {
+            "median": 0.8962025316455696,
+            "p2_5": 0.4840512084230677,
+            "p97_5": 1.0
+          },
+          "spec_after": {
+            "median": 0.46854050561343996,
+            "p2_5": 0.0838986326114687,
+            "p97_5": 0.9398194778312192
+          },
+          "ece_after": {
+            "median": 0.01151927780165644,
+            "p2_5": 0.0038034156570155913,
+            "p97_5": 0.02612892215130296
+          },
+          "share_reaching_target": 0.49746192893401014
+        },
+        {
+          "n_local": 500,
+          "repeats": 200,
+          "skipped": 0,
+          "target_sensitivity": 0.9,
+          "local_positives": {
+            "median": 15.0,
+            "p2_5": 8.975000000000001,
+            "p97_5": 23.025000000000006
+          },
+          "sens_before": {
+            "median": 0.4,
+            "p2_5": 0.3913015318765488,
+            "p97_5": 0.41006132756132757
+          },
+          "spec_before": {
+            "median": 0.9625511510954441,
+            "p2_5": 0.96203055284391,
+            "p97_5": 0.9634290630410374
+          },
+          "ece_before": {
+            "median": 0.0466568460516672,
+            "p2_5": 0.04594998108424455,
+            "p97_5": 0.04729708967930446
+          },
+          "sens_after": {
+            "median": 0.8805186744386875,
+            "p2_5": 0.6732654372803106,
+            "p97_5": 0.9897541530901127
+          },
+          "spec_after": {
+            "median": 0.5388370334578152,
+            "p2_5": 0.11203548798058419,
+            "p97_5": 0.8478748983597814
+          },
+          "ece_after": {
+            "median": 0.007750841327029881,
+            "p2_5": 0.0028603787478156477,
+            "p97_5": 0.01846903354953341
+          },
+          "share_reaching_target": 0.425
+        }
+      ]
+    },
+    "best": {
+      "n": 12976,
+      "prevalence": 0.030980271270036993,
+      "auroc": 0.8299988446506136,
+      "auprc": 0.20653220719344495,
+      "threshold": 0.3800565302371979,
+      "sensitivity": 0.4154228855721393,
+      "specificity": 0.9541116589788452,
+      "ppv": 0.22446236559139784,
+      "npv": 0.980788096795291,
+      "auroc_ci95": [
+        0.8076787377761516,
+        0.8506392876243404
+      ],
+      "ece_uncalibrated": 0.04098338620165364,
+      "ece": 0.048771055631793014,
+      "in_distribution": false,
+      "seen_in_pretraining": true,
+      "ece_oracle_temperature": 0.040242908676581604,
+      "subgroups": {
+        "sex=F": {
+          "n": 6923,
+          "prevalence": 0.027011411237902645,
+          "auroc": 0.8164781459981962,
+          "sensitivity": 0.39572192513368987,
+          "specificity": 0.9654097387173397,
+          "n_positive": 187
+        },
+        "sex=M": {
+          "n": 6051,
+          "prevalence": 0.03553131713766319,
+          "auroc": 0.8389993145990404,
+          "sensitivity": 0.4325581395348837,
+          "specificity": 0.9410555174777244,
+          "n_positive": 215
+        },
+        "age=40-59": {
+          "n": 4481,
+          "prevalence": 0.02432492747154653,
+          "auroc": 0.853569839764305,
+          "sensitivity": 0.4036697247706422,
+          "specificity": 0.9762122598353157,
+          "n_positive": 109
+        },
+        "age=60+": {
+          "n": 7422,
+          "prevalence": 0.03233629749393695,
+          "auroc": 0.8203074236517219,
+          "sensitivity": 0.42083333333333334,
+          "specificity": 0.9376218323586745,
+          "n_positive": 240
+        },
+        "age=<40": {
+          "n": 1073,
+          "prevalence": 0.049394221808014914,
+          "auroc": 0.8767203107658159,
+          "sensitivity": 0.41509433962264153,
+          "specificity": 0.9754901960784313,
+          "n_positive": 53
+        },
+        "system=MONOCHROME2": {
+          "n": 12976,
+          "prevalence": 0.030980271270036993,
+          "auroc": 0.8299988446506136,
+          "sensitivity": 0.4154228855721393,
+          "specificity": 0.9541116589788452,
+          "n_positive": 402
+        },
+        "manufacturer=ImagingDynamicsCompanyLtd": {
+          "n": 3474,
+          "prevalence": 0.013529073114565342,
+          "auroc": 0.7852876717431659,
+          "sensitivity": 0.2978723404255319,
+          "specificity": 0.9883279836591772,
+          "n_positive": 47
+        },
+        "manufacturer=PhilipsMedicalSystems": {
+          "n": 9502,
+          "prevalence": 0.037360555672490005,
+          "auroc": 0.8271328858688372,
+          "sensitivity": 0.4309859154929577,
+          "specificity": 0.9412922269596589,
+          "n_positive": 355
+        },
+        "pneumonia_vs_no_finding_only": {
+          "n": 5029,
+          "prevalence": 0.07993636905945516,
+          "auroc": 0.9231662091530677,
+          "sensitivity": 0.4154228855721393,
+          "specificity": 0.997190404149557,
+          "n_positive": 402
+        }
+      },
+      "hard_negatives": {
+        "alveolar pattern": {
+          "n": 236,
+          "auroc": 0.3543511257272957,
+          "flagged": 0.6355932203389831
+        },
+        "consolidation": {
+          "n": 56,
+          "auroc": 0.4056058990760483,
+          "flagged": 0.5178571428571428
+        },
+        "pulmonary mass": {
+          "n": 67,
+          "auroc": 0.4455892180886612,
+          "flagged": 0.5223880597014925
+        },
+        "pulmonary fibrosis": {
+          "n": 58,
+          "auroc": 0.46159289758106026,
+          "flagged": 0.3620689655172413
+        },
+        "heart insufficiency": {
+          "n": 177,
+          "auroc": 0.4652725075189027,
+          "flagged": 0.3615819209039548
+        },
+        "pleural effusion": {
+          "n": 454,
+          "auroc": 0.48304731847371074,
+          "flagged": 0.3568281938325991
+        },
+        "endotracheal tube": {
+          "n": 78,
+          "auroc": 0.4979110855976528,
+          "flagged": 0.34615384615384615
+        },
+        "central venous catheter via jugular vein": {
+          "n": 92,
+          "auroc": 0.5106262167423752,
+          "flagged": 0.3369565217391305
+        },
+        "vascular redistribution": {
+          "n": 51,
+          "auroc": 0.5436786654960492,
+          "flagged": 0.2941176470588235
+        },
+        "interstitial pattern": {
+          "n": 499,
+          "auroc": 0.5541181866220002,
+          "flagged": 0.2925851703406813
+        },
+        "atelectasis": {
+          "n": 188,
+          "auroc": 0.5659071662961787,
+          "flagged": 0.25
+        },
+        "hilar congestion": {
+          "n": 202,
+          "auroc": 0.568555736170632,
+          "flagged": 0.19801980198019797
+        },
+        "infiltrates": {
+          "n": 297,
+          "auroc": 0.5769134127343083,
+          "flagged": 0.2727272727272727
+        },
+        "volume loss": {
+          "n": 220,
+          "auroc": 0.6054556761646314,
+          "flagged": 0.2318181818181818
+        },
+        "nsg tube": {
+          "n": 154,
+          "auroc": 0.6113426374620405,
+          "flagged": 0.1298701298701299
+        },
+        "tuberculosis sequelae": {
+          "n": 64,
+          "auroc": 0.6228428171641791,
+          "flagged": 0.265625
+        },
+        "bullas": {
+          "n": 52,
+          "auroc": 0.6342805204745503,
+          "flagged": 0.21153846153846156
+        },
+        "bronchiectasis": {
+          "n": 163,
+          "auroc": 0.6381588987577451,
+          "flagged": 0.1595092024539877
+        },
+        "hypoexpansion": {
+          "n": 61,
+          "auroc": 0.6406899926596525,
+          "flagged": 0.1311475409836066
+        },
+        "pleural thickening": {
+          "n": 54,
+          "auroc": 0.6570619126589275,
+          "flagged": 0.11111111111111116
+        },
+        "single chamber device": {
+          "n": 68,
+          "auroc": 0.665788703541118,
+          "flagged": 0.07352941176470584
+        },
+        "costophrenic angle blunting": {
+          "n": 494,
+          "auroc": 0.6700757346868894,
+          "flagged": 0.13562753036437247
+        },
+        "suboptimal study": {
+          "n": 194,
+          "auroc": 0.671096835410576,
+          "flagged": 0.14432989690721654
+        },
+        "sternotomy": {
+          "n": 213,
+          "auroc": 0.6876357648377829,
+          "flagged": 0.11737089201877937
+        },
+        "pacemaker": {
+          "n": 278,
+          "auroc": 0.6882762446759011,
+          "flagged": 0.08273381294964033
+        },
+        "rib fracture": {
+          "n": 54,
+          "auroc": 0.6927169707020453,
+          "flagged": 0.18518518518518523
+        },
+        "cardiomegaly": {
+          "n": 1240,
+          "auroc": 0.6994764082811747,
+          "flagged": 0.08951612903225803
+        },
+        "suture material": {
+          "n": 172,
+          "auroc": 0.7106545759574219,
+          "flagged": 0.10465116279069764
+        },
+        "increased density": {
+          "n": 203,
+          "auroc": 0.7157439403965394,
+          "flagged": 0.11330049261083741
+        },
+        "dual chamber device": {
+          "n": 81,
+          "auroc": 0.7290706959032001,
+          "flagged": 0.024691358024691357
+        },
+        "hemidiaphragm elevation": {
+          "n": 225,
+          "auroc": 0.7356716417910447,
+          "flagged": 0.0444444444444444
+        },
+        "unchanged": {
+          "n": 917,
+          "auroc": 0.7409110391336665,
+          "flagged": 0.09160305343511455
+        },
+        "fibrotic band": {
+          "n": 457,
+          "auroc": 0.7413071404465637,
+          "flagged": 0.06564551422319476
+        },
+        "bronchovascular markings": {
+          "n": 71,
+          "auroc": 0.7441314553990611,
+          "flagged": 0.09859154929577463
+        },
+        "hilar enlargement": {
+          "n": 152,
+          "auroc": 0.7467023435454306,
+          "flagged": 0.07236842105263153
+        },
+        "aortic atheromatosis": {
+          "n": 526,
+          "auroc": 0.7509529349450466,
+          "flagged": 0.06083650190114065
+        },
+        "metal": {
+          "n": 113,
+          "auroc": 0.7545788755338353,
+          "flagged": 0.07964601769911506
+        },
+        "laminar atelectasis": {
+          "n": 428,
+          "auroc": 0.7557045380573766,
+          "flagged": 0.04439252336448596
+        },
+        "vertebral anterior compression": {
+          "n": 196,
+          "auroc": 0.7569296375266524,
+          "flagged": 0.05102040816326525
+        },
+        "emphysema": {
+          "n": 113,
+          "auroc": 0.7594769515255582,
+          "flagged": 0.08849557522123896
+        },
+        "nodule": {
+          "n": 238,
+          "auroc": 0.7615128140808562,
+          "flagged": 0.0798319327731093
+        },
+        "callus rib fracture": {
+          "n": 254,
+          "auroc": 0.7631233595800525,
+          "flagged": 0.05905511811023623
+        },
+        "kyphosis": {
+          "n": 393,
+          "auroc": 0.7635961414302533,
+          "flagged": 0.04834605597964381
+        },
+        "aortic button enlargement": {
+          "n": 78,
+          "auroc": 0.7664402347238168,
+          "flagged": 0.038461538461538436
+        },
+        "osteopenia": {
+          "n": 83,
+          "auroc": 0.7685817898459509,
+          "flagged": 0.02409638554216864
+        },
+        "hiatal hernia": {
+          "n": 237,
+          "auroc": 0.7702206268236873,
+          "flagged": 0.04641350210970463
+        },
+        "chronic changes": {
+          "n": 1301,
+          "auroc": 0.7715075659366503,
+          "flagged": 0.043043812451959984
+        },
+        "tracheal shift": {
+          "n": 68,
+          "auroc": 0.7720771144278608,
+          "flagged": 0.11764705882352944
+        },
+        "mediastinic lipomatosis": {
+          "n": 61,
+          "auroc": 0.7757727754669278,
+          "flagged": 0.032786885245901676
+        },
+        "granuloma": {
+          "n": 73,
+          "auroc": 0.7789306890206501,
+          "flagged": 0.06849315068493156
+        },
+        "pseudonodule": {
+          "n": 241,
+          "auroc": 0.7823486302925208,
+          "flagged": 0.0705394190871369
+        },
+        "supra aortic elongation": {
+          "n": 62,
+          "auroc": 0.7837826994061948,
+          "flagged": 0.032258064516129004
+        },
+        "aortic elongation": {
+          "n": 1100,
+          "auroc": 0.7887935323383086,
+          "flagged": 0.03181818181818186
+        },
+        "superior mediastinal enlargement": {
+          "n": 53,
+          "auroc": 0.7934384680371727,
+          "flagged": 0.037735849056603765
+        },
+        "copd signs": {
+          "n": 1516,
+          "auroc": 0.7943388269733129,
+          "flagged": 0.04089709762532978
+        },
+        "vascular hilar enlargement": {
+          "n": 515,
+          "auroc": 0.7976356083659373,
+          "flagged": 0.042718446601941795
+        },
+        "descendent aortic elongation": {
+          "n": 66,
+          "auroc": 0.8005050505050506,
+          "flagged": 0.0
+        },
+        "apical pleural thickening": {
+          "n": 541,
+          "auroc": 0.8017973901288382,
+          "flagged": 0.04251386321626616
+        },
+        "calcified densities": {
+          "n": 95,
+          "auroc": 0.802356637863315,
+          "flagged": 0.04210526315789476
+        },
+        "vertebral degenerative changes": {
+          "n": 695,
+          "auroc": 0.8055782239879739,
+          "flagged": 0.03453237410071941
+        },
+        "calcified granuloma": {
+          "n": 236,
+          "auroc": 0.8062178514208618,
+          "flagged": 0.025423728813559365
+        },
+        "goiter": {
+          "n": 98,
+          "auroc": 0.8155269570514772,
+          "flagged": 0.04081632653061229
+        },
+        "sclerotic bone lesion": {
+          "n": 56,
+          "auroc": 0.8207622601279317,
+          "flagged": 0.0714285714285714
+        },
+        "mastectomy": {
+          "n": 51,
+          "auroc": 0.8257974831723736,
+          "flagged": 0.05882352941176472
+        },
+        "azygos lobe": {
+          "n": 52,
+          "auroc": 0.8319938767699963,
+          "flagged": 0.019230769230769273
+        },
+        "scoliosis": {
+          "n": 944,
+          "auroc": 0.8358920440172022,
+          "flagged": 0.02754237288135597
+        },
+        "gynecomastia": {
+          "n": 117,
+          "auroc": 0.8365437768422843,
+          "flagged": 0.017094017094017144
+        },
+        "nipple shadow": {
+          "n": 149,
+          "auroc": 0.8374403152025109,
+          "flagged": 0.02684563758389258
+        },
+        "diaphragmatic eventration": {
+          "n": 163,
+          "auroc": 0.8430088819705155,
+          "flagged": 0.0
+        },
+        "osteosynthesis material": {
+          "n": 89,
+          "auroc": 0.8433674325004192,
+          "flagged": 0.022471910112359605
+        },
+        "air trapping": {
+          "n": 594,
+          "auroc": 0.846947920331005,
+          "flagged": 0.030303030303030276
+        },
+        "flattened diaphragm": {
+          "n": 82,
+          "auroc": 0.8674159689358087,
+          "flagged": 0.012195121951219523
+        },
+        "mammary prosthesis": {
+          "n": 72,
+          "auroc": 0.8877487562189055,
+          "flagged": 0.01388888888888884
+        },
+        "No Finding": {
+          "n": 4627,
+          "auroc": 0.9231662091530677,
+          "flagged": 0.0028095958504430474
+        }
+      },
+      "run": "vindr_from_multi4_rad_dino_448",
+      "auroc_paired_bootstrap_ci95": [
+        0.8061520169102834,
+        0.8522347656309137
+      ],
+      "auroc_vs_no_finding_only": 0.9231662091530677,
+      "local_calibration": [
+        {
+          "n_local": 200,
+          "repeats": 197,
+          "skipped": 3,
+          "target_sensitivity": 0.9,
+          "local_positives": {
+            "median": 6.0,
+            "p2_5": 2.0,
+            "p97_5": 11.0
+          },
+          "sens_before": {
+            "median": 0.413265306122449,
+            "p2_5": 0.40609137055837563,
+            "p97_5": 0.41878172588832485
+          },
+          "spec_before": {
+            "median": 0.9541195476575122,
+            "p2_5": 0.9537291251831536,
+            "p97_5": 0.9545979655550114
+          },
+          "ece_before": {
+            "median": 0.0487599299045789,
+            "p2_5": 0.04837002911628522,
+            "p97_5": 0.04910483431155839
+          },
+          "sens_after": {
+            "median": 0.8992443324937027,
+            "p2_5": 0.4686143216080402,
+            "p97_5": 0.9974943609022556
+          },
+          "spec_after": {
+            "median": 0.45751211631663974,
+            "p2_5": 0.085462907840289,
+            "p97_5": 0.9414436013788042
+          },
+          "ece_after": {
+            "median": 0.011439878466702537,
+            "p2_5": 0.003760821694455204,
+            "p97_5": 0.02673515130198998
+          },
+          "share_reaching_target": 0.49746192893401014
+        },
+        {
+          "n_local": 500,
+          "repeats": 200,
+          "skipped": 0,
+          "target_sensitivity": 0.9,
+          "local_positives": {
+            "median": 15.0,
+            "p2_5": 8.975000000000001,
+            "p97_5": 23.025000000000006
+          },
+          "sens_before": {
+            "median": 0.412987012987013,
+            "p2_5": 0.40364466179305913,
+            "p97_5": 0.42328282828282826
+          },
+          "spec_before": {
+            "median": 0.954079099784875,
+            "p2_5": 0.953368582216003,
+            "p97_5": 0.9550089023785411
+          },
+          "ece_before": {
+            "median": 0.048783095533752804,
+            "p2_5": 0.048066176630458694,
+            "p97_5": 0.04942508748284727
+          },
+          "sens_after": {
+            "median": 0.883348220420503,
+            "p2_5": 0.6785094564818216,
+            "p97_5": 0.9922705005115291
+          },
+          "spec_after": {
+            "median": 0.5202185187811429,
+            "p2_5": 0.097761110788259,
+            "p97_5": 0.843725763783572
+          },
+          "ece_after": {
+            "median": 0.007771795060215877,
+            "p2_5": 0.0029357070421151712,
+            "p97_5": 0.01856365138821899
+          },
+          "share_reaching_target": 0.425
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "primary": {
+      "a": "best",
+      "b": "released",
+      "question": "Is the best model better than the released model at a new hospital?",
+      "auroc_difference": 0.05138831846810177,
+      "ci95": [
+        0.03658748277616029,
+        0.06718442108398075
+      ],
+      "verdict": "better"
+    },
+    "raddino_vs_convnext": {
+      "a": "raddino_448",
+      "b": "convnext_4site",
+      "question": "Does RAD-DINO's advantage over ConvNeXt hold at a new hospital?",
+      "auroc_difference": 0.038993635291017514,
+      "ci95": [
+        0.024142058885380575,
+        0.05524906873705835
+      ],
+      "verdict": "better"
+    },
+    "pediatric_adaptation": {
+      "a": "best",
+      "b": "raddino_448",
+      "question": "Does the adaptation to a children's hospital hurt adults?",
+      "auroc_difference": -0.0033425998684801783,
+      "ci95": [
+        -0.00490999295263955,
+        -0.0018623974490068675
+      ],
+      "verdict": "worse"
+    },
+    "raddino_vs_released": {
+      "a": "raddino_448",
+      "b": "released",
+      "question": "(Used only by rule R2) Is RAD-DINO 448 better than the released model?",
+      "auroc_difference": 0.054730918336581946,
+      "ci95": [
+        0.039920776237760275,
+        0.07109449120951832
+      ],
+      "verdict": "better"
+    },
+    "convnext_4site_vs_released": {
+      "a": "convnext_4site",
+      "b": "released",
+      "question": "(Descriptive; neither model saw PadChest in any form) Do the two added hospitals help at a new hospital?",
+      "auroc_difference": 0.015737283045564432,
+      "ci95": [
+        0.00415326676478966,
+        0.0263655465782036
+      ],
+      "verdict": "better"
+    }
+  },
+  "decisions": [
+    {
+      "rule": "R2",
+      "finding": "The VinDr-PCXR adaptation makes the model worse on adults at a new hospital.",
+      "action": "For new adult hospitals recommend multi4_rad_dino_448; use the VinDr-adapted model only for pediatric hospitals."
+    }
+  ]
+}

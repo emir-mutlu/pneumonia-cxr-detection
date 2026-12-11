@@ -120,11 +120,11 @@ and fixes each of those weaknesses:
 
 | Common shortcut | What this project does instead |
 |---|---|
-| One dataset, one hospital | **Two independent training sources**: 5,856 pediatric X-rays (Guangzhou, China) and 29,684 adult X-rays (NIH, USA), plus **two hospitals used only for testing**: 1,397 pediatric X-rays (Vietnam) and 1,615 adult X-rays (Stanford, USA) |
+| One dataset, one hospital | **Two independent training sources**: 5,856 pediatric X-rays (Guangzhou, China) and 29,684 adult X-rays (NIH, USA), plus **three hospitals used only for testing**: 1,397 pediatric X-rays (Vietnam), 1,615 adult X-rays (Stanford, USA) and 12,976 adult X-rays (Alicante, Spain; pre-registered and opened once) |
 | Split by image | **Patient-level splits.** Found that RSNA's 29,684 images belong to only **12,233 patients** (75 % of images come from patients with several scans), by joining RSNA's NIH mapping file |
 | 16-image validation set, threshold tuned on test | Patient-level 85/15 re-split for validation; **threshold and calibration chosen on validation only** |
 | Accuracy only | AUROC, AUPRC, sensitivity, specificity, PPV/NPV, F1 with **patient-clustered bootstrap 95 % CIs** |
-| In-distribution test only | **External validation** on the other hospital and age group and on two unseen hospitals (Vietnamese children, Stanford adults); **subgroup analysis** by sex, age, view and X-ray system |
+| In-distribution test only | **External validation** on the other hospital and age group and on three unseen hospitals (Vietnamese children, Stanford adults, Spanish adults), the last one a **pre-registered lock box opened once**; **subgroup analysis** by sex, age, view and X-ray system |
 | Over-confident probabilities | **Temperature scaling**, ECE and reliability diagrams |
 | Hand-picked heatmaps | **Grad-CAM scored against radiologist boxes** (pointing game, energy-in-box vs. random baselines) |
 | Notebook | Installable package, CLI, YAML configs, tests, CI, **ONNX export, FastAPI + Docker (torch-free), clinical web viewer** |
@@ -142,13 +142,16 @@ calibration or threshold choice. Full tables: [reports/results.md](reports/resul
 | RSNA (adult) | 6,133 (2,446) | **0.890** (0.877–0.903) | 0.691 | 0.878 | 83.1 % | 0.068 |
 | VinDr-PCXR (pediatric, Vietnam) † | 1,397 (n/a) | 0.746 (0.702–0.789) | 0.071 | 0.993 | 88.0 % | 0.083 |
 | CheXpert (adult, Stanford) † | 1,615 (1,615) | 0.763 (0.738–0.784) | 0.404 | 0.893 | 70.7 % | 0.095 |
+| PadChest (adult, Spain) † | 12,976 (12,976) | 0.779 (0.755–0.801) | 0.179 | 0.977 | 95.2 % | 0.041 |
 
 One decision threshold (0.576, chosen on validation data) is used for all populations. RSNA is
 harder by construction: 59 % of its negatives are *abnormal X-rays without pneumonia*. Against
-strictly normal adult X-rays the AUROC is 0.984. † VinDr-PCXR and CheXpert are hospitals the
-model never saw in training. VinDr-PCXR's 88 % accuracy only reflects that 88 % of its children
-have no pneumonia. The CheXpert test set is enriched to 38 % pneumonia (2 % in the full
-dataset), which changes accuracy, PPV and NPV but not AUROC, sensitivity or specificity.
+strictly normal adult X-rays the AUROC is 0.984. † VinDr-PCXR, CheXpert and PadChest are
+hospitals the model never saw in training. VinDr-PCXR's 88 % accuracy only reflects that 88 % of
+its children have no pneumonia, and PadChest's 95 % that 97 % of its adults have none. The
+CheXpert test set is enriched to 38 % pneumonia (2 % in the full dataset), which changes accuracy,
+PPV and NPV but not AUROC, sensitivity or specificity. PadChest is the pre-registered test that
+was opened only once (section 7).
 
 ### 1. Domain shift: trained on one hospital, tested on another
 
@@ -361,6 +364,58 @@ VinDr-PCXR removes manufacturer tags, but the DICOM headers still separate its X
   exists yet): collect validation X-rays from *every* machine, report results per machine, and
   check that no machine has an unusual share of positive cases before training on its images.
 
+### 7. One test at a hospital none of the models had seen
+
+Every number above comes from test sets that had been looked at many times: more than ten
+decisions (architecture, input size, which hospitals to add, fine-tuning) were made with them in
+view. Each decision was reasonable on its own, but picking the best-looking of many candidates
+makes the winner's numbers slightly optimistic. The four-hospital models also have no external
+result at all: their test sets come from hospitals they trained on.
+
+So four candidates were frozen (their checkpoints' SHA-256 recorded) and tested **once** on a
+fifth hospital, with the questions, statistics and decision rules written down and committed
+before any of its files were downloaded ([pre-registration](docs/preregistration_padchest.md),
+[README texts written before opening](docs/lockbox_padchest_drafts.md)). The test set is PadChest
+(Hospital San Juan, Alicante, Spain, 2009–2017): 12,976 adults, one frontal X-ray each, 402 with
+pneumonia, labels from the radiologists' reports coded by physicians.
+
+| Model | Trained on | PadChest AUROC (95 % CI) | vs X-rays with no finding | Sensitivity / specificity at its own threshold | ECE |
+|---|---|---|---|---|---|
+| Released (ConvNeXt-T) | Kermany, RSNA | 0.779 (0.755–0.801) | 0.887 | 0.179 / 0.977 | 0.041 |
+| ConvNeXt-T | 4 hospitals | 0.794 (0.771–0.816) | 0.886 | 0.376 / 0.934 | 0.050 |
+| RAD-DINO, 448 px | 4 hospitals | 0.833 (0.811–0.854) | 0.925 | 0.400 / 0.963 | 0.047 |
+| RAD-DINO, 448 px, adapted to VinDr-PCXR ("best") | 4 hospitals, then Vietnamese children | 0.830 (0.808–0.851) | 0.923 | 0.415 / 0.954 | 0.049 |
+
+| Question (paired AUROC difference) | Difference (95 % CI) | Verdict |
+|---|---|---|
+| Best − released: better at a new hospital? | +0.051 [+0.037, +0.067] | better |
+| RAD-DINO − ConvNeXt (same 4 hospitals): does the backbone's advantage hold? | +0.039 [+0.024, +0.055] | better |
+| Best − RAD-DINO: does the children's adaptation hurt adults? | −0.003 [−0.005, −0.002] | worse |
+| 4-hospital ConvNeXt − released (neither saw PadChest in any form) | +0.016 [+0.004, +0.026] | better |
+
+A difference counts only when its 95 % CI excludes zero. With about 400 pneumonia cases the test
+detects a gain of about 0.03 between the best and the released model; a smaller true gain can
+come out as "no detectable difference".
+
+**Caveat, whatever the result:** RAD-DINO's self-supervised pre-training used PadChest's images
+(not its labels), as it used CheXpert's and the NIH images behind RSNA. That may favour the two
+RAD-DINO models here; the ConvNeXt comparison is free of it.
+
+**The adaptation to children hurts adults** (−0.003 AUROC [−0.005, −0.002]). For new adult
+hospitals the recommended model is RAD-DINO 448 trained on the four hospitals
+(`multi4_rad_dino_448`; its weights derive from restricted data and are not published); the
+VinDr-PCXR-adapted model is for children's hospitals only.
+
+At its own threshold each model reaches a sensitivity of 0.18–0.42 at this hospital. With 200 of
+the hospital's own labelled X-rays, the recalibration behind the demo's calibration panel (Platt
+scaling and a local threshold) brings RAD-DINO 448 (the model the decision rules leave in place
+for adult hospitals) to a median sensitivity of 0.90 at a specificity of 0.47 (200 simulated
+samples; middle 95 % of the simulated sensitivities 0.48–1.00, as 200 X-rays hold only about six
+pneumonia cases). Look-alike findings that cause the most false alarms: alveolar pattern,
+consolidation and pulmonary mass (AUROC of pneumonia against X-rays with each finding, for
+RAD-DINO 448: 0.37, 0.41 and 0.46). Full result:
+[reports/lockbox_padchest.md](reports/lockbox_padchest.md).
+
 <details>
 <summary>More figures: ROC curves, confusion matrices, training curves, Grad-CAM examples</summary>
 
@@ -385,16 +440,22 @@ Patient-level, label-stratified splits: Kermany official test set kept, train/va
 RSNA 70/10/20; VinDr-PCXR official test set; CheXpert 70/10/20 of a selection of 8,075
 patients (all 3,079 available pneumonia patients plus 4,996 random others; only those 27 GB are
 downloaded, not the 471 GB archive). VinDr-PCXR and CheXpert are external tests for the released
-model; only the unreleased 3- and 4-site experiments train on their training splits. Details,
-split tables, data-quality findings and required citations: [docs/DATASETS.md](docs/DATASETS.md).
+model; only the unreleased 3- and 4-site experiments train on their training splits. PadChest
+(Hospital San Juan, Alicante, Spain; 12,976 adults, one frontal X-ray each, 402 with pneumonia,
+labels coded by physicians from the reports; PadChest Research Use Agreement, never
+redistributed) is the lock box of section 7 and is used for nothing else. Details, split tables,
+data-quality findings and required citations: [docs/DATASETS.md](docs/DATASETS.md).
 
 ## Method
 
 * **Models**: a small CNN trained from scratch (the original 2020 idea), ResNet-50 and
   ConvNeXt-Tiny with ImageNet pre-training ([timm](https://github.com/huggingface/pytorch-image-models)),
   and DenseNet-121 pre-trained on chest X-rays (CheXpert weights from
-  [TorchXRayVision](https://github.com/mlmed/torchxrayvision)). Input normalisation lives inside
-  the model, so every model, the ONNX graph and the API take the same `[0, 1]` grayscale tensor.
+  [TorchXRayVision](https://github.com/mlmed/torchxrayvision)); for section 7 also RAD-DINO, a
+  vision transformer pre-trained without labels on chest X-rays
+  ([microsoft/rad-dino](https://huggingface.co/microsoft/rad-dino)), at 448 px. Input
+  normalisation lives inside the model, so every model, the ONNX graph and the API take the
+  same `[0, 1]` grayscale tensor.
 * **Training**: AdamW, linear warm-up + cosine decay, bf16 autocast, gradient clipping,
   anatomically plausible augmentation (no horizontal flips), early stopping on validation AUROC.
   With several sources the selection metric is the *mean of per-source* AUROCs, so the model is
@@ -556,11 +617,14 @@ prepared hospitals; its docstring lists the predictions it needs first.
 ## Limitations
 
 * Two training sources are a narrow view of real-world variation (scanners, protocols,
-  populations). The two unseen hospitals show the cost: AUROC 0.746 on Vietnamese children and
-  0.763 on Stanford adults, with thresholds that do not transfer (sensitivity 0.07 and 0.40).
-  Local training data and a per-site threshold recover much of it (0.833 in Vietnam, 0.842 at
-  Stanford), and local recalibration restores the target sensitivity at both, which is the
-  argument for validating and tuning at every new site.
+  populations). The unseen hospitals show the cost: AUROC 0.746 on Vietnamese children, 0.763 on
+  Stanford adults and 0.779 on Spanish adults, with thresholds that do not transfer (sensitivity
+  0.07, 0.40 and 0.18). Local training data and a per-site threshold recover much of it (0.833 in
+  Vietnam, 0.842 at Stanford), and local recalibration restores the target sensitivity at both,
+  which is the argument for validating and tuning at every new site. In Spain, 500 local X-rays
+  bring the released model to a median sensitivity of 0.88 (target 0.90) at a specificity of 0.41.
+* PadChest labels were coded by physicians from the radiology reports, not read from the images,
+  and RAD-DINO's pre-training saw PadChest's images (not its labels).
 * VinDr-PCXR has no patient identifiers, so its CIs are image-level, and each image was read by
   one radiologist.
 * CheXpert labels were extracted from radiology reports by an automatic labeller (CheXbert), not
@@ -578,8 +642,9 @@ Kermany et al., Cell 2018 and Mendeley Data V2 (CC BY 4.0); NIH Clinical Center 
 (Wang et al., CVPR 2017); RSNA-STR Pneumonia Detection Challenge annotations (Shih et al.,
 Radiology: AI 2019); VinDr-PCXR (Pham, Tran & Nguyen, PhysioNet 2022) and PhysioNet; CheXpert
 (Irvin et al., AAAI 2019), CheXpert Plus (Chambon et al., 2024) and the CheXbert labeller (Smit
-et al., EMNLP 2020), via Stanford AIMI; TorchXRayVision (Cohen et al., MIDL 2022). Full
-references in [docs/DATASETS.md](docs/DATASETS.md).
+et al., EMNLP 2020), via Stanford AIMI; PadChest (Bustos et al., Medical Image Analysis 2020),
+via BIMCV; TorchXRayVision (Cohen et al., MIDL 2022); RAD-DINO (Pérez-García et al., Nature
+Machine Intelligence 2025). Full references in [docs/DATASETS.md](docs/DATASETS.md).
 
 ## License
 

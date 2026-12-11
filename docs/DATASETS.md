@@ -138,7 +138,7 @@ pleural effusion or atelectasis): one random such frontal image each, 34.9 GB mo
 validation and test stay as above, and only configs with `hard_negatives: true` use them
 (`configs/physionet/multi4_hardneg_*.yaml`; both results are negative, see the README).
 
-## Hold-out: PadChest (pre-registered, not yet opened)
+## Hold-out: PadChest (pre-registered, opened once)
 
 | | PadChest (BIMCV), a pre-registered subset |
 |---|---|
@@ -153,7 +153,11 @@ validation and test stay as above, and only configs with `hard_negatives: true` 
 This is the project's lock box: a test set opened once, by
 `pneumo lockbox configs/lockbox/padchest.yaml`, for four frozen models, with the selection
 rules, questions and decision rules fixed before any file was downloaded. The full plan is in
-[preregistration_padchest.md](preregistration_padchest.md). It is listed in
+[preregistration_padchest.md](preregistration_padchest.md). The rule chose archives 0, 3, 5, 7, 9,
+11, 12 and 54 (183 GB): 12,976 patients, 402 with pneumonia, 4,627 with no finding and 7,947 with
+another finding, none unreadable. It was opened on 10 December 2026 at 23:48 UTC; the result is in
+[reports/lockbox_padchest.md](../reports/lockbox_padchest.md) and section 7 of the
+[README](../README.md). It is listed in
 `paths.HOLDOUT_SOURCES`: training configs that name it are refused, and `pneumo evaluate` does
 not score it. RAD-DINO saw PadChest images (without labels) in its pre-training, so evaluation
 marks them as seen in pre-training for RAD-DINO models. With the link BIMCV gives after the
@@ -231,5 +235,12 @@ the API use exactly the same input.
   X-ray Dataset with Text Radiology Reports, Patient Demographics and Additional Image Formats.*
   arXiv:2405.19538 — and, for the labels, Smit A. et al. (2020). *CheXbert: Combining Automatic
   Labelers and Expert Annotations for Accurate Radiology Report Labeling Using BERT.* EMNLP.
+* Bustos A., Pertusa A., Salinas J.-M., de la Iglesia-Vayá M. (2020). *PadChest: A large chest
+  x-ray image dataset with multi-label annotated reports.* Medical Image Analysis 66, 101797.
+  doi:10.1016/j.media.2020.101797 — data from BIMCV (Medical Imaging Databank of the Valencia
+  Region), used under the PadChest Research Use Agreement.
 * Chest X-ray pre-trained weights: Cohen J. P. et al. (2022). *TorchXRayVision: A library of
   chest X-ray datasets and models.* MIDL. CheXpert weights: Irvin J. et al. (2019). AAAI.
+* RAD-DINO weights: Pérez-García F., Sharma H., Bond-Taylor S. et al. (2025). *Exploring scalable
+  medical image encoders beyond text supervision.* Nature Machine Intelligence 7, 119–130.
+  doi:10.1038/s42256-024-00965-w — [microsoft/rad-dino](https://huggingface.co/microsoft/rad-dino).

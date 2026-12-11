@@ -25,13 +25,16 @@ Also published on Hugging Face as [emir-mutlu/pneumonia-cxr-convnext](https://hu
 | RSNA, adult | 6,133 (2,446) | 0.890 (0.877–0.903) | 0.691 | 0.878 | 0.656 | 0.894 | 0.068 |
 | VinDr-PCXR, pediatric, Vietnam (external) | 1,397 (n/a) | 0.746 (0.702–0.789) | 0.071 | 0.993 | 0.571 | 0.885 | 0.083 |
 | CheXpert, adult, Stanford (external) | 1,615 (1,615) | 0.763 (0.738–0.784) | 0.404 | 0.893 | 0.699 | 0.708 | 0.095 |
+| PadChest, adult, Spain (external, pre-registered, opened once) | 12,976 (12,976) | 0.779 (0.755–0.801) | 0.179 | 0.977 | 0.199 | 0.974 | 0.041 |
 
-The last two rows are hospitals the model never saw. In Vietnam it finds only 7 % of pneumonia
+The last three rows are hospitals the model never saw. In Vietnam it finds only 7 % of pneumonia
 cases at the stored threshold, and reaching 80 % sensitivity would need a threshold of 0.012
 (specificity 0.50). At Stanford it finds 40 %; that test set is enriched to 38 % pneumonia (2 %
-in the full dataset), which changes PPV and NPV but not the other columns. CIs are
-patient-clustered bootstrap intervals (1,000 resamples; image-level for VinDr-PCXR, which has no
-patient ids).
+in the full dataset), which changes PPV and NPV but not the other columns. In Spain (3.1 %
+pneumonia) it finds 18 %. The PadChest test was fixed in advance and run once
+([pre-registration](docs/preregistration_padchest.md), [result](reports/lockbox_padchest.md)).
+CIs are patient-clustered bootstrap intervals (1,000 resamples, 2,000 for PadChest; image-level
+for VinDr-PCXR, which has no patient ids).
 
 Two variants add each external hospital's own training data and use a threshold per site. They
 are not released, because their weights derive from restricted data (PhysioNet, Stanford); see
@@ -77,7 +80,8 @@ Challenge 2018 (NIH Clinical Center, USA; adults). Patient-level splits; see
   (VinDr-PCXR, Vietnamese children, median age 1 year) this model reaches AUROC 0.746, and only
   0.681 for infants under one year. On a fourth (CheXpert, Stanford adults, median age 62) it
   reaches 0.763, and 0.935 against X-rays with no finding: other lung findings such as edema or
-  effusion are the hard negatives.
+  effusion are the hard negatives. On a fifth (PadChest, Spanish adults, median age 63, tested
+  once under a pre-registered plan) it reaches 0.779, and 0.887 against X-rays with no finding.
 * **Threshold transfer**: a threshold tuned on one hospital can give very different sensitivity
   / specificity on another (see the external results in `reports/results.md`). Any new site
   needs local validation and its own operating point: `pneumo calibrate` measures the model on a
@@ -86,7 +90,8 @@ Challenge 2018 (NIH Clinical Center, USA; adults). Patient-level splits; see
   same steps in the browser ("Your hospital"), without installing anything or uploading an
   image. A profile records the model it was fitted on and is refused by any other model.
   Simulated at both unseen hospitals, 500 local X-rays bring sensitivity back to about 90 %, at
-  a specificity of about 0.30 (Vietnam) and 0.38 (Stanford).
+  a specificity of about 0.30 (Vietnam) and 0.38 (Stanford). In the PadChest test the same
+  simulation gives a median sensitivity of 0.88 at a specificity of 0.41.
   It does not replace a clinical study.
 * **Label definitions differ** between sources (clinical pneumonia vs. radiographic lung
   opacity) and contain reader noise.

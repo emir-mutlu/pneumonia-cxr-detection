@@ -3,7 +3,10 @@
 **Registered:** 10 December 2026, before any PadChest file was downloaded. Access was granted that
 day through the BIMCV request form; only the list of file names and sizes on the download server
 had been seen. No image, label or prediction of this test set had been seen.
-**Status:** not opened.
+**Status:** opened once, on 10 December 2026 at 23:48 UTC (commit 1dc4122). Result:
+[reports/lockbox_padchest.md](../reports/lockbox_padchest.md); rule R2 fired. The README text is
+section 7 of the [README](../README.md), filled in from
+[lockbox_padchest_drafts.md](lockbox_padchest_drafts.md).
 **Machine-readable plan:** [`configs/lockbox/padchest.yaml`](../configs/lockbox/padchest.yaml),
 run by `pneumo lockbox` ([`src/pneumonia_cxr/lockbox.py`](../src/pneumonia_cxr/lockbox.py)); the
 selection rules are code in [`src/pneumonia_cxr/data/padchest.py`](../src/pneumonia_cxr/data/padchest.py).
