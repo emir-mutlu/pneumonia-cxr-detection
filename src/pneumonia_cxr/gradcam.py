@@ -93,7 +93,8 @@ class ClosedFormGradCAM(nn.Module):
 
     Because it needs no backward pass, the module exports to ONNX and runs anywhere ONNX
     Runtime does, including in a web browser. It matches :class:`GradCAM` to float precision.
-    Supported backbones: timm ConvNeXt and timm ResNet-style models.
+    Supported backbones: timm ConvNeXt, timm ResNet-style models and RAD-DINO (its head pools the
+    patch tokens, so the map is on the patch grid).
     """
 
     def __init__(self, model: PneumoniaNet, temperature: float = 1.0):

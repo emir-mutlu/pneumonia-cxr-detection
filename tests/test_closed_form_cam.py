@@ -22,6 +22,21 @@ def test_closed_form_matches_autograd(arch):
     assert cam.shape == (3, 64, 64)
 
 
+def test_closed_form_matches_autograd_for_rad_dino():
+    """RAD-DINO's head (mean of the patch tokens -> LayerNorm -> linear) has the same closed form."""
+    torch.manual_seed(0)
+    model = build_model("rad_dino", pretrained=False, img_size=56).eval()  # 4 x 4 patches of 14 px
+    torch.nn.init.normal_(model.backbone.head.norm.weight, 1.0, 0.2)  # a non-trivial LayerNorm
+    x = torch.rand(2, 1, 56, 56)
+    with torch.no_grad():
+        prob, cam = ClosedFormGradCAM(model, temperature=0.9)(x)
+    with GradCAM(model) as gc:
+        ref_cam, logit = gc(x)
+    assert torch.allclose(prob, torch.sigmoid(logit / 0.9), atol=1e-5)
+    assert torch.allclose(cam, ref_cam, atol=1e-4)
+    assert cam.shape == (2, 56, 56)
+
+
 def test_unsupported_backbone_is_rejected():
     with pytest.raises(ValueError):
         ClosedFormGradCAM(build_model("simple_cnn", pretrained=False))
