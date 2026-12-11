@@ -109,6 +109,10 @@ MAX_SKIP_FRACTION = 0.01
 # Label-free decoder check: images the providers inverted from MONOCHROME1 and images stored as
 # MONOCHROME2 should look alike on average once decoded.
 MAX_POLARITY_GAP = 0.15
+# Descriptive subgroup, added after decoder check 2 and before opening: Fujifilm and Konica Minolta
+# store the plate's unexposed area as black, so a small child can sit inside a large black field.
+BLACK_LEVEL = 8  # a cached pixel at most this (of 255) counts as black
+LARGE_BLACK_AREA = 0.4  # "large" when more than this share of the cached image is black
 # For download estimates only: the dataset card's total size over the pixels of all its images.
 DATASET_BYTES = 1.80e12
 CHUNK_ROWS = 20000
@@ -459,6 +463,14 @@ def to_display(pixels: np.ndarray, center: float, width: float) -> Image.Image:
     return to_uint8_gray(x)
 
 
+def black_area(images: np.ndarray, chunk: int = 1024) -> np.ndarray:
+    """``"large"`` where more than 40 % of a cached image is black, else ``"small"`` (label-free)."""
+    share = np.zeros(len(images))
+    for i in range(0, len(images), chunk):
+        share[i : i + chunk] = (images[i : i + chunk] <= BLACK_LEVEL).mean(axis=(1, 2))
+    return np.where(share > LARGE_BLACK_AREA, "large", "small")
+
+
 def _decode_file(task: tuple) -> tuple[np.ndarray | None, tuple[int, int], str]:
     path, center, width, size, decoder = task
     try:
@@ -546,13 +558,14 @@ def prepare_fora(
         )
 
     meta["orig_h"], meta["orig_w"] = orig[:, 0], orig[:, 1]
+    meta["black_area"] = black_area(images)
     meta["idx"] = np.arange(len(meta))
     meta["source"] = SOURCE
     meta["split"] = "test"  # test only: there is deliberately no train or val split
     cols = [
         "idx", "source", "image_id", "patient_id", "study_id", "label", "fora_class", "age_group", "age", "sex",
-        "view", "anatomy", "processing_state", "modality", "manufacturer", "inverted", "batch_id", "archive",
-        "official_split", "sampling_weight", "orig_w", "orig_h", "split",
+        "view", "anatomy", "processing_state", "modality", "manufacturer", "inverted", "black_area", "batch_id",
+        "archive", "official_split", "sampling_weight", "orig_w", "orig_h", "split",
     ]  # fmt: skip
     meta = meta[cols]
     np.save(images_path(SOURCE, out_dir), images)
@@ -600,6 +613,6 @@ def summarise(meta: pd.DataFrame) -> dict:
         out["groups"][g] = totals[g] | {
             "age_years_median": float(df["age"].median()),
             **{col: counts(df, col) for col in ("sex", "view", "anatomy", "processing_state", "modality",
-                                                "manufacturer", "inverted")},
+                                                "manufacturer", "inverted", "black_area") if col in df},
         }  # fmt: skip
     return out

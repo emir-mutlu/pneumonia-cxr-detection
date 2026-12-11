@@ -17,6 +17,7 @@ from pneumonia_cxr.data.fora import (
     EXCLUDED,
     NO_FINDING,
     PNEUMONIA,
+    black_area,
     decode_jls,
     fetch_images,
     finding_flags,
@@ -142,6 +143,15 @@ def test_to_display_applies_the_window_then_min_max():
     assert plain.tolist() == [[0, 64, 128, 191, 255]]
 
 
+def test_black_area_marks_images_mostly_black():
+    images = np.full((3, 10, 10), 200, dtype=np.uint8)
+    images[0, :5] = 0  # half black
+    images[1, :4] = 8  # exactly 40 % black: not more than the limit
+    images[2, :3] = 9  # not black at all
+    assert black_area(images, chunk=2).tolist() == ["large", "small", "small"]
+    assert black_area(images[:0]).tolist() == []
+
+
 def _npy(pixels: np.ndarray) -> bytes:
     buf = io.BytesIO()
     np.save(buf, pixels.astype(np.uint16))
@@ -214,8 +224,10 @@ def test_prepare_decodes_checks_and_stops(tmp_path):
     assert json.loads((out / "fora_summary.json").read_text())["status"] == "incomplete"
 
     test, _ = select_test_set(raw, negatives=6, minimum=1)
-    lost = test["image_id"].iloc[0]
-    blobs = _archives(test, leave_out={lost})
+    lost, small_child = test["image_id"].iloc[0], test["image_id"].iloc[1]
+    in_black_field = np.zeros((30, 20), dtype=np.uint16)
+    in_black_field[:6] = 4000  # four fifths of the image black after decoding
+    blobs = _archives(test, pixels={small_child: in_black_field}, leave_out={lost})
     fetch_images(raw, workers=1, negatives=6, minimum=1,
                  open_archive=lambda a: RemoteZip(_LocalFetch(blobs[a]), len(blobs[a])))  # fmt: skip
     with pytest.raises(RuntimeError, match="could not be read"):  # 1 of 20 missing is above 1 %
@@ -228,6 +240,9 @@ def test_prepare_decodes_checks_and_stops(tmp_path):
     done = json.loads((out / "fora_summary.json").read_text())
     assert done["status"] == "complete" and done["skipped_unreadable"]["errors"] == {"MissingFromArchive": 1}
     assert set(done["groups"]) == {"children", "adults"} and (out / "fora_contact_sheet.png").exists()
+    saved = pd.read_csv(out / "fora_meta.csv").set_index("image_id")["black_area"]
+    assert saved[small_child] == "large" and (saved.drop(small_child) == "small").all()
+    assert sum(g["black_area"].get("large", 0) for g in done["groups"].values()) == 1
 
 
 def test_polarity_check_stops_preparation(tmp_path):
@@ -256,6 +271,21 @@ def test_finding_flags(tmp_path):
     assert flags[DENIED_FLAG].tolist() == [1, 0, 0, 0]
     assert not set(PNEUMONIA) & set(flags) and NO_FINDING not in flags and "split" not in flags
     assert finding_flags(["s01a"], tmp_path / "nowhere") is None
+
+
+def test_fora_subgroups_include_black_area():
+    from pneumonia_cxr.evaluate import fora_subgroup_metrics  # imports torch
+
+    n = 80
+    df = pd.DataFrame(
+        {"label": np.tile([1, 0], n // 2), "prob": np.random.default_rng(0).random(n), "sex": "F", "age": 3.0,
+         "manufacturer": "SIEMENS", "age_group": "children", "view": "PA", "anatomy": "chest", "modality": "CR",
+         "processing_state": "ORIGINAL", "fora_class": np.tile(["pneumonia", "no_finding"], n // 2),
+         "black_area": np.repeat(["large", "small"], n // 2)}
+    )  # fmt: skip
+    sub = fora_subgroup_metrics(df, threshold=0.5)
+    assert sub["black_area=large"]["n"] == sub["black_area=small"]["n"] == n // 2
+    assert sub["black_area=large"]["n_positive"] == n // 4
 
 
 def test_fora_is_a_hold_out():

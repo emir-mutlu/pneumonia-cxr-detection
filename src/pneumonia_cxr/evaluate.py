@@ -118,8 +118,9 @@ def vindr_subgroup_metrics(
 
 def fora_subgroup_metrics(df: pd.DataFrame, threshold: float) -> dict[str, dict]:
     """FORA: sex, age band, scanner manufacturer, age group, view (PA / AP / frontal of unknown
-    projection), anatomy (chest / chest-abdomen), modality (CR / DX) and processing state."""
-    extra = ("age_group", "view", "anatomy", "modality", "processing_state")
+    projection), anatomy (chest / chest-abdomen), modality (CR / DX), processing state and black area
+    (large: more than 40 % of the cached image black; added before opening, descriptive only)."""
+    extra = ("age_group", "view", "anatomy", "modality", "processing_state", "black_area")
     return vindr_subgroup_metrics(df, threshold, age_group=_fora_age_band, class_column="fora_class", extra=extra)
 
 

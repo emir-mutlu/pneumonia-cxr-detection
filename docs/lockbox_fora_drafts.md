@@ -118,13 +118,26 @@ scaling and a local threshold, as in the demo's calibration panel) brings {FINAL
 sensitivity of {SENS_AFTER_200_c} for children and {SENS_AFTER_200_a} for adults, at a specificity
 of {SPEC_AFTER_200_c} and {SPEC_AFTER_200_a} (200 simulated samples, drawn from the case-control
 test set, so they hold more pneumonia cases than a random sample of the hospital's X-rays would).
-Look-alike findings that cause the most false alarms: {TOP_LOOKALIKES}. Full result:
+Look-alike findings that cause the most false alarms: {TOP_LOOKALIKES}. In children's X-rays
+where more than 40 % of the image is black (a small child inside the plate's large unexposed area,
+which two of the hospital's four machine makes store as black; {BLACK_c} of children's X-rays,
+against at most 0.6 % in any training source), {FINAL_MODEL}'s AUROC is {AUROC_BLACK_LARGE_c},
+against {AUROC_BLACK_SMALL_c} for the other children's X-rays. Full result:
 [reports/lockbox_fora.md](reports/lockbox_fora.md).
 
 `{FINAL_MODEL}` is the public-data RAD-DINO 448 if F1 fired, otherwise the released model.
 `{TOP_LOOKALIKES}` is ranked by the pre-registered measure, the AUROC of pneumonia against the
 X-rays carrying each other finding (at least 50 such X-rays in the group), for `{FINAL_MODEL}`,
 per group.
+
+`{AUROC_BLACK_LARGE_c}` and `{AUROC_BLACK_SMALL_c}` are the children's subgroups
+`black_area=large` and `black_area=small` in `reports/lockbox_fora.json`, for `{FINAL_MODEL}`;
+`{BLACK_c}` is the share of children's images marked large in `data/processed/fora_summary.json`.
+If either subgroup has fewer than 10 positives or 10 negatives, the sentence reads instead:
+"Children's X-rays where more than 40 % of the image is black ({BLACK_c} of children's X-rays,
+against at most 0.6 % in any training source) hold too few X-rays with pneumonia, or too few
+without, to measure the model on them separately." (Added on 11 December 2026 after decoder check
+2, before opening; see the pre-registration's Deviations.)
 
 ---
 

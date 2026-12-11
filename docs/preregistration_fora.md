@@ -233,7 +233,9 @@ can. `pneumo prepare fora` reads the labels only to select and store them; no mo
 
 ## Deviations
 
-None so far. Notes written before opening:
+One, made before opening and without labels or model outputs: the descriptive subgroup *black
+area*, added after decoder check 2 (last note below). No decision depends on it. Notes written
+before opening:
 
 * **Selection**, 11 December 2026, before any image was fetched (`pneumo fora-select`, tables
   only): 8,797 patients, one image each. Children 4,458: 458 with pneumonia, 1,288 with no finding,
@@ -257,4 +259,25 @@ None so far. Notes written before opening:
   about 1 − 0.43 = 0.57, a gap of about 0.09, still under the limit. So check 2 is the polarity
   check that counts. As an extra, label-free check (no rule changes), a second sheet shows 24
   random Fujifilm images only (`data/processed/fora_contact_sheet_inverted.png`).
-* Check 2, the contact sheets: waiting for the account owner.
+* **Decoder check 2 passed**, 11 December 2026: the account owner looked locally at the first sheet
+  (24 random test images) and found every image upright and frontal, with bone bright. They flagged
+  one child's image as tilted. That is positioning, not decoding: its decoded size equals the
+  metadata, and the lower edge of its exposed area is a straight line tilted by about 3.5° (the
+  child and the X-ray field lay at a slight angle to the plate), which no decoder produces. A
+  label-free measurement of all 48 tiles of both sheets found the spine brighter than the lung
+  fields in every one. Over the whole test set this crude check (a central strip of the cached
+  image against two side strips) holds for 99.4 % of Siemens, 99.9 % of Philips, 97.9 % of
+  Fujifilm and 95.1 % of Konica Minolta images (VinDr-PCXR test set 99.6 %, RSNA 96.9 %).
+* **Black area**, seen on both sheets: Fujifilm and Konica Minolta store the plate's unexposed area
+  as black, so a small child can sit inside a large black field. More than 40 % of the cached image
+  is black (at most 8 of 255) in 682 of the 4,458 children's images (15.3 %) and 7 of the 4,339
+  adults' (0.2 %); by machine, over both groups, Fujifilm 33 % (498 of 1,492), Konica Minolta 49 %
+  (110 of 226), Philips and Siemens 1 %. In random samples of 3,000 training images of each training
+  source the share is at most 0.6 % (Kermany 0 %, RSNA 0.6 %, CheXpert 0 %, VinDr-PCXR 0.3 %), so
+  the models have hardly seen such images. The images are kept as stored: nothing is cropped or
+  left out, because the test measures the models on this hospital's images as they come. With the
+  account owner's agreement, `pneumo prepare fora` now marks each image's black area as *large*
+  (more than 40 % black) or *small* (`data.fora.black_area`; preparation was run again, all else
+  unchanged: 8,797 images, none unreadable, polarity gap 0.05), `fora_subgroup_metrics` reports
+  the two as a subgroup like the others (at least 10 positives and 10 negatives), and the README
+  drafts gained one descriptive sentence about it. No decision depends on it.
