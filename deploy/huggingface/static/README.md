@@ -45,6 +45,8 @@ Upload a PNG or JPEG image, or pick one of the sample studies, to get:
 | VinDr-PCXR, pediatric (Vietnam), never seen in training | 0.746 (0.702–0.789) | 0.071 | 0.993 |
 | CheXpert, adult (Stanford), never seen in training | 0.763 (0.738–0.784) | 0.404 | 0.893 |
 | PadChest, adult (Spain), never seen in training, pre-registered and tested once | 0.779 (0.755–0.801) | 0.179 | 0.977 |
+| FORA, pediatric (Turkey), never seen in training, pre-registered and tested once | 0.829 (0.810–0.848) | 0.341 | 0.944 |
+| FORA, adult (Turkey), never seen in training, pre-registered and tested once | 0.941 (0.927–0.954) | 0.496 | 0.983 |
 
 At hospitals it never saw, the AUROC drops and the threshold misses most pneumonia cases: any
 new site needs its own validation and threshold (**Your hospital** above, or `pneumo calibrate`

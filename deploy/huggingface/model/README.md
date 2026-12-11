@@ -73,11 +73,16 @@ combined, with patient-level splits:
 | VinDr-PCXR, pediatric, Vietnam (never seen in training) | 1,397 (n/a) | 0.746 (0.702–0.789) | 0.071 | 0.993 | 0.083 |
 | CheXpert, adult, Stanford (never seen in training) | 1,615 (1,615) | 0.763 (0.738–0.784) | 0.404 | 0.893 | 0.095 |
 | PadChest, adult, Spain (never seen in training; pre-registered, tested once) | 12,976 (12,976) | 0.779 (0.755–0.801) | 0.179 | 0.977 | 0.041 |
+| FORA, pediatric, Turkey (never seen in training; pre-registered, tested once) | 4,458 (4,458) | 0.829 (0.810–0.848) | 0.341 | 0.944 | 0.051 |
+| FORA, adult, Turkey (never seen in training; pre-registered, tested once) | 4,339 (4,339) | 0.941 (0.927–0.954) | 0.496 | 0.983 | 0.012 |
 
 CIs come from a patient-clustered bootstrap (image-level for VinDr-PCXR, which has no patient
 ids). The CheXpert test set is enriched to 38 % pneumonia. The PadChest test (3.1 % pneumonia)
 was fixed in advance and run once, together with three research models; see section 7 of the
-GitHub README. Grad-CAM peaks fall inside
+GitHub README. The FORA test (Istanbul Medipol University hospitals; every patient whose report
+named pneumonia and 4,000 others per age group, so 10 % and 8 % pneumonia) was also fixed in
+advance and run once, with four research models; see section 9. There a RAD-DINO 448 trained on
+the same public data, not released, had a higher AUROC for both age groups (+0.076 and +0.026). Grad-CAM peaks fall inside
 radiologist boxes for 76.5 % of RSNA test pneumonia images (random point: 12.4 %).
 
 ### Research variant (not released)
@@ -108,4 +113,5 @@ Kermany et al., Cell 2018 (doi:10.17632/rscbjbr9sj.2); Wang et al., ChestX-ray8,
 Shih et al., Radiology: AI 2019 (doi:10.1148/ryai.2019180041); Liu et al., ConvNeXt, CVPR 2022.
 External test sets: Pham, Tran & Nguyen, VinDr-PCXR, PhysioNet 2022 (doi:10.13026/k8qc-na36);
 Irvin et al., CheXpert, AAAI 2019, with CheXpert Plus (Chambon et al., 2024); Bustos et al.,
-PadChest, Medical Image Analysis 2020 (doi:10.1016/j.media.2020.101797).
+PadChest, Medical Image Analysis 2020 (doi:10.1016/j.media.2020.101797); Er et al., FORA, arXiv
+2026 (arXiv:2611.32823).
