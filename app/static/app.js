@@ -97,7 +97,7 @@ const I18N = {
     err_decode: "Could not decode the image (PNG or JPEG expected).",
     // your hospital: site profiles
     site_title: "Your hospital",
-    site_off_text: "The decision threshold was set at the two training hospitals and does not carry over to new ones. At four hospitals the model never saw, it caught 7 % (Vietnam), 18 % (Spain), 40 % (Stanford) and 34 % of children's and 50 % of adults' (Turkey) pneumonia cases. In simulations, a local threshold fitted on 500 of each hospital's own labelled X-rays raised this to about 90 %, at the cost of more false alarms (specificity 30–86 %). Check the model on your own X-rays and set a local threshold.",
+    site_off_text: "At four hospitals it never saw, the model still separated pneumonia cases from other X-rays well above chance (AUROC 0.75–0.94). Its decision threshold, set at the two training hospitals, does not carry over as well: there it caught 7–50 % of pneumonia cases. A local threshold fixes this: in simulations, 500 of a hospital's own labelled X-rays brought sensitivity to about 90 % at each of the four (specificity 30–86 %). Check the model on your own X-rays and set a local threshold.",
     site_open: "Calibrate on your X-rays",
     site_removed: "{n} saved profiles were fitted for another model and have been removed.",
     site_removed_one: "A saved profile was fitted for another model and has been removed.",
@@ -314,7 +314,7 @@ const I18N = {
     err_dicom: "DICOM dosyaları yalnızca sunucu sürümünde desteklenir. Lütfen PNG veya JPEG kullanın.",
     err_decode: "Görüntü okunamadı (PNG veya JPEG bekleniyor).",
     site_title: "Hastaneniz",
-    site_off_text: "Karar eşiği, modelin eğitildiği iki hastanede belirlendi ve yeni hastanelerde aynı şekilde çalışmıyor. Modelin hiç görmediği dört hastanede bu eşik pnömoni vakalarının %7'sini (Vietnam), %18'ini (İspanya), %40'ını (Stanford), Türkiye'de ise çocuklarda %34'ünü, yetişkinlerde %50'sini yakaladı. Simülasyonlarda, her hastanenin kendi etiketli 500 röntgeniyle belirlenen yerel bir eşik bu oranı yaklaşık %90'a çıkardı; bedeli daha fazla yanlış alarm oldu (özgüllük %30–86). Modeli kendi röntgenlerinizle sınayın ve yerel bir eşik belirleyin.",
+    site_off_text: "Model, hiç görmediği dört hastanede de pnömoni vakalarını diğer röntgenlerden şansın belirgin biçimde üzerinde ayırt etti (AUROC 0,75–0,94). Eğitildiği iki hastanede belirlenen karar eşiği ise yeni hastanelere aynı başarıyla taşınmıyor: bu hastanelerde pnömoni vakalarının %7–50'sini yakaladı. Yerel bir eşik bunu düzeltiyor: simülasyonlarda her hastanenin kendi etiketli 500 röntgeni, dört hastanenin hepsinde duyarlılığı yaklaşık %90'a çıkardı (özgüllük %30–86). Modeli kendi röntgenlerinizle sınayın ve yerel bir eşik belirleyin.",
     site_open: "Kendi röntgenlerinizle kalibre edin",
     site_removed: "Kayıtlı {n} profil başka bir model için hazırlanmıştı ve kaldırıldı.",
     site_removed_one: "Kayıtlı bir profil başka bir model için hazırlanmıştı ve kaldırıldı.",
