@@ -1,0 +1,52 @@
+# Pre-registered comparison: RAD-DINO 448 trained on public data only (Kermany + RSNA) against the
+# released model, as a candidate to replace the demo's ConvNeXt. The reasons, the priors and the
+# browser gates are in docs/preregistration_public_rad_dino.md. Written and committed before the
+# candidate was trained. Run after `pneumo train` and `pneumo evaluate` with:
+#   pneumo compare configs/compare/public_rad_dino.yaml
+# Do not edit after the candidate has been evaluated.
+name: public_rad_dino
+title: RAD-DINO 448 on public data vs the released ConvNeXt
+registered: "2026-12-11"
+
+candidate:
+  run: multi_rad_dino_448
+  config: configs/multi_rad_dino_448.yaml   # the run's saved config must equal this file
+comparator:                                 # the released model, frozen
+  run: multi_convnext_tiny
+  sha256: 98681809892a241add7a4aa88240439c9c12ec63ced307a58763b726b9a79f1a
+
+# The four test sets of `pneumo evaluate`. Never the hold-outs (vindr_cxr, padchest): PadChest's
+# lock box is spent, and the candidate is never scored on it.
+# seen_in_pretraining: RAD-DINO saw these images without labels (CheXpert directly, RSNA through
+# NIH ChestX-ray14); the ConvNeXt did not.
+test_sources:
+  kermany:    {role: training hospital, seen_in_pretraining: false}
+  rsna:       {role: training hospital, seen_in_pretraining: true}
+  vindr_pcxr: {role: external, seen_in_pretraining: false}
+  chexpert:   {role: external, seen_in_pretraining: true}
+
+# Patient-clustered paired bootstrap of AUROC(candidate) - AUROC(comparator) on the same images.
+# Verdict per test set: "better" if the 95 % CI is above 0, "worse" if below 0, otherwise
+# "no detectable difference".
+statistics:
+  n_boot: 2000
+  seed: 20261211
+  alpha: 0.05
+
+# Accuracy rule (rule A): better on at least one test set, worse on none, and at least one of the
+# "better" test sets is one whose images RAD-DINO did not see in pre-training.
+rule: better_somewhere_worse_nowhere_clean
+
+# Descriptive only; no decision depends on it. How much do the two restricted hospitals add?
+descriptive:
+  - a: candidate
+    b: multi4_rad_dino_448
+    note: public-only RAD-DINO 448 vs the same recipe on all four hospitals (restricted, local only)
+
+# Browser gates (rule B), measured after training by the browser check; all must pass.
+browser_gates:
+  max_onnx_mb: 200                # fp16-stored browser ONNX with the Grad-CAM output
+  max_latency_ratio: 5.0          # median per-image time vs the released model, same session
+  max_val_auroc_diff: 0.002       # browser ONNX vs PyTorch, each public validation set
+  min_val_decision_agreement: 0.995
+  max_closed_form_cam_diff: 1.0e-4

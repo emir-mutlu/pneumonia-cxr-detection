@@ -91,7 +91,9 @@ def test_keep_class_ratio_needs_hard_negatives_and_no_source_balancing():
 
 
 @pytest.mark.parametrize(
-    "path", sorted(p for p in CONFIGS.rglob("*.yaml") if "lockbox" not in p.parts), ids=lambda p: p.stem
+    "path",
+    sorted(p for p in CONFIGS.rglob("*.yaml") if not {"lockbox", "compare"} & set(p.parts)),
+    ids=lambda p: p.stem,
 )
-def test_every_shipped_config_loads(path):  # training configs; configs/lockbox holds evaluation plans
+def test_every_shipped_config_loads(path):  # training configs; lockbox/ and compare/ hold evaluation plans
     assert TrainConfig.from_yaml(path).name == path.stem

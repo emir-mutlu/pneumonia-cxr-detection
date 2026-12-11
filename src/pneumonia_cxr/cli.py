@@ -148,6 +148,15 @@ def lockbox(
 
 
 @app.command()
+def compare(plan: Path = typer.Argument(..., exists=True, dir_okay=False, help="configs/compare/<name>.yaml")) -> None:
+    """Pre-registered paired comparison of a new run with a frozen model on the test sets."""
+    from .compare import run_compare
+
+    result = run_compare(plan)
+    typer.echo((REPORTS / f"compare_{result['name']}.md").read_text(encoding="utf-8"))
+
+
+@app.command()
 def explain(
     run_dir: Path = typer.Argument(..., exists=True),
     figure: Path = typer.Option(REPORTS / "figures" / "gradcam_examples.png"),

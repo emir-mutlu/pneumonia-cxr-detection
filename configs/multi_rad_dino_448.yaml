@@ -1,0 +1,20 @@
+# RAD-DINO (Microsoft's chest X-ray ViT-B/14, MIT licence) fine-tuned at 448 px on the two public
+# sources of the released model (multi_convnext_tiny): a candidate to replace the demo's ConvNeXt.
+# Pre-registered in docs/preregistration_public_rad_dino.md before it was trained; judged by
+# `pneumo compare configs/compare/public_rad_dino.yaml`. Do not edit: the comparison refuses a run
+# whose saved config differs from this file.
+# The recipe is the 4-hospital multi4_rad_dino_448 (configs/physionet/) with only the public sources.
+# RAD-DINO saw CheXpert and NIH ChestX-ray14 images (RSNA's source) without labels in pre-training,
+# so its CheXpert and RSNA results are marked as seen in pre-training; VinDr-PCXR stays clean.
+name: multi_rad_dino_448
+arch: rad_dino
+sources: [kermany, rsna]
+img_size: 448
+epochs: 10
+batch_size: 32
+lr: 5.0e-5
+layer_decay: 0.75
+weight_decay: 0.05
+patience: 3
+drop_path_rate: 0.1
+grad_checkpointing: true
