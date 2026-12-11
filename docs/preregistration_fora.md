@@ -6,7 +6,13 @@ file and the per-image metadata (207 MB at revision `42772df`) had been download
 aggregate counts of the tables were looked at ([data search, "FORA label counts"](data_search.md#fora-label-counts)). No image, report or
 prediction of this test set had been seen. The commit that adds this file is the registration; if it
 is made public before the box is opened, this header will say when and where.
-**Status:** not opened.
+**Status:** opened once, on 11 December 2026 at 17:40 UTC (commit 2b76123). Result:
+[reports/lockbox_fora.md](../reports/lockbox_fora.md); rules F1 and F4 fired (F4: the advice to
+use the adapted model for children's hospitals is withdrawn). The README text is section 9 of the
+[README](../README.md), filled in from [lockbox_fora_drafts.md](lockbox_fora_drafts.md). The
+registration was not made public before opening: it and every later commit up to the opening had
+not been pushed when the box was opened, so their order and commit times are the only record of
+the sequence.
 **Machine-readable plan:** [`configs/lockbox/fora.yaml`](../configs/lockbox/fora.yaml), run by
 `pneumo lockbox` ([`src/pneumonia_cxr/lockbox.py`](../src/pneumonia_cxr/lockbox.py)); the selection
 rules are code in [`src/pneumonia_cxr/data/fora.py`](../src/pneumonia_cxr/data/fora.py).

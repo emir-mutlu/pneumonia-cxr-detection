@@ -143,4 +143,56 @@ without, to measure the model on them separately." (Added on 11 December 2026 af
 
 ## Changes after opening
 
-None yet.
+Filled in on 11 December 2026 from `reports/lockbox_fora.md` (section 9 of the README). Rules F1
+and F4 fired (F4: the adaptation is not detectably better for children, so its recommendation is
+withdrawn); F2, F3 and F5 did not, and no group was called off. So the blocks F2, F3, F4 keep, F5
+and C were dropped. Changes to the texts above, with reasons:
+
+1. Number format: differences are written as in this file's example, "+0.012 (−0.004 to +0.028)",
+   which is the style of section 8's table (section 7 itself writes them in brackets). In running
+   text, where that would nest parentheses, they are written in brackets, as in section 7's text:
+   "+0.076 AUROC [+0.063, +0.090]".
+2. Block F1: "by {D_primary_short_list} AUROC on X-rays RAD-DINO had never seen" became "by +0.076
+   AUROC [+0.063, +0.090] for children and +0.026 [+0.016, +0.038] for adults, on X-rays RAD-DINO
+   had never seen" (grammar, with both groups). Its last sentence is kept as written, although it
+   names both groups, because dropping it would drop a limit.
+3. Block F4, withdraw: "({D_c_adapt_short}, {V_c_adapt})" reads "(−0.001 AUROC [−0.003, +0.001],
+   no detectable difference)".
+4. Descriptive sentences: `{PREV_c}`, `{PREV_a}` and the PPVs are written as percentages (1.2 % and
+   0.24 %; 6.7 % and 6.5 %), from the report's prevalence at the hospital and PPV at that
+   prevalence. `{FINAL_MODEL}` is "the public-data RAD-DINO 448", as F1 fired; "{FINAL_MODEL}'s
+   AUROC" became "the AUROC of the public-data RAD-DINO 448" (grammar).
+5. Descriptive sentences: added the median number of pneumonia cases in the simulated local samples
+   (20 children's and 16 adults' cases in 200) and the middle 95 % of the simulated sensitivities
+   (0.72–0.98 and 0.64–0.99), as for PadChest. This adds uncertainty, not a claim: the median alone
+   would overstate how reliable recalibration on 200 X-rays is, and the case counts show how far
+   these samples are from 200 consecutive X-rays of the hospital (about 2 and 0.5 cases).
+6. Descriptive sentences: `{TOP_LOOKALIKES}` is given per group: the three findings with the lowest
+   AUROC of pneumonia against the X-rays carrying them (at least 50 such X-rays in the group), for
+   the public-data RAD-DINO 448, with the measure and its values in parentheses, as for PadChest.
+   FORA's finding "Lung Opacity (airspace opacity, NOS)" is written "lung opacity". The negatives
+   whose report denied pneumonia, a pre-registered look-alike group but not a finding, are not among
+   the three in either group (AUROC 0.92 for children, 0.98 for adults).
+7. Black-area sentence: both children's subgroups have at least 10 positives and 10 negatives
+   (large: 682 X-rays, 137 with pneumonia; small: 3,776, 321), so the main wording is used, with
+   `{BLACK_c}` = 15.3 % (682 of 4,458).
+8. Outside section 9, factual additions:
+   * section 7's advice "the VinDr-PCXR-adapted model is for children's hospitals only" gained
+     "(advice withdrawn after the second one-time test, section 9)", so that a reader of section 7
+     does not follow advice that rule F4 withdrew;
+   * the released model's table (README and MODEL_CARD.md) gained a row for FORA's children and
+     one for its adults, with notes: never seen in training, enriched test set, opened once; in
+     MODEL_CARD.md, PPV and NPV at the hospital's own prevalence, marked as such;
+   * FORA as the fourth test-only hospital in the README's comparison table and Data section, and
+     its citation (README and DATASETS.md);
+   * FORA's numbers in the first Limitations bullet of the README and in MODEL_CARD.md's
+     limitations (AUROC, sensitivity at the stored threshold, recalibration on 500 local X-rays,
+     with the note that those samples come from the case-control set), and a Limitations bullet on
+     FORA's labels and its case-control design;
+   * MODEL_CARD.md: that a RAD-DINO 448 trained on the same public data, not released, had a higher
+     AUROC than the released model for both age groups (+0.076 and +0.026), with a pointer to
+     section 9;
+   * DATASETS.md: FORA's heading says "opened once", with the selection's counts, the time of
+     opening and links to the result;
+   * the pre-registration's status line, which also says that the registration was not made public
+     before opening (its header had promised to say when and where if it had been).

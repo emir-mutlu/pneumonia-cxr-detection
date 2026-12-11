@@ -169,7 +169,7 @@ pneumo padchest-select      # the archives to download, by the pre-registered ru
 pneumo prepare padchest     # caches each archive found; an archive may be deleted once cached
 ```
 
-## Hold-out: FORA (pre-registered, not opened)
+## Hold-out: FORA (pre-registered, opened once)
 
 | | FORA, a pre-registered subset |
 |---|---|
@@ -184,7 +184,12 @@ pneumo prepare padchest     # caches each archive found; an archive may be delet
 A second lock box, opened once by `pneumo lockbox configs/lockbox/fora.yaml` for five frozen
 models: PadChest's four and the public-data RAD-DINO 448. The selection rules, questions and
 decision rules were fixed before any image was fetched; the full plan is in
-[preregistration_fora.md](preregistration_fora.md). It is listed in `paths.HOLDOUT_SOURCES`:
+[preregistration_fora.md](preregistration_fora.md). The rule selected 8,797 patients, one frontal
+X-ray each: 4,458 children (458 with pneumonia, 1,288 with no finding, 2,712 with another finding)
+and 4,339 adults (339, 1,490 and 2,510), all fetched and none unreadable. It was opened on
+11 December 2026 at 17:40 UTC; the result is in
+[reports/lockbox_fora.md](../reports/lockbox_fora.md) and section 9 of the
+[README](../README.md). It is listed in `paths.HOLDOUT_SOURCES`:
 training configs that name it are refused, and `pneumo evaluate` does not score it. FORA is not
 among RAD-DINO's pre-training sets. With the dataset's terms accepted on the Hugging Face account
 logged in on this computer (`hf auth login`), download only the tables, then fetch and prepare the
@@ -269,6 +274,10 @@ the API use exactly the same input.
   x-ray image dataset with multi-label annotated reports.* Medical Image Analysis 66, 101797.
   doi:10.1016/j.media.2020.101797 — data from BIMCV (Medical Imaging Databank of the Valencia
   Region), used under the PadChest Research Use Agreement.
+* Er S., Turkbey U., Gür A. et al. (2026). *Reliable and grounded reporting of any computed
+  tomography scan with FORA.* arXiv:2611.32823 — data from Istanbul Medipol University hospitals,
+  [Forithmus/FORA](https://huggingface.co/datasets/Forithmus/FORA) on Hugging Face, used under
+  CC BY-NC-SA 4.0 and the dataset's access terms.
 * Chest X-ray pre-trained weights: Cohen J. P. et al. (2022). *TorchXRayVision: A library of
   chest X-ray datasets and models.* MIDL. CheXpert weights: Irvin J. et al. (2019). AAAI.
 * RAD-DINO weights: Pérez-García F., Sharma H., Bond-Taylor S. et al. (2025). *Exploring scalable
