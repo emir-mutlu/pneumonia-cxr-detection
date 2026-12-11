@@ -419,6 +419,36 @@ consolidation and pulmonary mass (AUROC of pneumonia against X-rays with each fi
 RAD-DINO 448: 0.37, 0.41 and 0.46). Full result:
 [reports/lockbox_padchest.md](reports/lockbox_padchest.md).
 
+### 8. A stronger model for the demo, from public data only?
+
+The demo can only serve a model trained on public data, and the clear gains above came from adding
+restricted hospitals. So RAD-DINO 448, the strongest backbone of section 7, was trained on the
+released model's two public hospitals, Kermany and RSNA. Two questions and their decision rules
+were committed before training ([pre-registration](docs/preregistration_public_rad_dino.md)): is it
+more accurate than the released model on the four test sets, and is it light enough for the
+browser?
+
+| Test set | Released (ConvNeXt-T) | RAD-DINO 448, public data | Difference (95 % CI) |
+|---|---|---|---|
+| Kermany (pediatric) | 0.990 | **0.995** | +0.005 (+0.002 to +0.010) |
+| RSNA (adult) ‡ | 0.890 | **0.899** | +0.009 (+0.004 to +0.014) |
+| VinDr-PCXR (pediatric, Vietnam) † | 0.746 | **0.808** | +0.063 (+0.029 to +0.096) |
+| CheXpert (adult, Stanford) † ‡ | 0.763 | **0.802** | +0.039 (+0.026 to +0.054) |
+
+† Hospitals neither model saw in training. ‡ RAD-DINO's self-supervised pre-training used these
+images (not their labels).
+
+**More accurate everywhere, but not yet usable in the demo.** The candidate is better on all four
+test sets, including the two whose images RAD-DINO had never seen, so the accuracy rule passes.
+In the browser it needs a 174 MB download (57 MB today) and 7.1 s per X-ray against 0.39 s for
+the released model (same laptop, same browser session): 18 times slower, where the limit was 5
+times. So the demo keeps the ConvNeXt for now. Its heat map is also less precise: the strongest
+point lies inside a radiologist's box for 50 % of the RSNA pneumonia cases, against 77 % for the
+released model. Possible ways forward, each to be checked on its own: four browser threads
+through cross-origin isolation (measured locally: 2.1 s per X-ray, and 0.13 s for the released
+model), WebGPU, a smaller input, or distilling the RAD-DINO model into a ConvNeXt. Full result:
+[pre-registration, Result](docs/preregistration_public_rad_dino.md#result-11-december-2026).
+
 <details>
 <summary>More figures: ROC curves, confusion matrices, training curves, Grad-CAM examples</summary>
 
@@ -626,11 +656,14 @@ prepared hospitals; its docstring lists the predictions it needs first.
 │   ├── gradcam.py           Grad-CAM and localisation scores
 │   ├── explain.py           pointing game vs radiologist boxes, figures
 │   ├── export.py            ONNX export with parity check
+│   ├── compare.py           pre-registered paired comparison of a new run with a frozen model
 │   ├── inference.py         torch-free ONNX predictor (optionally with a site profile)
 │   ├── site_calibration.py  local validation kit behind `pneumo calibrate`
 │   ├── report.py            tables and figures
 │   └── cli.py               `pneumo` command line
-├── scripts/                 reproduce.sh, deploy_space.py, site_calibration_experiment.py
+├── scripts/                 reproduce.sh, deploy_space.py, site_calibration_experiment.py,
+│                            browser gates for a demo model (check_browser_model.py, time_browser_demo.mjs,
+│                            summarise_browser_check.py)
 ├── tests/                   pytest suite (data import, splits, metrics, models, Grad-CAM, ONNX, API, web demo, report)
 ├── Dockerfile
 └── pyproject.toml

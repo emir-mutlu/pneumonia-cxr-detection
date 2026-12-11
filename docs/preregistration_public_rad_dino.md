@@ -2,7 +2,8 @@
 
 **Registered:** 11 December 2026, before training. No model of this recipe had been trained and no
 prediction of it existed.
-**Status:** registered; not yet trained.
+**Status:** trained, scored and compared once on 11 December 2026; the result is at the
+[end of this document](#result-11-december-2026). Nothing was deployed.
 **Machine-readable plan:** [`configs/compare/public_rad_dino.yaml`](../configs/compare/public_rad_dino.yaml),
 run by `pneumo compare` ([`src/pneumonia_cxr/compare.py`](../src/pneumonia_cxr/compare.py)); the
 training recipe is [`configs/multi_rad_dino_448.yaml`](../configs/multi_rad_dino_448.yaml).
@@ -170,4 +171,133 @@ No test image is used for the browser check.
 
 ## Deviations
 
-None so far.
+None from the registered training, scoring, comparison or gates. Three tools were written during
+the procedure, without changing any rule: `scripts/check_browser_model.py` (gates B1, B3 and B4;
+committed in `b1848d1` before `pneumo compare` ran),
+`scripts/time_browser_demo.mjs` (gate B2) and `scripts/summarise_browser_check.py` (applies the
+plan's limits). The plan did not name a browser for gate B2; it was timed in headless Microsoft
+Edge, a Chromium browser, because a page in a window that is not in view gets its timers slowed.
+
+## Result (11 December 2026)
+
+**Training.** Once, with the registered recipe and seed. Early stopping after epoch 7; best epoch 4
+(validation AUROC Kermany 0.998, RSNA 0.911); 3.1 hours on the laptop's RTX 3060 (6 GB).
+Temperature 1.236, global threshold 0.313 (Kermany 0.174, RSNA 0.227).
+
+| Epoch | 1 | 2 | 3 | **4** | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| Validation AUROC, Kermany | 0.9963 | 0.9977 | 0.9981 | **0.9975** | 0.9976 | 0.9978 | 0.9977 |
+| Validation AUROC, RSNA | 0.9028 | 0.9080 | 0.9082 | **0.9108** | 0.9094 | 0.9059 | 0.9019 |
+
+**Scoring.** `pneumo evaluate` once on the four test sets, then `pneumo compare` once, at commit
+`b1848d1`: [reports/compare_public_rad_dino.md](../reports/compare_public_rad_dino.md). The
+candidate has no PadChest or VinDr-CXR score.
+
+### Rule A (accuracy): passed
+
+| Test set | Released ConvNeXt-T | Candidate | Difference [95 % CI] | Verdict |
+|---|---|---|---|---|
+| Kermany | 0.990 | 0.995 | +0.005 [+0.002, +0.010] | better |
+| RSNA § | 0.890 | 0.899 | +0.009 [+0.004, +0.014] | better |
+| VinDr-PCXR | 0.746 | 0.808 | +0.063 [+0.029, +0.096] | better |
+| CheXpert § | 0.763 | 0.802 | +0.039 [+0.026, +0.054] | better |
+
+§ RAD-DINO saw these images, without labels, in its pre-training.
+
+Better on all four test sets and worse on none. Two of the gains are on test sets whose images
+RAD-DINO had not seen (Kermany and VinDr-PCXR), so the rule's extra condition holds as well.
+
+### Rule B (browser): not passed
+
+| Gate | Result | Limit | Verdict |
+|---|---|---|---|
+| B1 size | 174.1 MB (released model 56.5 MB) | ≤ 200 MB | pass |
+| B2 speed | median 7.06 s per image against 0.39 s for the released model: **18.0 ×** | ≤ 5 × | **fail** |
+| B3 agreement | AUROC difference below 0.00001 on both validation sets; the same decision for 100 % of the 750 Kermany and 99.74 % of the 3,105 RSNA images | ≤ 0.002; ≥ 99.5 % | pass |
+| B4 heat map | largest difference 5.4e-7 on 16 validation images (6.4e-7 on the export's random inputs) | ≤ 1e-4 | pass |
+
+Gate B2 was timed in headless Microsoft Edge 158 on the laptop (Windows 11, 16 logical cores), on
+the local static builds of both models made by `scripts/check_browser_model.py` and served from
+localhost, with ONNX Runtime Web 1.31.1 from jsDelivr in single-threaded WASM (no cross-origin
+isolation, as the Space is served today). The released model ran first and then the candidate, in
+one browser session, each on the same 50 RSNA validation PNGs (byte-identical) after one warm-up
+image. The time is `BrowserEngine.analyse` from call to result: decoding, the Pillow-identical
+resize, ONNX Runtime and the heat map. Per image the candidate took 6.8 to 7.9 s and the released
+model 0.38 to 0.43 s. For both models the browser's probabilities matched Python's ONNX Runtime
+within 5e-7. In B3 the released model, checked the same way, agrees to the same degree (100 % and
+99.77 % of decisions). Aggregates:
+[reports/browser_check_public_rad_dino.json](../reports/browser_check_public_rad_dino.json).
+
+### Decision: keep the ConvNeXt for now
+
+Rule A passed and gate B2 failed, so the registered table says: **do not switch the demo now.** The
+candidate is more accurate on every test set, but in a visitor's browser it takes about 7 s per
+X-ray, 18 times as long as the released model.
+
+What could fix it; each needs its own pre-registered check:
+
+* **Four WASM threads.** Measured here as a descriptive extra (below): 2.07 s per image for the
+  candidate and 0.13 s for the released model, with a local server sending the cross-origin
+  isolation headers. Threads alone do not close the gap: under the same headers the candidate is
+  still 16 times slower, and 5.3 times today's single-threaded demo. Hugging Face Spaces can send
+  these headers (`custom_headers` in the Space's README), which would speed up the released model
+  as well.
+* **WebGPU** in ONNX Runtime Web, where the browser has it, with WASM as the fallback.
+* **A smaller input.** The same backbone at 224 px has a quarter of the patch tokens (the frozen
+  probe reached 0.790 on VinDr-PCXR at 224 px, against 0.804 at 448 px).
+* **Distillation** into a ConvNeXt-Tiny that learns the candidate's outputs on the same public
+  images: today's browser cost and part of the accuracy gain.
+
+Whichever route is taken, the heat map needs a look first: the candidate's Grad-CAM finds the
+radiologists' boxes less often than the released model's (pointing game 0.50 against 0.77, below).
+
+### Priors against the result
+
+1. VinDr-PCXR better: **right** (0.808; the frozen probe had 0.804). CheXpert possibly worse:
+   **wrong**. Fine-tuning took CheXpert from the frozen probe's 0.713 to 0.802, above the released
+   model's 0.763.
+2. Kermany with no detectable difference: **wrong**, +0.005 [+0.002, +0.010]; RSNA +0.005 to
+   +0.015: **right**, +0.009.
+3. Rule A passing with a probability of about one half: it passed, on all four test sets rather
+   than through VinDr-PCXR alone.
+4. Browser: 174.1 MB against the expected 173 MB, and 7.1 s per image against the expected 4 to
+   10 s: gate B2 failed, as expected.
+
+### Descriptive measurements (no decision depends on them)
+
+* **What the restricted hospitals add.** Against the same recipe trained on all four hospitals
+  (`multi4_rad_dino_448`, local only): the same on Kermany (+0.002 [−0.000, +0.005]) and RSNA
+  (+0.000 [−0.002, +0.003]), lower on VinDr-PCXR (−0.036 [−0.056, −0.015]) and CheXpert (−0.073
+  [−0.088, −0.058]), the two hospitals whose training images only the 4-hospital model learnt
+  from. A hospital's own images are still worth 0.04 to 0.07 AUROC on its test set.
+* **Operating points** (sensitivity / specificity; `pneumo evaluate`):
+
+  | Test set | Candidate, its hospital threshold | Candidate, global threshold 0.313 | Released, threshold 0.576 |
+  |---|---|---|---|
+  | Kermany | 0.992 / 0.915 (0.174) | 0.985 / 0.927 | 0.995 / 0.838 |
+  | RSNA | 0.859 / 0.774 (0.227) | 0.787 / 0.835 | 0.691 / 0.878 |
+  | VinDr-PCXR | | 0.129 / 0.989 | 0.071 / 0.993 |
+  | CheXpert | | 0.631 / 0.811 | 0.404 / 0.893 |
+
+  On VinDr-PCXR both models miss most cases at their global thresholds; the demo's calibration
+  panel (a local threshold from a hospital's own X-rays) exists for this.
+* **Calibration error (ECE):** Kermany 0.015 (released 0.068), RSNA 0.021 (0.068), VinDr-PCXR 0.086
+  (0.083), CheXpert 0.106 (0.095).
+* **Look-alike negatives on CheXpert** (AUROC of pneumonia against the negatives with each finding):
+  the candidate separates pneumonia better from 11 of the 12 findings, for example edema 0.65
+  (released 0.60), pleural effusion 0.67 (0.61), lung opacity 0.71 (0.66) and consolidation 0.55
+  (0.51); for "pleural other" (21 images) both have 0.74. At its lower threshold it also flags
+  more of them (edema 40 % against 22 %).
+* **Grad-CAM pointing game** on the 1,548 pneumonia images of the RSNA test set: the strongest
+  point of the candidate's heat map lies inside a radiologist's box for **50.3 %** of them
+  (released model 76.5 %; a random point 12.2 %), and 29.8 % of the map's energy lies inside the
+  boxes (released 48.1 %; a uniform map 12.2 %). For the images the model calls positive: 59.9 %
+  (released 86.6 %). The candidate's heat map is on a 32 × 32 patch grid, the ConvNeXt's on 7 × 7;
+  why it points at the boxes less often was not examined here.
+* **ONNX Runtime in Python on the CPU** (batch 1, median of 30 runs, 16 logical cores): 476 ms for
+  the candidate against 23 ms for the released model.
+* **Four WASM threads** under cross-origin isolation (a local server sending COOP `same-origin`
+  and COEP `credentialless`; ONNX Runtime Web from jsDelivr worked under these headers), timed
+  right after gate B2 in the same browser session: 2.07 s per image for the candidate and 0.13 s
+  for the released model (single-threaded: 7.06 s and 0.39 s). Loading the model from localhost
+  took 8.5 s and 3.4 s (single-threaded pages); over the internet the download comes on top.

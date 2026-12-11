@@ -1,0 +1,234 @@
+{
+  "name": "public_rad_dino",
+  "title": "RAD-DINO 448 on public data vs the released ConvNeXt",
+  "registered": "2026-12-11",
+  "analysed_utc": "2026-12-11T14:27:49+00:00",
+  "git": {
+    "commit": "b1848d17d10fc520d8bd57a5c3cc28b794a40d14",
+    "dirty": []
+  },
+  "plan_sha256": "20e20e9429f2834c232c96ba9808c3279332f6ae6ad1984b5238aacd2285a508",
+  "candidate": {
+    "run": "multi_rad_dino_448",
+    "sha256": "a6416cbdf2e9c7abffc311d7a3431ac3f46b9ecad4b24f10980ed1f1363fe252",
+    "config": "configs/multi_rad_dino_448.yaml"
+  },
+  "comparator": {
+    "run": "multi_convnext_tiny",
+    "sha256": "98681809892a241add7a4aa88240439c9c12ec63ced307a58763b726b9a79f1a"
+  },
+  "statistics": {
+    "n_boot": 2000,
+    "seed": 20261211,
+    "alpha": 0.05
+  },
+  "sites": {
+    "kermany": {
+      "role": "training hospital",
+      "seen_in_pretraining": false,
+      "n": 624,
+      "n_positive": 390,
+      "n_patients": 427,
+      "auroc_a": 0.9954361165899628,
+      "auroc_a_ci95": [
+        0.9905200020243113,
+        0.9985308697104149
+      ],
+      "auroc_b": 0.9899463072539995,
+      "auroc_b_ci95": [
+        0.9822818899877739,
+        0.9956400544788958
+      ],
+      "diff": 0.005489809335963325,
+      "diff_ci95": [
+        0.00221609769518466,
+        0.009712278352790543
+      ],
+      "verdict": "better"
+    },
+    "rsna": {
+      "role": "training hospital",
+      "seen_in_pretraining": true,
+      "n": 6133,
+      "n_positive": 1548,
+      "n_patients": 2446,
+      "auroc_a": 0.8986626427599267,
+      "auroc_a_ci95": [
+        0.8867105623418874,
+        0.9097037432806949
+      ],
+      "auroc_b": 0.8901385401784834,
+      "auroc_b_ci95": [
+        0.877582293104912,
+        0.9017472349756119
+      ],
+      "diff": 0.008524102581443316,
+      "diff_ci95": [
+        0.004053960560024416,
+        0.01364097959703567
+      ],
+      "verdict": "better"
+    },
+    "vindr_pcxr": {
+      "role": "external",
+      "seen_in_pretraining": false,
+      "n": 1397,
+      "n_positive": 170,
+      "n_patients": 1397,
+      "auroc_a": 0.8080876360324081,
+      "auroc_a_ci95": [
+        0.772579529276609,
+        0.8427476067954247
+      ],
+      "auroc_b": 0.7455702574428305,
+      "auroc_b_ci95": [
+        0.7029785144261762,
+        0.786883496481292
+      ],
+      "diff": 0.06251737858957762,
+      "diff_ci95": [
+        0.029298110595332133,
+        0.09560764373116791
+      ],
+      "verdict": "better"
+    },
+    "chexpert": {
+      "role": "external",
+      "seen_in_pretraining": true,
+      "n": 1615,
+      "n_positive": 616,
+      "n_patients": 1615,
+      "auroc_a": 0.8024453024453023,
+      "auroc_a_ci95": [
+        0.7795236113680584,
+        0.8240197885223128
+      ],
+      "auroc_b": 0.7629537004537005,
+      "auroc_b_ci95": [
+        0.7386038734657397,
+        0.7853069338553735
+      ],
+      "diff": 0.039491601991601843,
+      "diff_ci95": [
+        0.02619643714169299,
+        0.05353600914247362
+      ],
+      "verdict": "better"
+    }
+  },
+  "rule": {
+    "name": "better_somewhere_worse_nowhere_clean",
+    "better": [
+      "kermany",
+      "rsna",
+      "vindr_pcxr",
+      "chexpert"
+    ],
+    "worse": [],
+    "clean_better": [
+      "kermany",
+      "vindr_pcxr"
+    ],
+    "passed": true
+  },
+  "descriptive": [
+    {
+      "a": "multi_rad_dino_448",
+      "b": "multi4_rad_dino_448",
+      "note": "public-only RAD-DINO 448 vs the same recipe on all four hospitals (restricted, local only)",
+      "sites": {
+        "kermany": {
+          "n": 624,
+          "n_positive": 390,
+          "n_patients": 427,
+          "auroc_a": 0.9954361165899628,
+          "auroc_a_ci95": [
+            0.9905200020243113,
+            0.9985308697104149
+          ],
+          "auroc_b": 0.9934253780407627,
+          "auroc_b_ci95": [
+            0.9860263514967429,
+            0.9983624137890876
+          ],
+          "diff": 0.002010738549200086,
+          "diff_ci95": [
+            -0.00024549068032660436,
+            0.005118456040661017
+          ],
+          "verdict": "no detectable difference"
+        },
+        "rsna": {
+          "n": 6133,
+          "n_positive": 1548,
+          "n_patients": 2446,
+          "auroc_a": 0.8986626427599267,
+          "auroc_a_ci95": [
+            0.8867105623418874,
+            0.9097037432806949
+          ],
+          "auroc_b": 0.8983144959267806,
+          "auroc_b_ci95": [
+            0.8861572513531887,
+            0.9096595589001987
+          ],
+          "diff": 0.0003481468331461013,
+          "diff_ci95": [
+            -0.0019514634899043565,
+            0.0026185692683097683
+          ],
+          "verdict": "no detectable difference"
+        },
+        "vindr_pcxr": {
+          "n": 1397,
+          "n_positive": 170,
+          "n_patients": 1397,
+          "auroc_a": 0.8080876360324081,
+          "auroc_a_ci95": [
+            0.772579529276609,
+            0.8427476067954247
+          ],
+          "auroc_b": 0.8440529267941895,
+          "auroc_b_ci95": [
+            0.8119089623342349,
+            0.8755466988872779
+          ],
+          "diff": -0.035965290761781454,
+          "diff_ci95": [
+            -0.05570553650383738,
+            -0.014871023965746197
+          ],
+          "verdict": "worse"
+        },
+        "chexpert": {
+          "n": 1615,
+          "n_positive": 616,
+          "n_patients": 1615,
+          "auroc_a": 0.8024453024453023,
+          "auroc_a_ci95": [
+            0.7795236113680584,
+            0.8240197885223128
+          ],
+          "auroc_b": 0.8749934999935,
+          "auroc_b_ci95": [
+            0.8566323117965805,
+            0.8936505063622949
+          ],
+          "diff": -0.07254819754819763,
+          "diff_ci95": [
+            -0.0882116270436705,
+            -0.05776894978122515
+          ],
+          "verdict": "worse"
+        }
+      }
+    }
+  ],
+  "browser_gates": {
+    "max_onnx_mb": 200,
+    "max_latency_ratio": 5.0,
+    "max_val_auroc_diff": 0.002,
+    "min_val_decision_agreement": 0.995,
+    "max_closed_form_cam_diff": 0.0001
+  }
+}
